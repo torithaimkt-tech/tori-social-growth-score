@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ADDON_CAPABILITIES,
   ARCHETYPES,
+  AUDIT_STEPS,
   BRAND_META,
   BRIDGE_COPY,
-  BUNDLES,
   CONTACT_INFO,
-  INDUSTRIES,
-  MICRO_HIGHLIGHTS,
-  PILLARS,
+  DIFFERENTIATORS,
+  PERFORMANCE_SYSTEM_MODULES,
   PREFILL_PARAM_MAP,
   QUESTIONS,
   TEAM_SHOWCASE,
@@ -15,18 +15,17 @@ import {
   buildToldLines,
   computeAssessment,
   formatPickedText,
-  getPickedOptions,
   isAllAnswered,
   realQuestions,
   visibleQuestions
 } from './quizData';
 
-const STORAGE_ANSWERS = 'tori-score-answers';
-const STORAGE_UNLOCKED = 'tori-score-unlocked';
-const STORAGE_CONTACT = 'tori-score-contact';
-const STORAGE_UTM = 'tori-score-utm';
-const STORAGE_CHAT_TOKEN = 'tori-chat-token';
-const STORAGE_PREFILLED = 'tori-prefilled';
+const STORAGE_ANSWERS = 'tori-ads-answers-v2';
+const STORAGE_UNLOCKED = 'tori-ads-unlocked-v2';
+const STORAGE_CONTACT = 'tori-ads-contact-v2';
+const STORAGE_UTM = 'tori-ads-utm-v2';
+const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v2';
+const STORAGE_PREFILLED = 'tori-ads-prefilled-v2';
 
 const safeStorage = {
   get(key) {
@@ -116,13 +115,9 @@ function loadSavedAnswers() {
 const DEFAULT_CONTACT = {
   name: '',
   phone: '',
-  email: '',
   lineId: '',
-  shopName: '',
-  industry: '',
-  hasCoordinator: false,
-  coordinatorName: '',
-  coordinatorPhone: ''
+  pageUrl: '',
+  email: ''
 };
 
 function loadSavedContact() {
@@ -130,6 +125,42 @@ function loadSavedContact() {
     return { ...DEFAULT_CONTACT, ...JSON.parse(safeStorage.get(STORAGE_CONTACT) ?? '{}') };
   } catch {
     return DEFAULT_CONTACT;
+  }
+}
+
+// Optional Meta Pixel Browser Loader + Event Tracker (deduplicated with server CAPI via eventID)
+function initBrowserPixel(pixelId) {
+  if (!pixelId || typeof window === 'undefined' || window.fbq) return;
+  !(function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!f._fbq) f._fbq = n;
+    n.push = n;
+    n.loaded = !0;
+    n.version = '2.0';
+    n.queue = [];
+    t = b.createElement(e);
+    t.async = !0;
+    t.src = v;
+    s = b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t, s);
+  })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init', pixelId);
+  window.fbq('track', 'PageView');
+}
+
+function trackBrowserLeadEvents({ eventId, grade, isPriorityAB, totalScore }) {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  window.fbq('track', 'Lead', { content_name: 'TORI Ads Health Score', status: grade, value: totalScore }, { eventID: eventId });
+  if (isPriorityAB) {
+    window.fbq(
+      'trackCustom',
+      'QualifiedLeadAB',
+      { grade, score: totalScore, content_name: 'TORI Performance Lead 100k+' },
+      { eventID: `${eventId}_AB` }
+    );
   }
 }
 
@@ -306,7 +337,7 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
           {ringTop}
         </textPath>
       </text>
-      <text className="ring-text" fontSize="13" letterSpacing="2.8" fill="#102B52" dominantBaseline="central">
+      <text className="ring-text" fontSize="12.5" letterSpacing="2.4" fill="#102B52" dominantBaseline="central">
         <textPath href="#arcBottom" startOffset="50%" textAnchor="middle">
           {ringBottom}
         </textPath>
@@ -329,7 +360,7 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
           {unit}
         </text>
         <rect x="176" y="368" width="48" height="3.5" rx="1.75" fill="#0E83DA" opacity="0.7" />
-        <text x="200" y="395" fontSize="17.5" fontWeight="800" fill="#102B52">
+        <text x="200" y="395" fontSize="17" fontWeight="800" fill="#102B52">
           {tier}
         </text>
       </g>
@@ -349,8 +380,8 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
   );
 }
 
-function makeLineOaUrl(message) {
-  return `https://line.me/R/oaMessage/${CONTACT_INFO.lineId}/?${encodeURIComponent(message)}`;
+function makeLineOaUrl(lineId, message) {
+  return `https://line.me/R/oaMessage/${lineId}/?${encodeURIComponent(message)}`;
 }
 
 function StickyNextStep() {
@@ -382,7 +413,6 @@ function StickyNextStep() {
 function UnlockScreen({ answers, onBack, onDone }) {
   const [form, setForm] = useState(loadSavedContact);
   const [consent, setConsent] = useState(true);
-  const [coordConsent, setCoordConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -391,29 +421,27 @@ function UnlockScreen({ answers, onBack, onDone }) {
     onChange: (e) => setForm({ ...form, [field]: e.target.value })
   });
 
-  const hasCoordDetails =
-    form.hasCoordinator && (form.coordinatorName.trim() !== '' || form.coordinatorPhone.trim() !== '');
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      return setError('กรุณากรอกชื่อหรือชื่อเล่นของคุณก่อนนะคะ');
+      return setError('กรุณากรอกชื่อ – นามสกุล หรือชื่อเล่นของคุณค่ะ');
     }
-    if (!form.phone.trim() && !form.lineId.trim() && !form.email.trim()) {
-      return setError('กรุณากรอกเบอร์โทรศัพท์ หรือ LINE ID อย่างน้อย 1 ช่องทางเพื่อรับผลวิเคราะห์ค่ะ');
+    if (!form.phone.trim()) {
+      return setError('กรุณากรอกเบอร์โทรศัพท์ติดต่อค่ะ');
+    }
+    if (!form.lineId.trim()) {
+      return setError('กรุณากรอก LINE ID เพื่อใช้รับผลวิเคราะห์และการนัดหมายค่ะ');
+    }
+    if (!form.pageUrl.trim()) {
+      return setError('กรุณากรอกลิงก์เพจ Facebook หรือชื่อร้าน/แบรนด์ของคุณค่ะ');
     }
     if (!consent) {
-      return setError('กรุณาติ๊กยินยอมรับผลวิเคราะห์และคำปรึกษาก่อนเปิดดูผลนะคะ');
-    }
-    if (hasCoordDetails && !coordConsent) {
-      return setError('กรุณายืนยันว่าได้รับความยินยอมจากผู้ประสานงาน/แอดมินร้านแล้วค่ะ');
+      return setError('กรุณาติ๊กยินยอมก่อนเปิดดูผลวิเคราะห์ฉบับเต็มนะคะ');
     }
 
     setSubmitting(true);
     setError('');
-    const cleanContact = hasCoordDetails
-      ? form
-      : { ...form, hasCoordinator: false, coordinatorName: '', coordinatorPhone: '' };
+    const eventId = 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
 
     try {
       const honeypot = new FormData(e.currentTarget).get('website') || '';
@@ -421,15 +449,14 @@ function UnlockScreen({ answers, onBack, onDone }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...cleanContact,
-          coordinatorConsent: hasCoordDetails ? coordConsent : false,
+          ...form,
           answers,
           consent,
-          consentText: hasCoordDetails
-            ? `${UNLOCK_COPY.consent} ${UNLOCK_COPY.coordinatorConsent}`
-            : UNLOCK_COPY.consent,
+          consentText: UNLOCK_COPY.consent,
           utm: capturedUtm,
           chatToken: capturedChatToken || null,
+          eventId,
+          sourceUrl: window.location.href,
           website: honeypot
         })
       });
@@ -437,7 +464,16 @@ function UnlockScreen({ answers, onBack, onDone }) {
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
       }
-      safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanContact));
+
+      const calc = computeAssessment(answers);
+      trackBrowserLeadEvents({
+        eventId,
+        grade: calc.grade,
+        isPriorityAB: calc.isPriorityAB,
+        totalScore: calc.total
+      });
+
+      safeStorage.set(STORAGE_CONTACT, JSON.stringify(form));
       onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
@@ -493,69 +529,33 @@ function UnlockScreen({ answers, onBack, onDone }) {
 
           <div className="form-row">
             <label>
-              <span>
-                ชื่อเพจ / ชื่อร้านค้า <small>(ถ้ามี)</small>
-              </span>
-              <input maxLength={140} placeholder="เช่น เพจร้านเสื้อผ้า / คลินิก..." {...bind('shopName')} />
+              <span>LINE ID *</span>
+              <input required autoCapitalize="none" maxLength={60} placeholder="ไอดีไลน์ของคุณ" {...bind('lineId')} />
             </label>
             <label>
-              <span>
-                LINE ID <small>(ไม่บังคับ)</small>
-              </span>
-              <input autoCapitalize="none" maxLength={50} placeholder="ไอดีไลน์ของคุณ" {...bind('lineId')} />
-            </label>
-          </div>
-
-          <div className="form-row">
-            <label>
-              <span>
-                อีเมล <small>(ไม่บังคับ)</small>
-              </span>
+              <span>ลิงก์เพจ Facebook / ชื่อแบรนด์หรือร้าน *</span>
               <input
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                maxLength={120}
-                placeholder="name@example.com"
-                {...bind('email')}
+                required
+                maxLength={200}
+                placeholder="วางลิงก์เพจ หรือพิมพ์ชื่อเพจ/ชื่อร้าน"
+                {...bind('pageUrl')}
               />
             </label>
-            <label>
-              <span>
-                หมวดหมู่ธุรกิจ <small>(ไม่บังคับ)</small>
-              </span>
-              <select {...bind('industry')}>
-                <option value="">เลือกหมวดธุรกิจของคุณ</option>
-                {INDUSTRIES.map((ind) => (
-                  <option key={ind} value={ind}>
-                    {ind}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
-          <label className="consent">
+          <label>
+            <span>
+              อีเมล <small>(ไม่บังคับ)</small>
+            </span>
             <input
-              type="checkbox"
-              checked={form.hasCoordinator}
-              onChange={(e) => setForm({ ...form, hasCoordinator: e.target.checked })}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              maxLength={120}
+              placeholder="name@company.com"
+              {...bind('email')}
             />
-            <span>มีผู้ประสานงาน / แอดมินร้าน ช่วยรับเรื่องและนัดหมายแทน</span>
           </label>
-
-          {form.hasCoordinator && (
-            <div className="coordinator rise">
-              <label>
-                <span>ชื่อผู้ประสานงาน / แอดมิน</span>
-                <input maxLength={120} placeholder="ชื่อผู้ประสานงาน" {...bind('coordinatorName')} />
-              </label>
-              <label>
-                <span>เบอร์โทรผู้ประสานงาน</span>
-                <input type="tel" inputMode="tel" maxLength={20} placeholder="08x-xxx-xxxx" {...bind('coordinatorPhone')} />
-              </label>
-            </div>
-          )}
 
           <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
@@ -564,13 +564,6 @@ function UnlockScreen({ answers, onBack, onDone }) {
             <span>{UNLOCK_COPY.consent}</span>
           </label>
 
-          {hasCoordDetails && (
-            <label className="consent">
-              <input type="checkbox" checked={coordConsent} onChange={(e) => setCoordConsent(e.target.checked)} />
-              <span>{UNLOCK_COPY.coordinatorConsent}</span>
-            </label>
-          )}
-
           {error && (
             <p className="form-error" role="alert">
               {error}
@@ -578,7 +571,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
           )}
 
           <button className="btn" type="submit" disabled={submitting}>
-            {submitting ? 'กำลังประมวลผลคะแนนของคุณ...' : UNLOCK_COPY.submit}
+            {submitting ? 'กำลังประมวลผลคะแนนสุขภาพแอด...' : UNLOCK_COPY.submit}
           </button>
           <p className="privacy">{UNLOCK_COPY.privacy}</p>
         </form>
@@ -587,17 +580,15 @@ function UnlockScreen({ answers, onBack, onDone }) {
   );
 }
 
-function ResultScreen({ answers, onBack, onRestart }) {
+function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
   const result = computeAssessment(answers);
   const arch = ARCHETYPES[result.type];
   const contact = loadSavedContact();
-  const goalKey = getPickedOptions(answers, 'goal90')[0]?.goal;
-  const quote = TEAM_SHOWCASE.quotes[result.type];
-  const recBundle = result.recommendedBundle;
   const [copied, setCopied] = useState(false);
 
-  const lineConsultMsg = `สวัสดีค่ะ สนใจรับสิทธิ์ตรวจสุขภาพเพจฟรี 15 นาทีกับทีม TORI Marketing ค่ะ (รหัสผลประเมิน ${result.code} | แพ็กเกจที่ระบบแนะนำ: ${recBundle.name})`;
-  const lineUrl = makeLineOaUrl(lineConsultMsg);
+  const activeLineId = lineOaId || CONTACT_INFO.lineId;
+  const auditMsg = `สวัสดีค่ะ ขอนัดทำ Ads Audit 30 นาทีกับทีม TORI Marketing ค่ะ (รหัสผลประเมิน ${result.code} | คะแนน ${result.total}/100 | ประเภท: ${arch.name})`;
+  const lineUrl = makeLineOaUrl(activeLineId, auditMsg);
 
   const copyCode = () => {
     navigator.clipboard?.writeText(result.code);
@@ -622,13 +613,13 @@ function ResultScreen({ answers, onBack, onRestart }) {
 
         <h1 className="hero-title rise">
           {BRAND_META.resultTitle}
-          <span className="accent">{contact.shopName || contact.name || 'ร้านคุณ'}</span>
+          <span className="accent">{contact.name || 'แบรนด์คุณ'}</span>
         </h1>
         <p className="tier-text rise" style={delayVar(1)}>
           {result.tier.text}
         </p>
 
-        {/* Medal + 4 Dimension Bars */}
+        {/* Medal + 4 Performance Facet Bars */}
         <div className="result-grid">
           <div className="medal-wrap">
             <ToriGrowthMedal
@@ -639,34 +630,56 @@ function ResultScreen({ answers, onBack, onRestart }) {
           </div>
 
           <ul className="summary">
-            {result.scores.map((s, idx) => (
-              <li key={s.id} style={delayVar(idx)}>
-                <div className="row">
-                  <span>{s.name}</span>
-                  <b>{s.value}/100</b>
-                </div>
-                <div className="bar">
-                  <i style={{ '--w': `${s.value}%`, '--i': idx }} />
-                </div>
-              </li>
-            ))}
+            {result.scores.map((s, idx) => {
+              const isWeakest = result.lowestFacet?.id === s.id;
+              return (
+                <li
+                  key={s.id}
+                  style={{
+                    ...delayVar(idx),
+                    borderColor: isWeakest ? 'var(--tori-azure)' : undefined
+                  }}
+                >
+                  <div className="row">
+                    <span>
+                      {s.name}
+                      {isWeakest && (
+                        <small
+                          style={{
+                            marginLeft: 8,
+                            background: 'rgba(3,204,220,0.16)',
+                            color: 'var(--tori-cobalt)',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            fontWeight: 700,
+                            fontSize: 11.5
+                          }}
+                        >
+                          จุดที่ควรเช็กก่อน
+                        </small>
+                      )}
+                    </span>
+                    <b>{s.value}/100</b>
+                  </div>
+                  <div className="bar">
+                    <i style={{ '--w': `${s.value}%`, '--i': idx }} />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
-        {/* Personalized Diagnosis Card */}
+        {/* Personalized Brand Type & Anonymized Case Study */}
         <article className="type-card rise">
-          <small>
-            {contact.industry
-              ? `ผลวินิจฉัยเฉพาะธุรกิจหมวด ${contact.industry}`
-              : 'รูปแบบสถานะโซเชียลของร้านคุณ'}
-          </small>
+          <small>ประเภทระบบแอดของแบรนด์คุณจากผลวิเคราะห์ 4 ด้าน</small>
           <h2>
-            คุณคือ “{arch.en}”
-            <span>{arch.name}</span>
+            แบรนด์ของคุณอยู่ในกลุ่ม “{arch.name}”
+            <span>{arch.en}</span>
           </h2>
           <p>{arch.text}</p>
 
-          <h3>สรุปจากข้อมูลที่คุณบอกเรา…</h3>
+          <h3>สรุปจากคำตอบของคุณ…</h3>
           <ul className="told">
             {buildToldLines(answers, result.type).map((line, i) => (
               <li key={i}>
@@ -677,153 +690,108 @@ function ResultScreen({ answers, onBack, onRestart }) {
 
           <div className="gap">
             <div>
-              <small>สถานการณ์ปัจจุบัน</small>
+              <small>จุดที่คะแนนต่ำสุดในระบบตอนนี้</small>
               <p>
-                การโพสต์: <b>{formatPickedText(answers, 'postFreq') || '—'}</b>
+                ด้าน <b>{result.lowestFacet?.name}</b> ได้ <b>{result.lowestFacet?.value}/100 คะแนน</b>
               </p>
               <p>
-                ระบบรับแชท: <b>{formatPickedText(answers, 'chatState') || '—'}</b>
+                อัตราปิดขายในแชท: <b>{formatPickedText(answers, 'chatCloseRate') || '—'}</b>
               </p>
             </div>
             <span className="gap-arrow" aria-hidden="true">
               →
             </span>
             <div className="goal">
-              <small>เป้าหมายใน 90 วันข้างหน้า</small>
+              <small>ก้าวต่อไปที่แนะนำทันที</small>
               <p>
-                <b>{formatPickedText(answers, 'goal90') || 'เติบโตครบทุกช่องทาง'}</b>
+                <b>เปิดบัญชีทำ Ads Audit 30 นาที ชี้จุดรั่ว 3 จุด</b>
               </p>
-              <p>
-                งานที่ให้ TORI ช่วย: <b>{formatPickedText(answers, 'delegateTopics') || 'ดูแลครบวงจร'}</b>
-              </p>
+              <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>{arch.help}</p>
             </div>
           </div>
 
-          <h3>ทีมผู้เชี่ยวชาญ TORI Marketing ช่วยปลดล็อกตรงไหน</h3>
-          <p>{arch.help}</p>
+          <div className="case-box">
+            <span className="case-badge">★ {arch.caseBadge}</span>
+            <h4>{arch.caseTitle}</h4>
+            <p style={{ margin: 0 }}>{arch.caseText}</p>
+          </div>
         </article>
 
         <p className="closing rise">“{BRAND_META.closing}”</p>
 
-        {/* 3 Strategic Pillars */}
-        <div className="pillars">
-          {PILLARS.map((p) => {
-            const matched = goalKey && p.goals.includes(goalKey);
-            return (
-              <div key={p.id} className={'pillar' + (matched ? ' on' : '')}>
-                <small>{p.en}</small>
-                <h3>{p.th}</h3>
-                <p>{p.text}</p>
-                {matched && <em>ตรงกับเป้าหมายอันดับ 1 ของคุณ</em>}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Dynamic Recommended Hero Bundle */}
-        <h2 className="section-title">แพ็กเกจที่ระบบจับคู่ให้ตรงกับโจทย์ร้านของคุณที่สุด</h2>
+        {/* 5 Differentiators */}
+        <h2 className="section-title">5 สิ่งที่ทำให้ระบบของ TORI ต่างจากเอเจนซี่ทั่วไป</h2>
         <p className="section-sub">
-          คัดจาก 6 แพ็กเกจสุดคุ้มของ TORI Marketing เพื่อให้คุณเริ่มต้นได้คุ้มงบและเห็นผลไวที่สุดค่ะ
+          ทุกข้อคือระบบที่ทีมเราใช้งานจริงอยู่ทุกวันกับแบรนด์ที่ขายผ่านแชทและธุรกิจที่ต้องการลีดคุณภาพค่ะ
         </p>
-
-        <div className="rec-bundle">
-          <span className="rec-ribbon">★ แนะนำอันดับ 1 สำหรับผลคะแนนของคุณ ({recBundle.code})</span>
-          <div className="rec-header">
-            <div>
-              <small style={{ color: 'var(--tori-azure)', fontWeight: 700 }}>{recBundle.tag}</small>
-              <h3>{recBundle.name}</h3>
-              <p>{recBundle.summary}</p>
+        <div className="diff-grid">
+          {DIFFERENTIATORS.map((d) => (
+            <div key={d.id} className="pillar on">
+              <small>{d.en}</small>
+              <h3>{d.th}</h3>
+              <p>{d.text}</p>
             </div>
-            <div className="rec-price-box">
-              <s>ราคาแยกปกติ {recBundle.normalPrice}</s>
-              <b>{recBundle.price}</b>
-              <span>{recBundle.unit}</span>
-            </div>
-          </div>
-          <ul className="stack">
-            {recBundle.items.map((it, idx) => (
-              <li key={idx}>
-                <span>{it}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="actions" style={{ marginTop: 20 }}>
-            <a className="btn" href={lineUrl} target="_blank" rel="noopener noreferrer">
-              รับแพ็กเกจนี้ / ปรึกษาทีมงานทาง LINE
-            </a>
-            <a className="btn-ghost" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-              ทัก Messenger เพจ TORI
-            </a>
-          </div>
+          ))}
         </div>
 
-        {/* All 6 Bundles Comparison Grid */}
-        <h3 style={{ color: 'var(--tori-navy)', marginTop: 36, marginBottom: 6, fontSize: 21 }}>
-          เปรียบเทียบทั้ง 6 แพ็กเกจหลัก (เลือกปรับตามงบได้อิสระ)
+        {/* 30-Minute Ads Audit Breakdown */}
+        <h2 className="section-title">สิ่งที่เราจะเปิดเช็กร่วมกับคุณใน “Ads Audit 30 นาที”</h2>
+        <p className="section-sub">
+          ยังไม่ต้องรีบตัดสินใจจ้างในสายแรก — ให้เห็นจุดที่งบแอดรั่วจริง 3 จุดและตัวเลขที่กู้คืนได้ก่อนค่ะ
+        </p>
+        <div className="pillars">
+          {AUDIT_STEPS.map((st) => (
+            <div key={st.step} className="pillar">
+              <small style={{ color: 'var(--tori-azure)' }}>{st.step}</small>
+              <h3>{st.title}</h3>
+              <p>{st.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Full Performance System Scope */}
+        <h2 className="section-title">ระบบ Performance Marketing ครบวงจรที่ TORI วางและดูแลให้คุณ</h2>
+        <p className="section-sub">
+          ดูแลครบตั้งแต่โครงสร้างแอด เอเจนต์คุมงบ 24 ชม. ระบบวัดยอดโอนจริง ไปจนถึงการปิดการขายในแชทค่ะ
+        </p>
+        <div className="module-grid">
+          {PERFORMANCE_SYSTEM_MODULES.map((m) => (
+            <div key={m.category} className="module-card">
+              <div>
+                <h4>{m.category}</h4>
+                <p>{m.whatWeDo}</p>
+              </div>
+              <div className="module-outcome">✓ ผลลัพธ์: {m.outcome}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Add-on Capabilities */}
+        <h3 style={{ color: 'var(--tori-navy)', marginTop: 38, marginBottom: 8, fontSize: 21 }}>
+          บริการเสริมเชื่อมต่อยอดขายครบทุกช่องทาง (เลือกเสริมตามโครงสร้างแบรนด์ได้)
         </h3>
         <div className="bundle-grid">
-          {BUNDLES.map((b) => (
-            <div key={b.id} className={'bundle-mini' + (b.id === recBundle.id ? ' active' : '')}>
+          {ADDON_CAPABILITIES.map((ad) => (
+            <div key={ad.title} className="bundle-mini">
               <div>
-                <small>{b.code}</small>
-                <h4>{b.name}</h4>
-                <p>{b.summary}</p>
-              </div>
-              <div className="bundle-mini-price">
-                <s>{b.normalPrice}</s>
-                <b>{b.price}</b>
+                <small>ADD-ON MODULE</small>
+                <h4>{ad.title}</h4>
+                <p style={{ marginBottom: 0 }}>{ad.desc}</p>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Micro-Services Teaser (66 Services starting at 99.-) */}
-        <h3 style={{ color: 'var(--tori-navy)', marginTop: 36, marginBottom: 6, fontSize: 20 }}>
-          หรืออยากลองชิมลางจาก “66 บริการย่อยรายครั้ง” (เริ่มต้นหลักสิบ–หลักร้อย ไม่ผูกมัด)
-        </h3>
-        <div className="micro-chips">
-          {MICRO_HIGHLIGHTS.map((m) => (
-            <div key={m.code} className="micro-chip">
-              <span>
-                <strong style={{ color: 'var(--tori-navy)' }}>{m.code}</strong> {m.name}
-              </span>
-              <b>{m.price}</b>
-            </div>
-          ))}
-        </div>
-
-        {/* 3 Alternating Behind-the-Scenes Cards */}
-        <h2 className="section-title">{TEAM_SHOWCASE.dayTitle}</h2>
-        <p className="section-sub">{TEAM_SHOWCASE.daySub}</p>
-        <div className="day">
-          {TEAM_SHOWCASE.day.map((d) => (
-            <article key={d.tag} className="day-item">
-              <div className="day-photos">
-                {d.photos.map((ph) => (
-                  <img key={ph.src} src={ph.src} alt={ph.alt} loading="lazy" />
-                ))}
-              </div>
-              <div className="day-text">
-                <small>
-                  {d.time} · {d.tag}
-                </small>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {/* Horizontal Portfolio Gallery */}
+        {/* Portfolio Visuals */}
         <h2 className="section-title">{TEAM_SHOWCASE.portfolioTitle}</h2>
         <p className="section-sub">{TEAM_SHOWCASE.portfolioSub}</p>
-        <div className="speakers" tabIndex={0} aria-label="ตัวอย่างผลงานกราฟิก 4K ของ TORI Marketing">
+        <div className="speakers" tabIndex={0} aria-label="ตัวอย่างวิธีคิดระบบ Performance ของ TORI Marketing">
           {TEAM_SHOWCASE.portfolio.map((img) => (
             <img key={img.src} src={img.src} alt={img.alt} loading="lazy" />
           ))}
         </div>
 
-        {/* Social Proof Stats & Testimonial */}
+        {/* Stats */}
         <h2 className="section-title">{BRAND_META.galleryTitle}</h2>
         <div className="stats">
           {CONTACT_INFO.stats.map((st) => (
@@ -833,16 +801,10 @@ function ResultScreen({ answers, onBack, onRestart }) {
             </div>
           ))}
         </div>
-        {quote && (
-          <blockquote className="quote">
-            “{quote.text}”
-            <cite>— {quote.by}</cite>
-          </blockquote>
-        )}
 
-        {/* 15-Min Free Audit Consult Card */}
+        {/* 30-Min Ads Audit Consult Card */}
         <div className="director">
-          <img src="/img/portfolio/p4-8020.webp" alt="ทีมที่ปรึกษา TORI Marketing" loading="lazy" />
+          <img src="/img/portfolio/p1-cover.webp" alt="นัดทำ Ads Audit 30 นาที กับ TORI Marketing" loading="lazy" />
           <div>
             <small>{TEAM_SHOWCASE.consult.eyebrow}</small>
             <h3>{TEAM_SHOWCASE.consult.title}</h3>
@@ -877,7 +839,7 @@ function ResultScreen({ answers, onBack, onRestart }) {
           <div className="row">
             {capturedChatToken && (
               <a className="btn" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-                กลับไปที่แชทเพจ TORI Marketing
+                กลับไปคุยต่อในแชทเพจ TORI Marketing
               </a>
             )}
             <a
@@ -886,14 +848,14 @@ function ResultScreen({ answers, onBack, onRestart }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              ทัก LINE {CONTACT_INFO.lineId} รับสิทธิ์ตรวจเพจฟรี 15 นาที
+              นัดคิว Ads Audit 30 นาที ทาง LINE {activeLineId}
             </a>
             <a className="btn-ghost" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-              ขอดูแคตตาล็อกครบ 66 บริการใน Messenger
+              ทัก Messenger เพจ TORI Marketing
             </a>
           </div>
           <p className="contact-line">
-            LINE Official: {CONTACT_INFO.lineId} · โทรศัพท์:{' '}
+            LINE Official: {activeLineId} · โทรศัพท์:{' '}
             <a href={`tel:${CONTACT_INFO.phone.replace(/-/g, '')}`}>{CONTACT_INFO.phone}</a> ·{' '}
             {CONTACT_INFO.companyLegal}
           </p>
@@ -904,9 +866,9 @@ function ResultScreen({ answers, onBack, onRestart }) {
           <div className="result-code-left">
             <img src="/img/tori-logo.webp" alt="TORI Marketing" />
             <div>
-              <small>รหัสผลประเมินสุขภาพเพจของคุณ</small>
+              <small>รหัสผลประเมิน Ads Health Score ของคุณ</small>
               <b>{result.code}</b>
-              <p>แจ้งรหัสนี้ทาง LINE {CONTACT_INFO.lineId} หรือแชทเพจ เพื่อรับแนวทางที่ตรงกับคะแนนของคุณทันทีค่ะ</p>
+              <p>แจ้งรหัสนี้ทาง LINE {activeLineId} หรือแชทเพจ เพื่อใช้เปิดดูจุดรั่วในการทำ Ads Audit 30 นาทีค่ะ</p>
             </div>
           </div>
           <button type="button" className="copy-pill" onClick={copyCode}>
@@ -931,7 +893,8 @@ function AdminDashboard({ onExit }) {
   const [pin, setPin] = useState(() => sessionStorage.getItem('tori-admin-pin') || '');
   const [authed, setAuthed] = useState(false);
   const [leads, setLeads] = useState([]);
-  const [filterGrade, setFilterGrade] = useState('ALL');
+  const [filterGrade, setFilterGrade] = useState('AB');
+  const [openLeadId, setOpenLeadId] = useState(null);
   const [err, setErr] = useState('');
 
   const fetchLeads = async (usePin) => {
@@ -972,9 +935,9 @@ function AdminDashboard({ onExit }) {
         <section className="card-col unlock" style={{ marginTop: '12vh' }}>
           <img src="/img/tori-logo.webp" alt="TORI" style={{ height: 42, marginBottom: 14 }} />
           <h1 className="q-title" style={{ fontSize: 28 }}>
-            ศูนย์จัดการรายชื่อลูกค้า (TORI Score Leads)
+            CRM คัดเกรดลีด — TORI Ads Health Score
           </h1>
-          <p className="hint">กรอกรหัส PIN สำหรับทีมงานบ้านโทริ เพื่อดูผลประเมินและดาวน์โหลดไฟล์ CSV ค่ะ</p>
+          <p className="hint">กรอกรหัส PIN สำหรับทีม TORI เพื่อดูลีดเกรด A–B คำตอบครบ 15 ข้อ และบทเปิดสายโทรนัด Ads Audit ค่ะ</p>
           <form
             className="form"
             onSubmit={(e) => {
@@ -993,7 +956,7 @@ function AdminDashboard({ onExit }) {
             </label>
             {err && <p className="form-error">{err}</p>}
             <button className="btn" type="submit">
-              เข้าสู่หน้าจัดการ Lead
+              เข้าสู่หน้าจัดการลีด
             </button>
             <button type="button" className="link-btn" onClick={onExit}>
               ← กลับหน้าแบบประเมินลูกค้า
@@ -1004,12 +967,16 @@ function AdminDashboard({ onExit }) {
     );
   }
 
-  const shown =
-    filterGrade === 'ALL'
-      ? leads
-      : leads.filter((l) => (l.assessment?.readinessGrade || 'C') === filterGrade);
+  const shown = leads.filter((l) => {
+    const g = l.assessment?.grade || 'D';
+    if (filterGrade === 'ALL') return true;
+    if (filterGrade === 'AB') return g === 'A' || g === 'B';
+    return g === filterGrade;
+  });
 
-  const hotCount = leads.filter((l) => ['A', 'B'].includes(l.assessment?.readinessGrade)).length;
+  const countA = leads.filter((l) => l.assessment?.grade === 'A').length;
+  const countB = leads.filter((l) => l.assessment?.grade === 'B').length;
+  const countC = leads.filter((l) => l.assessment?.grade === 'C').length;
 
   return (
     <main className="admin-wrap">
@@ -1017,8 +984,10 @@ function AdminDashboard({ onExit }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <img src="/img/tori-logo.webp" alt="TORI" style={{ height: 38 }} />
           <div>
-            <h2 style={{ margin: 0, color: 'var(--tori-navy)' }}>กระดานรายชื่อลูกค้า TORI Social Growth Score</h2>
-            <small style={{ color: 'var(--muted)' }}>ซิงก์ข้อมูลอัตโนมัติพร้อมเกรดความพร้อมและแพ็กเกจแนะนำ</small>
+            <h2 style={{ margin: 0, color: 'var(--tori-navy)' }}>CRM คัดลีด TORI Ads Health Score (งบ 100,000+/ด.)</h2>
+            <small style={{ color: 'var(--muted)' }}>
+              เกรด A โทรใน 24 ชม. · เกรด B โทรใน 48 ชม. · เกรด C–F ดูแลผ่าน LINE OA & Retarget
+            </small>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -1037,24 +1006,19 @@ function AdminDashboard({ onExit }) {
 
       <div className="admin-kpis">
         <div className="admin-kpi">
-          <small>รายชื่อผู้ทำแบบประเมินทั้งหมด</small>
-          <b>{leads.length} ราย</b>
+          <small>ลีดเกรด A (โทรใน 24 ชม.)</small>
+          <b style={{ color: '#166534' }}>{countA} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>ลูกค้าพร้อมเริ่มงานเร็ว (เกรด A–B)</small>
-          <b style={{ color: 'var(--tori-azure)' }}>{hotCount} ราย</b>
+          <small>ลีดเกรด B (โทรใน 48 ชม.)</small>
+          <b style={{ color: 'var(--tori-azure)' }}>{countB} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>คะแนนสุขภาพเพจเฉลี่ย</small>
-          <b>
-            {leads.length
-              ? Math.round(leads.reduce((s, l) => s + (l.assessment?.total || 0), 0) / leads.length)
-              : 0}{' '}
-            / 100
-          </b>
+          <small>ลีดเกรด C (งบ 50k–100k รอโต)</small>
+          <b>{countC} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>กรองตามความพร้อมเริ่มงาน</small>
+          <small>ตัวกรองคิวโทรเซลล์</small>
           <select
             value={filterGrade}
             onChange={(e) => setFilterGrade(e.target.value)}
@@ -1067,11 +1031,13 @@ function AdminDashboard({ onExit }) {
               fontFamily: 'inherit'
             }}
           >
-            <option value="ALL">แสดงทุกเกรด ({leads.length})</option>
-            <option value="A">เฉพาะเกรด A — พร้อมเริ่มสัปดาห์นี้</option>
-            <option value="B">เฉพาะเกรด B — เริ่มเดือนนี้ / ลองงานย่อย</option>
-            <option value="C">เฉพาะเกรด C — ขอใบเสนอราคาปรึกษาทีม</option>
-            <option value="D">เฉพาะเกรด D — เก็บข้อมูลศึกษา</option>
+            <option value="AB">🔥 เฉพาะเกรด A–B งบ 100k+ ({countA + countB})</option>
+            <option value="ALL">แสดงทุกรายชื่อ ({leads.length})</option>
+            <option value="A">เกรด A — เจ้าของ + งบ 100k+ + พร้อมเริ่ม</option>
+            <option value="B">เกรด B — งบ 100k+ (นัดพร้อมเจ้าของ)</option>
+            <option value="C">เกรด C — งบ 50k–100k + เริ่มเร็ว</option>
+            <option value="D">เกรด D — งบต่ำกว่า 50k (ส่งความรู้)</option>
+            <option value="F">เกรด F — แค่อยากรู้คะแนน / เอเจนซี่</option>
           </select>
         </div>
       </div>
@@ -1079,51 +1045,116 @@ function AdminDashboard({ onExit }) {
       <div className="admin-table-box">
         {shown.length === 0 ? (
           <p style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px 0' }}>
-            ยังไม่มีรายชื่อในหมวดที่เลือกค่ะ ลองทำแบบประเมินทดสอบ 1 รอบเพื่อดูข้อมูลเข้าตารางได้เลยค่ะ
+            ยังไม่มีรายชื่อในตัวกรองนี้ค่ะ (สามารถเลือก “แสดงทุกรายชื่อ” เพื่อดูลีดทุกเกรดได้ค่ะ)
           </p>
         ) : (
           <table className="admin-table">
             <thead>
               <tr>
-                <th>วัน-เวลา</th>
-                <th>รหัส / เกรด</th>
-                <th>ลูกค้า & ร้านค้า</th>
-                <th>ช่องทางติดต่อ</th>
-                <th>คะแนน & แพ็กเกจแนะนำ</th>
-                <th>คำแนะนำทีมขาย</th>
+                <th>วัน-เวลา / แคมเปญ</th>
+                <th>เกรด & รหัส</th>
+                <th>ลูกค้า & ลิงก์เพจ</th>
+                <th>งบแอด / บทบาท / เวลาเริ่ม</th>
+                <th>คะแนน 4 ด้าน & บทเปิดสายโทร</th>
                 <th>สถานะติดตาม</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((lead) => {
-                const rg = lead.assessment?.readinessGrade || 'C';
+                const a = lead.assessment || {};
+                const g = a.grade || 'D';
+                const sc = a.scores || {};
+                const isExpanded = openLeadId === lead.id;
+                const pageHref =
+                  lead.pageUrl && /^https?:\/\//i.test(lead.pageUrl) ? lead.pageUrl : null;
+
                 return (
                   <tr key={lead.id}>
-                    <td style={{ whiteSpace: 'nowrap', color: 'var(--muted)', fontSize: 13 }}>{lead.createdAt}</td>
+                    <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>
+                      <div>{lead.createdAt}</div>
+                      {lead.utm?.utm_campaign && (
+                        <small style={{ color: 'var(--tori-azure)', display: 'block' }}>
+                          แคมเปญ: {lead.utm.utm_campaign}
+                        </small>
+                      )}
+                      {lead.utm?.utm_source && (
+                        <small style={{ color: 'var(--muted)', display: 'block' }}>
+                          ที่มา: {lead.utm.utm_source}
+                        </small>
+                      )}
+                    </td>
                     <td>
-                      <b style={{ display: 'block', color: 'var(--tori-navy)' }}>{lead.assessment?.code}</b>
-                      <span className={`grade-pill grade-${rg}`}>เกรด {lead.assessment?.grade}</span>
+                      <span className={`grade-pill grade-${g}`}>เกรด {g}</span>
+                      <b style={{ display: 'block', color: 'var(--tori-navy)', marginTop: 4 }}>{a.code}</b>
+                      <small style={{ color: 'var(--muted)' }}>{a.archetypeName}</small>
                     </td>
                     <td>
                       <b>{lead.name}</b>
-                      {lead.shopName && <div style={{ color: 'var(--tori-azure)' }}>ร้าน: {lead.shopName}</div>}
-                      {lead.industry && <small style={{ color: 'var(--muted)' }}>{lead.industry}</small>}
+                      <div>โทร: {lead.phone || '-'}</div>
+                      <div>LINE: {lead.lineId || '-'}</div>
+                      {lead.pageUrl && (
+                        <div style={{ marginTop: 4 }}>
+                          {pageHref ? (
+                            <a
+                              href={pageHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: 'var(--tori-azure)', fontWeight: 600 }}
+                            >
+                              เปิดดูเพจลูกค้า ↗
+                            </a>
+                          ) : (
+                            <span style={{ color: 'var(--tori-cobalt)' }}>เพจ/ร้าน: {lead.pageUrl}</span>
+                          )}
+                        </div>
+                      )}
                     </td>
-                    <td>
-                      {lead.phone && <div>โทร: {lead.phone}</div>}
-                      {lead.lineId && <div>LINE: {lead.lineId}</div>}
-                      {lead.email && <small style={{ color: 'var(--muted)' }}>{lead.email}</small>}
-                    </td>
-                    <td>
-                      <b>{lead.assessment?.total}/100 คะแนน</b>
-                      <div style={{ fontSize: 13, color: 'var(--tori-cobalt)', fontWeight: 600 }}>
-                        {lead.assessment?.recommendedBundleCode}: {lead.assessment?.recommendedBundlePrice}
+                    <td style={{ fontSize: 13.5 }}>
+                      <div>
+                        <b>งบแอด:</b> {a.adBudget || '-'}
+                      </div>
+                      <div>
+                        <b>ยอดขาย:</b> {a.monthlyRevenue || '-'}
+                      </div>
+                      <div>
+                        <b>บทบาท:</b> {a.role || '-'}
+                      </div>
+                      <div>
+                        <b>เริ่ม:</b> {a.timeline || '-'}
                       </div>
                     </td>
-                    <td style={{ maxWidth: 230, fontSize: 13 }}>{lead.assessment?.followUp}</td>
+                    <td style={{ minWidth: 280 }}>
+                      <b>รวม {a.total}/100</b>{' '}
+                      <small style={{ color: 'var(--muted)' }}>
+                        (ครีเอทีฟ {sc.creative} · วัดผล {sc.tracking} · โครงสร้าง {sc.structure} · แชท {sc.closing})
+                      </small>
+                      <div className="call-opener">
+                        <b>สิ่งที่ต้องทำ:</b> {a.followUp}
+                        <br />
+                        <b>ประโยคเปิดสาย 5 นาทีแรก:</b> “เห็นคะแนนด้าน{a.lowestFacetName || 'การวัดผล'}ของคุณได้{' '}
+                        {a.lowestFacetScore ?? a.total}/100 และติดเรื่อง {a.painPoints || 'ประสิทธิภาพแอด'} อยากรู้ไหมคะว่าในบัญชีจริงรั่วตรงไหน?”
+                      </div>
+                      <button
+                        type="button"
+                        className="link-btn"
+                        style={{ marginTop: 6, fontSize: 12.5, color: 'var(--tori-azure)' }}
+                        onClick={() => setOpenLeadId(isExpanded ? null : lead.id)}
+                      >
+                        {isExpanded ? 'ซ่อนคำตอบ 15 ข้อ ▲' : 'ดูคำตอบครบทั้ง 15 ข้อ ▼'}
+                      </button>
+                      {isExpanded && Array.isArray(a.allAnswers) && (
+                        <div className="answers-drawer">
+                          {a.allAnswers.map((item) => (
+                            <div key={item.id}>
+                              <b>ข้อ {item.no}:</b> {item.answer}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <select
-                        value={lead.status || 'รอติดต่อกลับ'}
+                        value={lead.status || 'รอโทรนัด Audit'}
                         onChange={(e) => updateStatus(lead.id, e.target.value)}
                         style={{
                           padding: '6px 8px',
@@ -1133,10 +1164,11 @@ function AdminDashboard({ onExit }) {
                           fontSize: 13
                         }}
                       >
-                        <option value="รอติดต่อกลับ">รอติดต่อกลับ</option>
-                        <option value="ทักแชท/โทรแล้ว">ทักแชท/โทรแล้ว</option>
-                        <option value="ส่งใบเสนอราคาแล้ว">ส่งใบเสนอราคาแล้ว</option>
-                        <option value="ปิดการขายสำเร็จ">ปิดการขายสำเร็จ ✓</option>
+                        <option value="รอโทรนัด Audit">รอโทรนัด Audit</option>
+                        <option value="นัด Ads Audit 30 นาทีแล้ว">นัด Ads Audit 30 นาทีแล้ว</option>
+                        <option value="Audit แล้ว / ส่งใบเสนอราคาใน 24 ชม.">Audit แล้ว / ส่งใบเสนอราคา</option>
+                        <option value="ปิดดีลลูกค้าสำเร็จ ✓">ปิดดีลลูกค้าสำเร็จ ✓</option>
+                        <option value="ดูแลต่อทาง LINE OA / Retarget">ดูแลต่อ LINE OA / Retarget</option>
                       </select>
                     </td>
                   </tr>
@@ -1154,6 +1186,19 @@ export default function App() {
   const [route, navigate] = useHashRoute();
   const [answers, setAnswers] = useState(loadSavedAnswers);
   const [unlocked, setUnlockedState] = useState(() => safeStorage.get(STORAGE_UNLOCKED) === '1');
+  const [publicCfg, setPublicCfg] = useState({ lineOaId: CONTACT_INFO.lineId, metaPixelId: '' });
+
+  useEffect(() => {
+    fetch('/api/public-config')
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg && cfg.ok) {
+          setPublicCfg(cfg);
+          if (cfg.metaPixelId) initBrowserPixel(cfg.metaPixelId);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const setUnlocked = (flag) => {
     safeStorage.set(STORAGE_UNLOCKED, flag ? '1' : null);
@@ -1321,8 +1366,8 @@ export default function App() {
               >
                 <b>
                   {picked[0] === q.correct
-                    ? '✓ ถูกต้อง! ตรงกับแนวทางที่ผู้เชี่ยวชาญ TORI แนะนำค่ะ'
-                    : '💡 เฉลยแนวทางจากทีมผู้เชี่ยวชาญ TORI Marketing'}
+                    ? '✓ ถูกต้อง! ตรงกับมาตรฐาน Performance Marketing ของ TORI ค่ะ'
+                    : '💡 เฉลยแนวทางจากทีม Performance ของ TORI Marketing'}
                 </b>
                 <p>{q.explain}</p>
                 <div className="actions" style={{ marginTop: 16 }}>
@@ -1389,6 +1434,7 @@ export default function App() {
         <BackgroundCanvas />
         <ResultScreen
           answers={answers}
+          lineOaId={publicCfg.lineOaId}
           onBack={() => navigate(lastQ ? `q/${lastQ.id}` : '')}
           onRestart={handleRestart}
         />

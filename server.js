@@ -1,15 +1,21 @@
 import http from 'node:http';
 import https from 'node:https';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { computeAssessment, formatPickedText } from './src/quizData.js';
+import { buildAllAnswersSummary, computeAssessment, formatPickedText } from './src/quizData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3080);
 const ADMIN_PIN = String(process.env.ADMIN_PIN || '2027').trim();
+const PUBLIC_LINE_OA = String(process.env.PUBLIC_LINE_OA || '@torimkt').trim();
+const META_PIXEL_ID = String(process.env.META_PIXEL_ID || '').trim();
+const META_CAPI_TOKEN = String(process.env.META_CAPI_TOKEN || '').trim();
+const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'false').toLowerCase() === 'true';
+
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -34,7 +40,6 @@ function readLeads() {
 
 function writeLeads(leads) {
   fs.writeFileSync(LEADS_FILE, JSON.stringify(leads, null, 2), 'utf8');
-  // Mirror into local BaanTori data folder when co-located on the same machine
   try {
     const baanToriDir = path.resolve(__dirname, '..', 'baantori-web', 'data');
     if (fs.existsSync(baanToriDir)) {
@@ -45,7 +50,7 @@ function writeLeads(leads) {
   }
 }
 
-function parseJsonBody(req, maxBytes = 250_000) {
+function parseJsonBody(req, maxBytes = 300_000) {
   return new Promise((resolve, reject) => {
     let raw = '';
     req.on('data', (chunk) => {
@@ -93,7 +98,7 @@ function postJsonWebhook(targetUrl, payload, extraHeaders = {}) {
             'Content-Length': Buffer.byteLength(data),
             ...extraHeaders
           },
-          timeout: 6000
+          timeout: 7000
         },
         (res) => {
           res.resume();
@@ -113,23 +118,111 @@ function postJsonWebhook(targetUrl, payload, extraHeaders = {}) {
   });
 }
 
+function sha256(str) {
+  return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
+}
+
+function normalizePhoneForHash(phone) {
+  const digits = String(phone || '').replace(/\D+/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) return '66' + digits.slice(1);
+  return digits;
+}
+
+// Meta Conversions API (CAPI) — sends Lead + separate QualifiedLeadAB event for Grade A/B leads
+async function sendMetaCapiEvents(lead, clientIp, userAgent) {
+  if (!META_PIXEL_ID || !META_CAPI_TOKEN) return;
+
+  const userData = {
+    client_ip_address: clientIp || undefined,
+    client_user_agent: userAgent || undefined
+  };
+  const normPhone = normalizePhoneForHash(lead.phone);
+  if (normPhone) userData.ph = [sha256(normPhone)];
+  if (lead.email) userData.em = [sha256(lead.email.trim().toLowerCase())];
+  if (lead.utm?.fbclid) {
+    userData.fbc = `fb.1.${Date.now()}.${lead.utm.fbclid}`;
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const a = lead.assessment;
+  const events = [
+    {
+      event_name: 'Lead',
+      event_time: nowSec,
+      event_id: lead.eventId || lead.id,
+      action_source: 'website',
+      event_source_url: lead.sourceUrl || undefined,
+      user_data: userData,
+      custom_data: {
+        content_name: 'TORI Ads Health Score',
+        lead_grade: a.grade,
+        score: a.total
+      }
+    }
+  ];
+
+  if (a.isPriorityAB) {
+    events.push({
+      event_name: 'QualifiedLeadAB',
+      event_time: nowSec,
+      event_id: `${lead.eventId || lead.id}_AB`,
+      action_source: 'website',
+      event_source_url: lead.sourceUrl || undefined,
+      user_data: userData,
+      custom_data: {
+        content_name: 'TORI Performance Lead 100k+',
+        lead_grade: a.grade,
+        ad_budget: a.adBudget,
+        score: a.total
+      }
+    });
+  }
+
+  const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(META_PIXEL_ID)}/events?access_token=${encodeURIComponent(META_CAPI_TOKEN)}`;
+  await postJsonWebhook(url, { data: events });
+}
+
+// Priority Alert to LINE / Telegram — Grade A & B immediately push full 15 answers + UTM campaign
 async function notifyChannels(lead) {
   const a = lead.assessment;
+  const sc = a.scores || {};
+  const shouldAlertChat = a.isPriorityAB || NOTIFY_ALL_GRADES;
+
+  const answersText = (a.allAnswers || [])
+    .map((item) => `${item.no}) ${item.answer}`)
+    .join('\n');
+
+  const utmSummary =
+    Object.keys(lead.utm || {}).length > 0
+      ? Object.entries(lead.utm)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(' | ')
+      : 'Organic / Direct';
+
+  const headerIcon = a.grade === 'A' ? '🚨 [เกรด A · โทรใน 24 ชม.]' : a.grade === 'B' ? '🔥 [เกรด B · โทรใน 48 ชม.]' : `📋 [เกรด ${a.grade}]`;
+
   const summaryMsg = [
-    `🔔 ลูกค้าใหม่ทำแบบประเมิน TORI Social Growth Score!`,
+    `${headerIcon} ลีดใหม่จาก TORI Ads Health Score`,
     `━━━━━━━━━━━━━━━━━━`,
-    `🆔 รหัส: ${a.code} (เกรด ${a.grade} | คะแนน ${a.total}/100)`,
-    `👤 ชื่อ: ${lead.name}${lead.shopName ? ` (${lead.shopName})` : ''}`,
-    `📞 โทร: ${lead.phone || '-'}${lead.lineId ? ` | LINE: ${lead.lineId}` : ''}`,
-    `🏢 หมวดธุรกิจ: ${lead.industry || a.bizType || '-'}`,
-    `📦 แพ็กเกจที่แนะนำ: ${a.recommendedBundleCode} — ${a.recommendedBundleName} (${a.recommendedBundlePrice})`,
-    `🎯 เป้าหมาย 90 วัน: ${a.goal90 || '-'}`,
-    `💡 คำแนะนำทีมขาย: ${a.followUp}`
+    `🆔 รหัส: ${a.code} | คะแนนรวม: ${a.total}/100 (${a.archetypeName})`,
+    `👤 ชื่อ: ${lead.name}`,
+    `📞 โทร: ${lead.phone || '-'} | LINE: ${lead.lineId || '-'}`,
+    `🔗 เพจ/แบรนด์: ${lead.pageUrl || '-'}`,
+    `💰 งบแอด: ${a.adBudget || '-'} | ยอดขาย: ${a.monthlyRevenue || '-'}`,
+    `👔 บทบาท: ${a.role || '-'} | เริ่มได้: ${a.timeline || '-'}`,
+    `📊 คะแนน 4 ด้าน: ครีเอทีฟ ${sc.creative} · วัดผล ${sc.tracking} · โครงสร้าง ${sc.structure} · แชท ${sc.closing}`,
+    `⚠️ ปัญหาหนักสุด (ข้อ 12): ${a.painPoints || '-'}`,
+    `📣 แคมเปญที่มา: ${utmSummary}`,
+    `💡 สิ่งที่ต้องทำ: ${a.followUp}`,
+    `━━━━━━━━━━━━━━━━━━`,
+    `📝 คำตอบครบ 15 ข้อ:`,
+    answersText
   ].join('\n');
 
   const tasks = [];
 
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+  if (shouldAlertChat && process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
     tasks.push(
       postJsonWebhook(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
         chat_id: process.env.TELEGRAM_CHAT_ID.trim(),
@@ -138,13 +231,13 @@ async function notifyChannels(lead) {
     );
   }
 
-  if (process.env.LINE_CHANNEL_ACCESS_TOKEN && process.env.LINE_NOTIFY_TO) {
+  if (shouldAlertChat && process.env.LINE_CHANNEL_ACCESS_TOKEN && process.env.LINE_NOTIFY_TO) {
     tasks.push(
       postJsonWebhook(
         'https://api.line.me/v2/bot/message/push',
         {
           to: process.env.LINE_NOTIFY_TO.trim(),
-          messages: [{ type: 'text', text: summaryMsg }]
+          messages: [{ type: 'text', text: summaryMsg.slice(0, 4900) }]
         },
         { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN.trim()}` }
       )
@@ -152,11 +245,11 @@ async function notifyChannels(lead) {
   }
 
   if (process.env.BAANTORI_WEBHOOK_URL) {
-    tasks.push(postJsonWebhook(process.env.BAANTORI_WEBHOOK_URL.trim(), { source: 'tori-growth-score', lead }));
+    tasks.push(postJsonWebhook(process.env.BAANTORI_WEBHOOK_URL.trim(), { source: 'tori-ads-health-score', lead }));
   }
 
   if (process.env.N8N_WEBHOOK_URL) {
-    tasks.push(postJsonWebhook(process.env.N8N_WEBHOOK_URL.trim(), { source: 'tori-growth-score', lead }));
+    tasks.push(postJsonWebhook(process.env.N8N_WEBHOOK_URL.trim(), { source: 'tori-ads-health-score', lead }));
   }
 
   await Promise.allSettled(tasks);
@@ -208,59 +301,74 @@ const server = http.createServer(async (req, res) => {
   const parsed = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = parsed.pathname;
 
-  // Healthcheck for Railway & Render
   if (pathname === '/api/health' && req.method === 'GET') {
     const leads = readLeads();
     return sendJson(res, 200, {
       ok: true,
-      service: 'tori-social-growth-score',
+      service: 'tori-ads-health-score',
       leadsCount: leads.length
     });
   }
 
-  // Lead Submission Endpoint
+  if (pathname === '/api/public-config' && req.method === 'GET') {
+    return sendJson(res, 200, {
+      ok: true,
+      lineOaId: PUBLIC_LINE_OA,
+      metaPixelId: META_PIXEL_ID
+    });
+  }
+
   if (pathname === '/api/leads' && req.method === 'POST') {
     try {
       const body = await parseJsonBody(req);
 
-      // Honeypot bot trap
       if (body.website && String(body.website).trim() !== '') {
         return sendJson(res, 200, { ok: true });
       }
 
       const name = String(body.name || '').trim().slice(0, 120);
       const phone = String(body.phone || '').trim().slice(0, 30);
-      const email = String(body.email || '').trim().slice(0, 120);
       const lineId = String(body.lineId || '').trim().slice(0, 60);
-      const shopName = String(body.shopName || '').trim().slice(0, 140);
-      const industry = String(body.industry || '').trim().slice(0, 100);
+      const pageUrl = String(body.pageUrl || body.shopName || '').trim().slice(0, 200);
+      const email = String(body.email || '').trim().slice(0, 120);
 
       if (!name) {
-        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกชื่อหรือชื่อเล่นของคุณก่อนนะคะ' });
+        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกชื่อ – นามสกุล หรือชื่อเล่นของคุณค่ะ' });
       }
-      if (!phone && !lineId && !email) {
-        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกเบอร์โทรศัพท์ หรือ LINE ID อย่างน้อย 1 ช่องทางค่ะ' });
+      if (!phone) {
+        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกเบอร์โทรศัพท์ติดต่อค่ะ' });
+      }
+      if (!lineId) {
+        return sendJson(res, 400, { ok: false, error: 'กรุณากรอก LINE ID ค่ะ' });
+      }
+      if (!pageUrl) {
+        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกลิงก์เพจ หรือชื่อร้าน/แบรนด์ของคุณค่ะ' });
       }
       if (!body.consent) {
-        return sendJson(res, 400, { ok: false, error: 'กรุณาติ๊กยินยอมรับผลวิเคราะห์ก่อนเปิดดูผลค่ะ' });
+        return sendJson(res, 400, { ok: false, error: 'กรุณาติ๊กยินยอมก่อนเปิดดูผลวิเคราะห์ค่ะ' });
       }
 
       const answers = typeof body.answers === 'object' && body.answers ? body.answers : {};
       const calc = computeAssessment(answers);
+      const allAnswers = buildAllAnswersSummary(answers);
+
+      const clientIp =
+        String(req.headers['x-forwarded-for'] || '')
+          .split(',')[0]
+          .trim() || req.socket?.remoteAddress || '';
+      const userAgent = String(req.headers['user-agent'] || '');
 
       const leadRecord = {
         id: 'LEAD-' + Date.now().toString(36).toUpperCase(),
+        eventId: body.eventId ? String(body.eventId).slice(0, 80) : undefined,
+        sourceUrl: body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : undefined,
         createdAt: formatThaiTimestamp(),
-        status: 'รอติดต่อกลับ',
+        status: calc.isPriorityAB ? 'รอโทรนัด Audit' : 'ดูแลต่อทาง LINE OA / Retarget',
         name,
         phone,
-        email,
         lineId,
-        shopName,
-        industry,
-        coordinatorName: String(body.coordinatorName || '').trim().slice(0, 120),
-        coordinatorPhone: String(body.coordinatorPhone || '').trim().slice(0, 30),
-        coordinatorConsent: Boolean(body.coordinatorConsent),
+        pageUrl,
+        email,
         consent: true,
         consentText: String(body.consentText || '').slice(0, 500),
         utm: typeof body.utm === 'object' && body.utm ? body.utm : {},
@@ -271,21 +379,26 @@ const server = http.createServer(async (req, res) => {
           total: calc.total,
           tierName: calc.tier.name,
           grade: calc.grade,
-          scaleGrade: calc.scaleGrade,
-          readinessGrade: calc.readinessGrade,
+          isPriorityAB: calc.isPriorityAB,
           type: calc.type,
           archetypeName: calc.archetypeName,
-          recommendedBundleId: calc.recommendedBundle.id,
-          recommendedBundleCode: calc.recommendedBundle.code,
-          recommendedBundleName: calc.recommendedBundle.name,
-          recommendedBundlePrice: calc.recommendedBundle.price,
+          lowestFacetId: calc.lowestFacet?.id,
+          lowestFacetName: calc.lowestFacet?.name,
+          lowestFacetScore: calc.lowestFacet?.value,
           followUp: calc.followUp,
           scores: Object.fromEntries(calc.scores.map((s) => [s.id, s.value])),
-          bizType: formatPickedText(answers, 'bizType'),
-          postFreq: formatPickedText(answers, 'postFreq'),
-          chatState: formatPickedText(answers, 'chatState'),
-          delegateTopics: formatPickedText(answers, 'delegateTopics'),
-          goal90: formatPickedText(answers, 'goal90')
+          channel: formatPickedText(answers, 'channel'),
+          role: formatPickedText(answers, 'role'),
+          whoRunsAds: formatPickedText(answers, 'whoRunsAds'),
+          knowRealRoas: formatPickedText(answers, 'knowRealRoas'),
+          creativePerWeek: formatPickedText(answers, 'creativePerWeek'),
+          chatCloseRate: formatPickedText(answers, 'chatCloseRate'),
+          chatFollowUp: formatPickedText(answers, 'chatFollowUp'),
+          painPoints: formatPickedText(answers, 'painPoints'),
+          monthlyRevenue: formatPickedText(answers, 'monthlyRevenue'),
+          adBudget: formatPickedText(answers, 'adBudget'),
+          timeline: formatPickedText(answers, 'timeline'),
+          allAnswers
         }
       };
 
@@ -294,10 +407,12 @@ const server = http.createServer(async (req, res) => {
       writeLeads(leads);
 
       notifyChannels(leadRecord).catch(() => {});
+      sendMetaCapiEvents(leadRecord, clientIp, userAgent).catch(() => {});
 
       return sendJson(res, 200, {
         ok: true,
         code: calc.code,
+        grade: calc.grade,
         leadId: leadRecord.id
       });
     } catch {
@@ -305,7 +420,6 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // Admin Protected Endpoints
   if (pathname.startsWith('/api/admin/')) {
     const providedPin = String(req.headers['x-admin-pin'] || parsed.searchParams.get('pin') || '').trim();
     if (providedPin !== ADMIN_PIN) {
@@ -322,7 +436,7 @@ const server = http.createServer(async (req, res) => {
       const leads = readLeads();
       const idx = leads.findIndex((l) => l.id === leadId);
       if (idx < 0) return sendJson(res, 404, { ok: false, error: 'ไม่พบรายชื่อนี้ค่ะ' });
-      if (body.status) leads[idx].status = String(body.status).slice(0, 60);
+      if (body.status) leads[idx].status = String(body.status).slice(0, 80);
       writeLeads(leads);
       return sendJson(res, 200, { ok: true, lead: leads[idx] });
     }
@@ -331,52 +445,72 @@ const server = http.createServer(async (req, res) => {
       const leads = readLeads();
       const headers = [
         'วันเวลา',
+        'เกรดลับ',
         'รหัสผลประเมิน',
-        'เกรดลูกค้า',
+        'ประเภทแบรนด์',
         'คะแนนรวม',
-        'คะแนนหน้าร้าน',
-        'คะแนนคอนเทนต์',
-        'คะแนนดึงคน/แอด',
-        'คะแนนรับแชท',
+        'ครีเอทีฟ',
+        'การวัดผล',
+        'โครงสร้างแอด',
+        'การปิดขายในแชท',
         'ชื่อลูกค้า',
-        'ชื่อเพจ/ร้านค้า',
         'เบอร์โทรศัพท์',
         'LINE_ID',
+        'ลิงก์เพจ_ชื่อแบรนด์',
         'อีเมล',
-        'หมวดธุรกิจ',
-        'งานที่อยากให้ช่วย',
-        'เป้าหมาย_90_วัน',
-        'แพ็กเกจแนะนำ',
-        'ราคาแพ็กเกจ',
-        'คำแนะนำทีมขาย',
+        'ช่องทางขายหลัก',
+        'บทบาท',
+        'ใครยิงแอดตอนนี้',
+        'การวัด_ROAS_จริง',
+        'ครีเอทีฟต่อสัปดาห์',
+        'อัตราปิดแชท',
+        'ระบบตามแชท',
+        'ปัญหาหนักสุด_ข้อ12',
+        'ยอดขายต่อเดือน',
+        'งบแอดต่อเดือน',
+        'เวลาพร้อมเริ่ม',
+        'สิ่งที่เซลล์ต้องทำต่อ',
         'สถานะติดตาม',
-        'UTM_Source'
+        'UTM_Source',
+        'UTM_Campaign',
+        'UTM_Content',
+        'fbclid'
       ];
       const rows = leads.map((l) => {
         const a = l.assessment || {};
         const sc = a.scores || {};
         return [
           l.createdAt,
-          a.code,
           a.grade,
+          a.code,
+          a.archetypeName,
           a.total,
-          sc.storefront,
-          sc.content,
-          sc.traffic,
+          sc.creative,
+          sc.tracking,
+          sc.structure,
           sc.closing,
           l.name,
-          l.shopName,
           l.phone,
           l.lineId,
+          l.pageUrl,
           l.email,
-          l.industry || a.bizType,
-          a.delegateTopics,
-          a.goal90,
-          `${a.recommendedBundleCode || ''} ${a.recommendedBundleName || ''}`.trim(),
-          a.recommendedBundlePrice,
+          a.channel,
+          a.role,
+          a.whoRunsAds,
+          a.knowRealRoas,
+          a.creativePerWeek,
+          a.chatCloseRate,
+          a.chatFollowUp,
+          a.painPoints,
+          a.monthlyRevenue,
+          a.adBudget,
+          a.timeline,
           a.followUp,
           l.status,
-          l.utm?.utm_source || ''
+          l.utm?.utm_source || '',
+          l.utm?.utm_campaign || '',
+          l.utm?.utm_content || '',
+          l.utm?.fbclid || ''
         ]
           .map(csvEscape)
           .join(',');
@@ -384,13 +518,12 @@ const server = http.createServer(async (req, res) => {
       const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
       res.writeHead(200, {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="TORI_Social_Growth_Score_Leads.csv"'
+        'Content-Disposition': 'attachment; filename="TORI_Ads_Health_Score_Leads.csv"'
       });
       return res.end(csvContent);
     }
   }
 
-  // Static Frontend Serving (dist/ first, fallback to public/)
   const cleanRel = decodeURIComponent(pathname).replace(/^\/+/, '');
   const candidateDist = path.join(DIST_DIR, cleanRel || 'index.html');
   if (cleanRel && candidateDist.startsWith(DIST_DIR) && fs.existsSync(candidateDist) && fs.statSync(candidateDist).isFile()) {
@@ -412,6 +545,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🚀 TORI Social Growth Score พร้อมใช้งานที่ http://localhost:${PORT}`);
-  console.log(`📊 หน้ากระดานจัดการ Lead สำหรับทีมขาย: http://localhost:${PORT}/#/admin (PIN: ${ADMIN_PIN})`);
+  console.log(`🚀 TORI Ads Health Score พร้อมใช้งานที่ http://localhost:${PORT}`);
+  console.log(`📊 หน้า CRM คัดเกรดลีด A-F: http://localhost:${PORT}/#/admin (PIN: ${ADMIN_PIN})`);
 });
