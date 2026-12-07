@@ -804,7 +804,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
 
         {/* 30-Min Ads Audit Consult Card */}
         <div className="director">
-          <img src="/img/portfolio/p1-cover.webp" alt="นัดทำ Ads Audit 30 นาที กับ TORI Marketing" loading="lazy" />
+          <img src="/img/portfolio/p2027-06-ads-audit.webp" alt="นัดทำ Ads Audit 30 นาที กับ TORI Marketing" loading="lazy" />
           <div>
             <small>{TEAM_SHOWCASE.consult.eyebrow}</small>
             <h3>{TEAM_SHOWCASE.consult.title}</h3>
