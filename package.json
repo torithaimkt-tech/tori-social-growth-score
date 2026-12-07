@@ -1,0 +1,24 @@
+{
+  "name": "tori-social-growth-score",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TORI Marketing — Social Growth Score Interactive Quiz Funnel & Lead Capture Web App",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.js",
+    "preview": "node server.js"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.3",
+    "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

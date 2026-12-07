@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tori-social-growth-score
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3080
+      - key: ADMIN_PIN
+        value: "2027"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: LINE_NOTIFY_TO
+        sync: false
+      - key: BAANTORI_WEBHOOK_URL
+        sync: false
+      - key: N8N_WEBHOOK_URL
+        sync: false
