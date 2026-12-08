@@ -218,7 +218,7 @@ const CONFETTI_PIECES = Array.from({ length: 36 }, (_, i) => ({
   r: `${360 + ((i * 71) % 540)}deg`,
   d: `${2.3 + ((i * 13) % 18) / 10}s`,
   delay: `${((i * 29) % 12) / 10 + 0.35}s`,
-  c: ['#03CCDC', '#0E83DA', '#1B29D8', '#BCE3F2'][i % 4]
+  c: ['#102B52', '#EA580C', '#1F6FD0', '#F97316'][i % 4]
 }));
 
 function ConfettiBurst() {
@@ -256,34 +256,32 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
     <svg className="medal-svg" viewBox="0 0 400 500" role="img" aria-label={`${label} ${tier}`}>
       <defs>
         <linearGradient id="toriRim" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E7FAFF" />
-          <stop offset="0.28" stopColor="#03CCDC" />
-          <stop offset="0.58" stopColor="#0E83DA" />
-          <stop offset="0.82" stopColor="#7FE7F5" />
-          <stop offset="1" stopColor="#1B29D8" />
+          <stop offset="0" stopColor="#1E3A5F" />
+          <stop offset="0.35" stopColor="#102B52" />
+          <stop offset="0.68" stopColor="#1F6FD0" />
+          <stop offset="1" stopColor="#0F2342" />
         </linearGradient>
         <linearGradient id="toriRimInner" x1="1" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.5" stopColor="#BCE3F2" />
-          <stop offset="1" stopColor="#0E83DA" />
+          <stop offset="0.55" stopColor="#E2E8F0" />
+          <stop offset="1" stopColor="#102B52" />
         </linearGradient>
         <radialGradient id="toriFace" cx="0.35" cy="0.28" r="0.95">
           <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.52" stopColor="#EAF8FE" />
-          <stop offset="1" stopColor="#BCE3F2" />
+          <stop offset="0.65" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#F8FAFC" />
         </radialGradient>
         <linearGradient id="toriNumGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#03CCDC" />
-          <stop offset="0.52" stopColor="#0E83DA" />
-          <stop offset="1" stopColor="#1B29D8" />
+          <stop offset="0" stopColor="#F97316" />
+          <stop offset="1" stopColor="#EA580C" />
         </linearGradient>
         <linearGradient id="ribLeft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#03CCDC" />
+          <stop offset="0" stopColor="#163B70" />
           <stop offset="1" stopColor="#102B52" />
         </linearGradient>
         <linearGradient id="ribRight" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0E83DA" />
-          <stop offset="1" stopColor="#1B29D8" />
+          <stop offset="0" stopColor="#102B52" />
+          <stop offset="1" stopColor="#0B1D39" />
         </linearGradient>
         <linearGradient id="glintSweep" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
@@ -291,8 +289,8 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="toriHalo" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0.45" stopColor="#03CCDC" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#0E83DA" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#EA580C" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#102B52" stopOpacity="0" />
         </radialGradient>
         <clipPath id="faceClip">
           <circle cx="200" cy="300" r="132" />
@@ -332,20 +330,20 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
         strokeDasharray="3 5"
       />
 
-      <text className="ring-text" fontSize="15.5" letterSpacing="4" fill="#102B52" dominantBaseline="central">
+      <text className="ring-text" fontSize="15.5" letterSpacing="4" fill="#FFFFFF" dominantBaseline="central">
         <textPath href="#arcTop" startOffset="50%" textAnchor="middle">
           {ringTop}
         </textPath>
       </text>
-      <text className="ring-text" fontSize="12.5" letterSpacing="2.4" fill="#102B52" dominantBaseline="central">
+      <text className="ring-text" fontSize="12.5" letterSpacing="2.4" fill="#E2E8F0" dominantBaseline="central">
         <textPath href="#arcBottom" startOffset="50%" textAnchor="middle">
           {ringBottom}
         </textPath>
       </text>
-      <text x="44" y="305" fontSize="15" fill="#102B52" textAnchor="middle">
+      <text x="44" y="305" fontSize="15" fill="#F97316" textAnchor="middle">
         ✦
       </text>
-      <text x="356" y="305" fontSize="15" fill="#102B52" textAnchor="middle">
+      <text x="356" y="305" fontSize="15" fill="#F97316" textAnchor="middle">
         ✦
       </text>
 
@@ -359,7 +357,7 @@ function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
         <text x="200" y="356" fontSize="13.5" fontWeight="700" letterSpacing="1.5" fill="#4E748C">
           {unit}
         </text>
-        <rect x="176" y="368" width="48" height="3.5" rx="1.75" fill="#0E83DA" opacity="0.7" />
+        <rect x="176" y="368" width="48" height="3.5" rx="1.75" fill="#EA580C" opacity="0.9" />
         <text x="200" y="395" fontSize="17" fontWeight="800" fill="#102B52">
           {tier}
         </text>
@@ -637,7 +635,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
                   key={s.id}
                   style={{
                     ...delayVar(idx),
-                    borderColor: isWeakest ? 'var(--tori-azure)' : undefined
+                    borderColor: isWeakest ? '#EA580C' : undefined
                   }}
                 >
                   <div className="row">
@@ -647,8 +645,8 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
                         <small
                           style={{
                             marginLeft: 8,
-                            background: 'rgba(3,204,220,0.16)',
-                            color: 'var(--tori-cobalt)',
+                            background: 'rgba(234,88,12,0.12)',
+                            color: '#EA580C',
                             padding: '2px 8px',
                             borderRadius: 999,
                             fontWeight: 700,
