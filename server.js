@@ -14,15 +14,51 @@ const ADMIN_PIN = String(process.env.ADMIN_PIN || '2027').trim();
 const PUBLIC_LINE_OA = String(process.env.PUBLIC_LINE_OA || '@torimkt').trim();
 const META_PIXEL_ID = String(process.env.META_PIXEL_ID || '').trim();
 const META_CAPI_TOKEN = String(process.env.META_CAPI_TOKEN || '').trim();
-const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'false').toLowerCase() === 'true';
+const LINE_CHANNEL_SECRET = String(process.env.LINE_CHANNEL_SECRET || '').trim();
+const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'true').toLowerCase() !== 'false';
 
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
+const LINE_NOTIFY_CONFIG_FILE = path.join(DATA_DIR, 'line_notify_config.json');
 const DIST_DIR = path.join(__dirname, 'dist');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+function readLineNotifyConfig() {
+  try {
+    if (!fs.existsSync(LINE_NOTIFY_CONFIG_FILE)) {
+      return {
+        notifyTo: String(process.env.LINE_NOTIFY_TO || '').trim(),
+        notifyAllGrades: NOTIFY_ALL_GRADES,
+        boundAt: null,
+        groups: []
+      };
+    }
+    const parsed = JSON.parse(fs.readFileSync(LINE_NOTIFY_CONFIG_FILE, 'utf8'));
+    return {
+      notifyTo: String(parsed.notifyTo || process.env.LINE_NOTIFY_TO || '').trim(),
+      notifyAllGrades:
+        typeof parsed.notifyAllGrades === 'boolean' ? parsed.notifyAllGrades : NOTIFY_ALL_GRADES,
+      boundAt: parsed.boundAt || null,
+      groups: Array.isArray(parsed.groups) ? parsed.groups : []
+    };
+  } catch {
+    return {
+      notifyTo: String(process.env.LINE_NOTIFY_TO || '').trim(),
+      notifyAllGrades: NOTIFY_ALL_GRADES,
+      boundAt: null,
+      groups: []
+    };
+  }
+}
+
+function writeLineNotifyConfig(nextCfg) {
+  const merged = { ...readLineNotifyConfig(), ...nextCfg };
+  fs.writeFileSync(LINE_NOTIFY_CONFIG_FILE, JSON.stringify(merged, null, 2), 'utf8');
+  return merged;
 }
 
 function readLeads() {
@@ -50,25 +86,32 @@ function writeLeads(leads) {
   }
 }
 
-function parseJsonBody(req, maxBytes = 300_000) {
+function parseRawBody(req, maxBytes = 300_000) {
   return new Promise((resolve, reject) => {
-    let raw = '';
+    const chunks = [];
+    let total = 0;
     req.on('data', (chunk) => {
-      raw += chunk.toString('utf8');
-      if (raw.length > maxBytes) {
+      total += chunk.length;
+      if (total > maxBytes) {
         reject(new Error('Payload too large'));
         req.destroy();
+        return;
       }
+      chunks.push(chunk);
     });
-    req.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch {
-        resolve({});
-      }
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+async function parseJsonBody(req, maxBytes = 300_000) {
+  const buf = await parseRawBody(req, maxBytes);
+  try {
+    const raw = buf.toString('utf8');
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
 }
 
 function sendJson(res, status, payload) {
@@ -183,11 +226,12 @@ async function sendMetaCapiEvents(lead, clientIp, userAgent) {
   await postJsonWebhook(url, { data: events });
 }
 
-// Priority Alert to LINE / Telegram — Grade A & B immediately push full 15 answers + UTM campaign
+// Priority Alert to LINE (มินมิน🎀) / Telegram
 async function notifyChannels(lead) {
   const a = lead.assessment;
   const sc = a.scores || {};
-  const shouldAlertChat = a.isPriorityAB || NOTIFY_ALL_GRADES;
+  const lineCfg = readLineNotifyConfig();
+  const shouldAlertChat = a.isPriorityAB || lineCfg.notifyAllGrades;
 
   const answersText = (a.allAnswers || [])
     .map((item) => `${item.no}) ${item.answer}`)
@@ -200,10 +244,15 @@ async function notifyChannels(lead) {
           .join(' | ')
       : 'Organic / Direct';
 
-  const headerIcon = a.grade === 'A' ? '🚨 [เกรด A · โทรใน 24 ชม.]' : a.grade === 'B' ? '🔥 [เกรด B · โทรใน 48 ชม.]' : `📋 [เกรด ${a.grade}]`;
+  const headerIcon =
+    a.grade === 'A'
+      ? '🚨 [เกรด A · โทรใน 24 ชม.]'
+      : a.grade === 'B'
+        ? '🔥 [เกรด B · โทรใน 48 ชม.]'
+        : `🎀 [เกรด ${a.grade}]`;
 
   const summaryMsg = [
-    `${headerIcon} ลีดใหม่จาก TORI Ads Health Score`,
+    `${headerIcon} มินมิน🎀 แจ้งลีดใหม่ TORI Ads Health Score`,
     `━━━━━━━━━━━━━━━━━━`,
     `🆔 รหัส: ${a.code} | คะแนนรวม: ${a.total}/100 (${a.archetypeName})`,
     `👤 ชื่อ: ${lead.name}`,
@@ -231,12 +280,13 @@ async function notifyChannels(lead) {
     );
   }
 
-  if (shouldAlertChat && process.env.LINE_CHANNEL_ACCESS_TOKEN && process.env.LINE_NOTIFY_TO) {
+  const lineTarget = lineCfg.notifyTo;
+  if (shouldAlertChat && process.env.LINE_CHANNEL_ACCESS_TOKEN && lineTarget) {
     tasks.push(
       postJsonWebhook(
         'https://api.line.me/v2/bot/message/push',
         {
-          to: process.env.LINE_NOTIFY_TO.trim(),
+          to: lineTarget,
           messages: [{ type: 'text', text: summaryMsg.slice(0, 4900) }]
         },
         { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN.trim()}` }
@@ -316,6 +366,62 @@ const server = http.createServer(async (req, res) => {
       lineOaId: PUBLIC_LINE_OA,
       metaPixelId: META_PIXEL_ID
     });
+  }
+
+  // LINE Webhook for มินมิน🎀 (@599fgktd) — auto-captures groupId the instant she is invited into the 2-person group
+  if (pathname === '/api/line-webhook' && req.method === 'POST') {
+    try {
+      const rawBuf = await parseRawBody(req);
+      if (LINE_CHANNEL_SECRET) {
+        const sig = String(req.headers['x-line-signature'] || '');
+        const expected = crypto.createHmac('sha256', LINE_CHANNEL_SECRET).update(rawBuf).digest('base64');
+        if (!sig || sig !== expected) {
+          return sendJson(res, 401, { ok: false, error: 'Invalid signature' });
+        }
+      }
+      const payload = rawBuf.length ? JSON.parse(rawBuf.toString('utf8')) : {};
+      const events = Array.isArray(payload.events) ? payload.events : [];
+
+      for (const ev of events) {
+        const src = ev.source || {};
+        const groupId = src.type === 'group' ? src.groupId : src.type === 'room' ? src.roomId : null;
+        if (groupId && ev.type !== 'leave') {
+          const cur = readLineNotifyConfig();
+          const groups = cur.groups.filter((g) => g.id !== groupId);
+          const nowStr = formatThaiTimestamp();
+          groups.unshift({ id: groupId, type: src.type, updatedAt: nowStr });
+          writeLineNotifyConfig({
+            notifyTo: groupId,
+            boundAt: cur.notifyTo === groupId && cur.boundAt ? cur.boundAt : nowStr,
+            groups: groups.slice(0, 10)
+          });
+
+          const textMsg = ev.type === 'message' && ev.message?.type === 'text' ? ev.message.text.trim() : '';
+          const shouldReplyConfirm =
+            ev.type === 'join' || /^(เชื่อมกลุ่ม|ผูกกลุ่ม|ทดสอบ|เช็กสถานะ|มินมิน)/i.test(textMsg);
+
+          if (shouldReplyConfirm && ev.replyToken && process.env.LINE_CHANNEL_ACCESS_TOKEN) {
+            await postJsonWebhook(
+              'https://api.line.me/v2/bot/message/reply',
+              {
+                replyToken: ev.replyToken,
+                messages: [
+                  {
+                    type: 'text',
+                    text: 'สวัสดีค่ะ มินมิน🎀 เชื่อมต่อกลุ่มแจ้งเตือนลีด TORI Ads Health Score เรียบร้อยแล้วค่ะ!\nเมื่อมีลูกค้าลงทะเบียนทำแบบประเมินเสร็จ มินมินจะส่งคะแนน เกรดลับ และคำตอบครบ 15 ข้อเข้ามาในกลุ่มนี้ทันทีนะคะ'
+                  }
+                ]
+              },
+              { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN.trim()}` }
+            );
+          }
+        }
+      }
+
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 200, { ok: true });
+    }
   }
 
   if (pathname === '/api/leads' && req.method === 'POST') {
@@ -403,6 +509,28 @@ const server = http.createServer(async (req, res) => {
       };
 
       const leads = readLeads();
+      // Guard against accidental mobile double-tap within 45 seconds (prevents duplicate rows & saves free LINE push quota)
+      const normIncomingPhone = normalizePhoneForHash(phone);
+      const nowMs = Date.now();
+      const recentDup = leads.find((item) => {
+        if (!item.createdAtMs) return false;
+        return (
+          nowMs - item.createdAtMs < 45_000 &&
+          normalizePhoneForHash(item.phone) === normIncomingPhone &&
+          item.assessment?.code === calc.code
+        );
+      });
+      if (recentDup) {
+        return sendJson(res, 200, {
+          ok: true,
+          deduped: true,
+          code: recentDup.assessment.code,
+          grade: recentDup.assessment.grade,
+          leadId: recentDup.id
+        });
+      }
+
+      leadRecord.createdAtMs = nowMs;
       leads.unshift(leadRecord);
       writeLeads(leads);
 
@@ -428,6 +556,77 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/admin/leads' && req.method === 'GET') {
       return sendJson(res, 200, { ok: true, leads: readLeads() });
+    }
+
+    if (pathname === '/api/admin/import-leads' && req.method === 'POST') {
+      const body = await parseJsonBody(req, 2_000_000);
+      const incoming = Array.isArray(body.leads) ? body.leads : [];
+      const current = readLeads();
+      const existingIds = new Set(current.map((l) => l.id));
+      let added = 0;
+      for (const item of incoming) {
+        if (item && item.id && !existingIds.has(item.id)) {
+          current.push(item);
+          existingIds.add(item.id);
+          added += 1;
+        }
+      }
+      writeLeads(current);
+      return sendJson(res, 200, { ok: true, added, total: current.length });
+    }
+
+    if (pathname === '/api/admin/line-status' && req.method === 'GET') {
+      const cfg = readLineNotifyConfig();
+      return sendJson(res, 200, {
+        ok: true,
+        botName: 'มินมิน🎀',
+        botBasicId: '@599fgktd',
+        hasToken: Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),
+        connected: Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN && cfg.notifyTo),
+        notifyTo: cfg.notifyTo,
+        notifyAllGrades: cfg.notifyAllGrades,
+        boundAt: cfg.boundAt,
+        groups: cfg.groups
+      });
+    }
+
+    if (pathname === '/api/admin/line-config' && req.method === 'POST') {
+      const body = await parseJsonBody(req);
+      const patch = {};
+      if (typeof body.notifyAllGrades === 'boolean') patch.notifyAllGrades = body.notifyAllGrades;
+      if (typeof body.notifyTo === 'string') patch.notifyTo = body.notifyTo.trim();
+      const saved = writeLineNotifyConfig(patch);
+      return sendJson(res, 200, { ok: true, config: saved });
+    }
+
+    if (pathname === '/api/admin/line-test' && req.method === 'POST') {
+      const cfg = readLineNotifyConfig();
+      if (!process.env.LINE_CHANNEL_ACCESS_TOKEN) {
+        return sendJson(res, 400, { ok: false, error: 'ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN บนเซิร์ฟเวอร์ค่ะ' });
+      }
+      if (!cfg.notifyTo) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'ยังไม่ได้เชื่อมกลุ่ม LINE ค่ะ กรุณาแอดเพื่อน @599fgktd (มินมิน🎀) แล้วเชิญเข้ากลุ่มก่อนนะคะ'
+        });
+      }
+      const sent = await postJsonWebhook(
+        'https://api.line.me/v2/bot/message/push',
+        {
+          to: cfg.notifyTo,
+          messages: [
+            {
+              type: 'text',
+              text: '🎀 ทดสอบแจ้งเตือนจาก มินมิน🎀\nระบบแจ้งเตือนลีด TORI Ads Health Score เชื่อมต่อกลุ่มนี้สำเร็จ พร้อมส่งข้อมูลผู้ลงทะเบียนใหม่ทันทีค่ะ!'
+            }
+          ]
+        },
+        { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN.trim()}` }
+      );
+      if (!sent) {
+        return sendJson(res, 502, { ok: false, error: 'ส่งข้อความเข้า LINE ไม่สำเร็จ กรุณาเช็กว่าบอท มินมิน🎀 ยังอยู่ในกลุ่มนะคะ' });
+      }
+      return sendJson(res, 200, { ok: true });
     }
 
     if (pathname.startsWith('/api/admin/leads/') && req.method === 'PATCH') {

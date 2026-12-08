@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ADDON_CAPABILITIES,
   ARCHETYPES,
@@ -412,6 +412,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
   const [form, setForm] = useState(loadSavedContact);
   const [consent, setConsent] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const submittingLockRef = useRef(false);
   const [error, setError] = useState('');
 
   const bind = (field) => ({
@@ -421,6 +422,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingLockRef.current) return;
     if (!form.name.trim()) {
       return setError('กรุณากรอกชื่อ – นามสกุล หรือชื่อเล่นของคุณค่ะ');
     }
@@ -437,6 +439,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
       return setError('กรุณาติ๊กยินยอมก่อนเปิดดูผลวิเคราะห์ฉบับเต็มนะคะ');
     }
 
+    submittingLockRef.current = true;
     setSubmitting(true);
     setError('');
     const eventId = 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -476,6 +479,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
     } finally {
+      submittingLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -891,9 +895,23 @@ function AdminDashboard({ onExit }) {
   const [pin, setPin] = useState(() => sessionStorage.getItem('tori-admin-pin') || '');
   const [authed, setAuthed] = useState(false);
   const [leads, setLeads] = useState([]);
-  const [filterGrade, setFilterGrade] = useState('AB');
+  const [filterGrade, setFilterGrade] = useState('ALL');
   const [openLeadId, setOpenLeadId] = useState(null);
   const [err, setErr] = useState('');
+  const [lineStatus, setLineStatus] = useState(null);
+  const [lineMsg, setLineMsg] = useState('');
+
+  const fetchLineStatus = async (usePin) => {
+    try {
+      const res = await fetch('/api/admin/line-status', {
+        headers: { 'x-admin-pin': usePin }
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) setLineStatus(data);
+    } catch {
+      // ignore
+    }
+  };
 
   const fetchLeads = async (usePin) => {
     setErr('');
@@ -908,9 +926,41 @@ function AdminDashboard({ onExit }) {
       sessionStorage.setItem('tori-admin-pin', usePin);
       setLeads(data.leads || []);
       setAuthed(true);
+      fetchLineStatus(usePin);
     } catch (e) {
       setAuthed(false);
       setErr(e.message);
+    }
+  };
+
+  const toggleNotifyMode = async (notifyAllGrades) => {
+    try {
+      await fetch('/api/admin/line-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+        body: JSON.stringify({ notifyAllGrades })
+      });
+      fetchLineStatus(pin);
+    } catch {
+      // ignore
+    }
+  };
+
+  const sendLineTest = async () => {
+    setLineMsg('กำลังส่งข้อความทดสอบ...');
+    try {
+      const res = await fetch('/api/admin/line-test', {
+        method: 'POST',
+        headers: { 'x-admin-pin': pin }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setLineMsg(data.error || 'ส่งทดสอบไม่สำเร็จค่ะ');
+      } else {
+        setLineMsg('ส่งข้อความทดสอบเข้ากลุ่ม LINE สำเร็จแล้วค่ะ ✓');
+      }
+    } catch {
+      setLineMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จค่ะ');
     }
   };
 
@@ -998,6 +1048,61 @@ function AdminDashboard({ onExit }) {
           </a>
           <button type="button" className="btn-ghost" style={{ padding: '10px 20px', fontSize: 14 }} onClick={onExit}>
             เปิดหน้าเว็บลูกค้า
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="admin-table-box"
+        style={{
+          marginBottom: 16,
+          padding: '14px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12
+        }}
+      >
+        <div>
+          <b style={{ color: 'var(--tori-navy)' }}>
+            🎀 แจ้งเตือน LINE อัตโนมัติผ่านบอท มินมิน🎀 (@599fgktd):{' '}
+          </b>
+          {lineStatus?.connected ? (
+            <span style={{ color: '#166534', fontWeight: 700 }}>
+              เชื่อมต่อกลุ่ม LINE เรียบร้อยแล้ว ✓
+            </span>
+          ) : (
+            <span style={{ color: '#ea580c', fontWeight: 600 }}>
+              รอเชิญบอท @599fgktd (มินมิน🎀) เข้ากลุ่ม LINE ค่ะ
+            </span>
+          )}
+          {lineMsg && (
+            <div style={{ fontSize: 13, color: 'var(--tori-azure)', marginTop: 4 }}>{lineMsg}</div>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <select
+            value={lineStatus?.notifyAllGrades === false ? 'AB' : 'ALL'}
+            onChange={(e) => toggleNotifyMode(e.target.value === 'ALL')}
+            style={{
+              padding: '7px 10px',
+              borderRadius: 9,
+              border: '1px solid var(--line-strong)',
+              fontFamily: 'inherit',
+              fontSize: 13.5
+            }}
+          >
+            <option value="ALL">เด้งแจ้งเตือนทุกเกรด (A–F)</option>
+            <option value="AB">เด้งเฉพาะเกรด A–B งบ 100k+ (ประหยัดโควตา)</option>
+          </select>
+          <button
+            type="button"
+            className="btn-ghost"
+            style={{ padding: '7px 14px', fontSize: 13.5 }}
+            onClick={sendLineTest}
+          >
+            ทดสอบส่งเข้า LINE
           </button>
         </div>
       </div>
