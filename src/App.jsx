@@ -1,31 +1,34 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ADDON_CAPABILITIES,
-  ARCHETYPES,
-  AUDIT_STEPS,
+  AUDIT_DELIVERABLES,
   BRAND_META,
-  BRIDGE_COPY,
+  CASE_STUDIES,
   CONTACT_INFO,
-  DIFFERENTIATORS,
-  PERFORMANCE_SYSTEM_MODULES,
+  FACETS,
+  FAQ_ITEMS,
   PREFILL_PARAM_MAP,
   QUESTIONS,
-  TEAM_SHOWCASE,
+  QUESTION_BY_ID,
+  REPORTS,
+  SIX_REPORT_LIST,
   UNLOCK_COPY,
-  buildToldLines,
   computeAssessment,
-  formatPickedText,
+  computeSingleFacetLeak,
+  getActiveFacets,
+  getPickedOptions,
+  getScoreSemanticColor,
   isAllAnswered,
   realQuestions,
-  visibleQuestions
+  visibleSteps
 } from './quizData';
 
-const STORAGE_ANSWERS = 'tori-ads-answers-v2';
-const STORAGE_UNLOCKED = 'tori-ads-unlocked-v2';
-const STORAGE_CONTACT = 'tori-ads-contact-v2';
-const STORAGE_UTM = 'tori-ads-utm-v2';
-const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v2';
-const STORAGE_PREFILLED = 'tori-ads-prefilled-v2';
+const STORAGE_ANSWERS = 'tori-ads-answers-v3';
+const STORAGE_UNLOCKED = 'tori-ads-unlocked-v3';
+const STORAGE_CONTACT = 'tori-ads-contact-v3';
+const STORAGE_DIRECT_PHONE = 'tori-ads-dphone-v3';
+const STORAGE_UTM = 'tori-ads-utm-v3';
+const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v3';
+const STORAGE_PREFILLED = 'tori-ads-prefilled-v3';
 
 const safeStorage = {
   get(key) {
@@ -73,7 +76,7 @@ function parsePrefilledFromSearch(search) {
   const out = {};
   for (const [paramKey, qId] of Object.entries(PREFILL_PARAM_MAP)) {
     const raw = params.get(paramKey);
-    const q = QUESTIONS.find((item) => item.id === qId);
+    const q = QUESTION_BY_ID[qId];
     if (!raw || !q) continue;
     const mapped = raw
       .split(',')
@@ -94,6 +97,7 @@ if (Object.keys(initialUrlPrefill).length > 0) {
   safeStorage.set(STORAGE_ANSWERS, JSON.stringify(initialUrlPrefill));
   safeStorage.set(STORAGE_PREFILLED, JSON.stringify(Object.keys(initialUrlPrefill)));
   safeStorage.set(STORAGE_UNLOCKED, null);
+  safeStorage.set(STORAGE_DIRECT_PHONE, null);
 }
 
 const prefilledIds = (() => {
@@ -128,7 +132,6 @@ function loadSavedContact() {
   }
 }
 
-// Optional Meta Pixel Browser Loader + Event Tracker (deduplicated with server CAPI via eventID)
 function initBrowserPixel(pixelId) {
   if (!pixelId || typeof window === 'undefined' || window.fbq) return;
   !(function (f, b, e, v, n, t, s) {
@@ -153,7 +156,12 @@ function initBrowserPixel(pixelId) {
 
 function trackBrowserLeadEvents({ eventId, grade, isPriorityAB, totalScore }) {
   if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  window.fbq('track', 'Lead', { content_name: 'TORI Ads Health Score', status: grade, value: totalScore }, { eventID: eventId });
+  window.fbq(
+    'track',
+    'Lead',
+    { content_name: 'TORI Ads Health Score v2', status: grade, value: totalScore },
+    { eventID: eventId }
+  );
   if (isPriorityAB) {
     window.fbq(
       'trackCustom',
@@ -164,22 +172,326 @@ function trackBrowserLeadEvents({ eventId, grade, isPriorityAB, totalScore }) {
   }
 }
 
+// Synchronous state + hash router (eliminates async hashchange race & double-click bounce)
 function useHashRoute() {
   const getRoute = () => window.location.hash.replace(/^#\/?/, '');
   const [route, setRoute] = useState(getRoute);
+
   useEffect(() => {
     const onHash = () => setRoute(getRoute());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
   const navigate = (next) => {
-    window.location.hash = '/' + next;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const clean = String(next || '').replace(/^\/+/, '');
+    const nextHash = clean ? '#/' + clean : '#/';
+    setRoute(clean);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
   return [route, navigate];
 }
 
 const delayVar = (i) => ({ '--i': i });
+
+// ================= Consistent SVG Line Icon System (Zero Emojis / Zero Platform Logos) =================
+
+function LineIcon({ name, size = 20 }) {
+  const props = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true'
+  };
+
+  switch (name) {
+    case 'eye':
+      return (
+        <svg {...props}>
+          <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'search':
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-3.8-3.8" />
+        </svg>
+      );
+    case 'chat':
+      return (
+        <svg {...props}>
+          <path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3v-5.5A7.5 7.5 0 0 1 10.5 4h3A7.5 7.5 0 0 1 21 11.5Z" />
+        </svg>
+      );
+    case 'bag':
+      return (
+        <svg {...props}>
+          <path d="M6 8h12l-1 12H7L6 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
+      );
+    case 'music':
+      return (
+        <svg {...props}>
+          <path d="M9 18V6l10-2v12" />
+          <circle cx="6.5" cy="18" r="2.5" />
+          <circle cx="16.5" cy="16" r="2.5" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg {...props}>
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+          <path d="M3 12h18" />
+        </svg>
+      );
+    case 'box':
+      return (
+        <svg {...props}>
+          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+          <path d="m12 12 8-4.5" />
+          <path d="M12 12v9" />
+          <path d="M12 12 4 7.5" />
+        </svg>
+      );
+    case 'video':
+      return (
+        <svg {...props}>
+          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+          <polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'target':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="4.5" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+      );
+    case 'auction':
+      return (
+        <svg {...props}>
+          <path d="m14.5 5.5 4 4" />
+          <path d="m12 8 4 4" />
+          <path d="m5 19 6.5-6.5" />
+          <path d="M13 4 19.5 10.5 16 14 9.5 7.5 13 4Z" />
+          <path d="M4 21h8" />
+        </svg>
+      );
+    case 'chart':
+      return (
+        <svg {...props}>
+          <path d="M4 19h16" />
+          <path d="M7 16v-4" />
+          <path d="M12 16V8" />
+          <path d="M17 16V5" />
+        </svg>
+      );
+    case 'trend':
+      return (
+        <svg {...props}>
+          <path d="m3 16 6-6 4 4 8-8" />
+          <path d="M15 6h6v6" />
+        </svg>
+      );
+    case 'coin':
+    case 'coins':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5v9" />
+          <path d="M14.5 9.5c0-1-1.1-1.5-2.5-1.5s-2.5.6-2.5 1.7c0 2.2 5 1.6 5 4.1 0 1.2-1.1 1.8-2.5 1.8s-2.5-.6-2.5-1.6" />
+        </svg>
+      );
+    case 'heart':
+      return (
+        <svg {...props}>
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+        </svg>
+      );
+    case 'crown':
+      return (
+        <svg {...props}>
+          <path d="m3 18 2-11 7 5 7-5 2 11H3Z" />
+        </svg>
+      );
+    case 'rocket':
+      return (
+        <svg {...props}>
+          <path d="M4.5 16.5c-1.5 1.3-2 4.5-2 4.5s3.2-.5 4.5-2c.8-.8.8-2 0-2.7a2 2 0 0 0-2.5.2Z" />
+          <path d="m12 15-3-3a22 22 0 0 1 3.8-8.6A12.8 12.8 0 0 1 21 3a12.8 12.8 0 0 1-.4 8.2A22 22 0 0 1 12 15Z" />
+        </svg>
+      );
+    case 'users':
+      return (
+        <svg {...props}>
+          <circle cx="9" cy="8" r="3.2" />
+          <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+          <path d="M16 5.5a3 3 0 0 1 0 5.5" />
+          <path d="M18 14.2a4.8 4.8 0 0 1 2.5 4.3" />
+        </svg>
+      );
+    case 'user':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 19a7 7 0 0 1 14 0" />
+        </svg>
+      );
+    case 'layers':
+      return (
+        <svg {...props}>
+          <polygon points="12 3 21 8 12 13 3 8 12 3" />
+          <path d="m3 13 9 5 9-5" />
+          <path d="m3 17.5 9 4.5 9-4.5" />
+        </svg>
+      );
+    case 'bell':
+      return (
+        <svg {...props}>
+          <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" />
+          <path d="M10 19a2 2 0 0 0 4 0" />
+        </svg>
+      );
+    case 'calendar':
+      return (
+        <svg {...props}>
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+          <path d="M8 3v4" />
+          <path d="M16 3v4" />
+          <path d="M3.5 10h17" />
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </svg>
+      );
+    case 'refresh':
+      return (
+        <svg {...props}>
+          <path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.5" />
+          <path d="M4 4.5v4h4" />
+          <path d="M4 13a8 8 0 0 0 13.7 4.7L20 15.5" />
+          <path d="M20 19.5v-4h-4" />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg {...props}>
+          <path d="M12 3 5 6v6c0 5 3.4 8 7 9 3.6-1 7-4 7-9V6l-7-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="m8.5 12.2 2.4 2.4 4.8-4.8" />
+        </svg>
+      );
+    case 'flag':
+      return (
+        <svg {...props}>
+          <path d="M5 21V4" />
+          <path d="M5 4h12l-2.5 4L17 12H5" />
+        </svg>
+      );
+    case 'link':
+      return (
+        <svg {...props}>
+          <path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L10.8 5" />
+          <path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13.2 19" />
+        </svg>
+      );
+    case 'leak':
+      return (
+        <svg {...props}>
+          <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />
+        </svg>
+      );
+    case 'report':
+      return (
+        <svg {...props}>
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8" />
+          <path d="M8 12h8" />
+          <path d="M8 16h5" />
+        </svg>
+      );
+    case 'question':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M9.6 9.5a2.4 2.4 0 1 1 3.6 2.1c-.8.5-1.2 1-1.2 1.9" />
+          <circle cx="12" cy="16.8" r="0.8" fill="currentColor" />
+        </svg>
+      );
+    case 'spark':
+      return (
+        <svg {...props}>
+          <path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" />
+        </svg>
+      );
+    case 'phone':
+      return (
+        <svg {...props}>
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9Z" />
+        </svg>
+      );
+    case 'dash':
+    default:
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M8.5 12h7" />
+        </svg>
+      );
+  }
+}
+
+// 4-step level bars shown on the right of each scored option card (without revealing raw numbers)
+function StaircaseBars({ level = 1 }) {
+  const heights = [7, 12, 17, 22];
+  return (
+    <span className="stair-bars" aria-hidden="true">
+      {heights.map((h, i) => (
+        <i key={i} className={i < level ? 'filled' : ''} style={{ height: h }} />
+      ))}
+    </span>
+  );
+}
+
+function ReportBadgeRow({ reportIds = [], label }) {
+  const uniqueIcons = reportIds.slice(0, 4).map((id) => REPORTS[id]).filter(Boolean);
+  return (
+    <div className="report-chip-row">
+      <span className="report-chip-icons">
+        {uniqueIcons.map((r) => (
+          <span key={r.id} className="mini-rep-icon" title={`${r.badge}: ${r.name}`}>
+            <LineIcon name={r.icon} size={14} />
+          </span>
+        ))}
+      </span>
+      <span className="report-chip-label">{label}</span>
+    </div>
+  );
+}
 
 function BackgroundCanvas() {
   return (
@@ -192,7 +504,7 @@ function BackgroundCanvas() {
   );
 }
 
-function CountUp({ to, ms = 1350 }) {
+function CountUp({ to, ms = 1100 }) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -212,13 +524,13 @@ function CountUp({ to, ms = 1350 }) {
   return <>{val.toLocaleString('th-TH')}</>;
 }
 
-const CONFETTI_PIECES = Array.from({ length: 36 }, (_, i) => ({
+const CONFETTI_PIECES = Array.from({ length: 34 }, (_, i) => ({
   x: `${(i * 97) % 100}%`,
   dx: `${((i * 53) % 200) - 100}px`,
   r: `${360 + ((i * 71) % 540)}deg`,
-  d: `${2.3 + ((i * 13) % 18) / 10}s`,
-  delay: `${((i * 29) % 12) / 10 + 0.35}s`,
-  c: ['#102B52', '#EA580C', '#1F6FD0', '#F97316'][i % 4]
+  d: `${2.2 + ((i * 13) % 16) / 10}s`,
+  delay: `${((i * 29) % 10) / 10 + 0.25}s`,
+  c: ['#12A150', '#1F6FD0', '#102B52', '#34D399'][i % 4]
 }));
 
 function ConfettiBurst() {
@@ -241,140 +553,121 @@ function ConfettiBurst() {
   );
 }
 
-function BoldMarkdown({ text }) {
+// Semi-circle Score Gauge with Current Score + Green Dashed Potential Score Arc
+function SemiCircleGauge({ score, potentialScore, showPotential }) {
+  const radius = 104;
+  const cx = 140;
+  const cy = 128;
+  const circumference = Math.PI * radius; // 180 deg arc length
+
+  const clampedScore = Math.max(0, Math.min(100, score));
+  const clampedPot = Math.max(clampedScore, Math.min(100, potentialScore));
+  const scoreColor = score >= 78 ? '#12A150' : score >= 50 ? '#E9A100' : '#D92D20';
+
+  const pointAt = (pct) => {
+    const angle = Math.PI * (1 - pct / 100);
+    return {
+      x: cx + radius * Math.cos(angle),
+      y: cy - radius * Math.sin(angle)
+    };
+  };
+
+  const arcPath = `M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`;
+  const scoreLen = (clampedScore / 100) * circumference;
+  const potStartOffset = -scoreLen;
+  const potDeltaLen = Math.max(0, ((clampedPot - clampedScore) / 100) * circumference);
+
+  // Position potential label slightly outside the arc at potentialScore angle
+  const potAngle = Math.PI * (1 - clampedPot / 100);
+  const labelRadius = radius + 24;
+  const potLabelX = cx + labelRadius * Math.cos(potAngle);
+  const potLabelY = cy - labelRadius * Math.sin(potAngle);
+  const startPt = pointAt(clampedScore);
+  const endPt = pointAt(clampedPot);
+
+  const tierLabel = score >= 78 ? 'Scale Ready' : score >= 52 ? 'Hidden Leak Alert' : 'Critical Ad Leak';
+  const tierBg = score >= 78 ? '#ECFDF3' : score >= 52 ? '#FFF6DB' : '#FEF3F2';
+  const tierColor = score >= 78 ? '#12A150' : score >= 52 ? '#9A6700' : '#D92D20';
+
   return (
-    <>
-      {text.split(/\*\*(.+?)\*\*/g).map((part, idx) =>
-        idx % 2 === 1 ? <b key={idx}>{part}</b> : part
+    <div className="gauge-box">
+      <svg className="gauge-svg" viewBox="0 0 280 154" role="img" aria-label={`คะแนน ${score} เต็ม 100`}>
+        {/* Base Track */}
+        <path
+          d={arcPath}
+          fill="none"
+          stroke="#E5ECF3"
+          strokeWidth="18"
+          strokeLinecap="round"
+        />
+
+        {/* Green Dashed Potential Gain Segment */}
+        {showPotential && clampedPot > clampedScore && (
+          <>
+            <path
+              d={`M ${startPt.x.toFixed(2)} ${startPt.y.toFixed(2)} A ${radius} ${radius} 0 0 1 ${endPt.x.toFixed(2)} ${endPt.y.toFixed(2)}`}
+              fill="none"
+              stroke="#12A150"
+              strokeWidth="18"
+              strokeDasharray="4.5 5.5"
+              opacity="0.92"
+              data-offset={potStartOffset}
+              data-len={potDeltaLen}
+            />
+            <text
+              x={potLabelX}
+              y={potLabelY + 5}
+              textAnchor="middle"
+              fill="#12A150"
+              fontSize="17"
+              fontWeight="800"
+              fontFamily="Kanit, sans-serif"
+            >
+              {clampedPot}
+            </text>
+          </>
+        )}
+
+        {/* Current Score Solid Arc */}
+        <path
+          d={arcPath}
+          fill="none"
+          stroke={scoreColor}
+          strokeWidth="18"
+          strokeLinecap="round"
+          strokeDasharray={`${scoreLen} ${circumference + 20}`}
+          className="gauge-arc-fill"
+        />
+      </svg>
+
+      <div className="gauge-center">
+        <div className="gauge-score-num">
+          <CountUp to={clampedScore} />
+        </div>
+        <div className="gauge-unit">เต็ม 100</div>
+      </div>
+
+      <div className="gauge-tier-pill" style={{ background: tierBg, color: tierColor }}>
+        {tierLabel}
+      </div>
+
+      {showPotential && clampedPot > clampedScore && (
+        <p className="gauge-potential-caption">
+          แก้ 3 จุดนี้ คะแนนขึ้นเป็น <b>{clampedPot}</b> ได้
+        </p>
       )}
-    </>
+    </div>
   );
 }
 
-function ToriGrowthMedal({ ringTop, ringBottom, label, unit, value, tier }) {
+function SegmentedBar({ current, total }) {
+  const count = Math.max(1, total);
   return (
-    <svg className="medal-svg" viewBox="0 0 400 500" role="img" aria-label={`${label} ${tier}`}>
-      <defs>
-        <linearGradient id="toriRim" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1E3A5F" />
-          <stop offset="0.35" stopColor="#102B52" />
-          <stop offset="0.68" stopColor="#1F6FD0" />
-          <stop offset="1" stopColor="#0F2342" />
-        </linearGradient>
-        <linearGradient id="toriRimInner" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.55" stopColor="#E2E8F0" />
-          <stop offset="1" stopColor="#102B52" />
-        </linearGradient>
-        <radialGradient id="toriFace" cx="0.35" cy="0.28" r="0.95">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.65" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#F8FAFC" />
-        </radialGradient>
-        <linearGradient id="toriNumGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F97316" />
-          <stop offset="1" stopColor="#EA580C" />
-        </linearGradient>
-        <linearGradient id="ribLeft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#163B70" />
-          <stop offset="1" stopColor="#102B52" />
-        </linearGradient>
-        <linearGradient id="ribRight" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#102B52" />
-          <stop offset="1" stopColor="#0B1D39" />
-        </linearGradient>
-        <linearGradient id="glintSweep" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.82" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="toriHalo" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0.45" stopColor="#EA580C" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#102B52" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id="faceClip">
-          <circle cx="200" cy="300" r="132" />
-        </clipPath>
-        <path id="arcTop" d="M 44 300 A 156 156 0 0 1 356 300" />
-        <path id="arcBottom" d="M 44 300 A 156 156 0 0 0 356 300" />
-        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
-      </defs>
-
-      <circle className="halo" cx="200" cy="300" r="215" fill="url(#toriHalo)" />
-
-      <g className="ribbon">
-        <polygon points="128,0 206,0 236,172 186,226 112,186" fill="url(#ribLeft)" />
-        <polygon points="194,0 272,0 288,186 214,226 164,172" fill="url(#ribRight)" />
-        <polygon points="194,0 206,0 236,172 186,226 164,172" fill="#102B52" opacity="0.22" />
-      </g>
-
-      <rect x="170" y="112" width="60" height="30" rx="12" fill="url(#toriRim)" />
-      <rect x="182" y="120" width="36" height="14" rx="7" fill="#102B52" opacity="0.78" />
-      <ellipse cx="200" cy="476" rx="126" ry="9" fill="#102B52" opacity="0.18" filter="url(#softShadow)" />
-
-      <circle cx="200" cy="300" r="176" fill="url(#toriRim)" />
-      <circle cx="200" cy="300" r="168" fill="none" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="1.8" />
-      <circle cx="200" cy="300" r="140" fill="url(#toriRimInner)" />
-      <circle cx="200" cy="300" r="136" fill="#0E83DA" opacity="0.35" />
-      <circle cx="200" cy="300" r="132" fill="url(#toriFace)" />
-      <circle
-        cx="200"
-        cy="300"
-        r="123"
-        fill="none"
-        stroke="#0E83DA"
-        strokeOpacity="0.35"
-        strokeWidth="1.5"
-        strokeDasharray="3 5"
-      />
-
-      <text className="ring-text" fontSize="15.5" letterSpacing="4" fill="#FFFFFF" dominantBaseline="central">
-        <textPath href="#arcTop" startOffset="50%" textAnchor="middle">
-          {ringTop}
-        </textPath>
-      </text>
-      <text className="ring-text" fontSize="12.5" letterSpacing="2.4" fill="#E2E8F0" dominantBaseline="central">
-        <textPath href="#arcBottom" startOffset="50%" textAnchor="middle">
-          {ringBottom}
-        </textPath>
-      </text>
-      <text x="44" y="305" fontSize="15" fill="#F97316" textAnchor="middle">
-        ✦
-      </text>
-      <text x="356" y="305" fontSize="15" fill="#F97316" textAnchor="middle">
-        ✦
-      </text>
-
-      <g className="medal-text" textAnchor="middle">
-        <text x="200" y="242" fontSize="13" fontWeight="700" letterSpacing="1.5" fill="#4E748C">
-          {label}
-        </text>
-        <text x="200" y="330" fontSize="96" fontWeight="800" className="num" fill="url(#toriNumGrad)">
-          {value}
-        </text>
-        <text x="200" y="356" fontSize="13.5" fontWeight="700" letterSpacing="1.5" fill="#4E748C">
-          {unit}
-        </text>
-        <rect x="176" y="368" width="48" height="3.5" rx="1.75" fill="#EA580C" opacity="0.9" />
-        <text x="200" y="395" fontSize="17" fontWeight="800" fill="#102B52">
-          {tier}
-        </text>
-      </g>
-
-      <g clipPath="url(#faceClip)">
-        <rect className="sweep" x="-120" y="140" width="90" height="320" fill="url(#glintSweep)" transform="skewX(-20)" />
-      </g>
-      <path
-        d="M 84 258 A 124 124 0 0 1 220 180"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeOpacity="0.85"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <div className="seg-bar" aria-hidden="true">
+      {Array.from({ length: count }, (_, idx) => (
+        <span key={idx} className={idx < current ? 'seg on' : 'seg'} />
+      ))}
+    </div>
   );
 }
 
@@ -382,31 +675,80 @@ function makeLineOaUrl(lineId, message) {
   return `https://line.me/R/oaMessage/${lineId}/?${encodeURIComponent(message)}`;
 }
 
-function StickyNextStep() {
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    const target = document.getElementById('next-step');
-    if (!target) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setHidden(entry.isIntersecting || entry.boundingClientRect.top < 0);
-    });
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, []);
-  if (hidden) return null;
+// ================= Category Interstitial Screen (หน้าคั่นจบแต่ละหมวด) =================
+
+function CategoryInterstitialScreen({ step, answers, onBack, onContinue }) {
+  const facet = FACETS[step.facetId];
+  const calc = computeAssessment(answers);
+  const facetScoreObj = calc.scores.find((s) => s.id === step.facetId);
+  const score = facetScoreObj?.value ?? 50;
+  const leak = computeSingleFacetLeak(step.facetId, score, answers);
+  const semanticColor = getScoreSemanticColor(score);
+  const isHealthy = score >= 70;
+
   return (
-    <a
-      className="sticky-cta"
-      href="#next-step"
-      onClick={(e) => {
-        e.preventDefault();
-        document.getElementById('next-step')?.scrollIntoView({ behavior: 'smooth' });
-      }}
-    >
-      {TEAM_SHOWCASE.sticky} ↓
-    </a>
+    <main className="screen">
+      <header className="topbar">
+        <button type="button" className="back" onClick={onBack} aria-label="ย้อนกลับ">
+          ←
+        </button>
+        <div className="topbar-step-text">
+          สรุปหมวด {step.facetIndex} จาก {step.totalFacets}
+        </div>
+        <img className="topbar-logo" src="/img/tori-logo.webp" alt="TORI Marketing" />
+      </header>
+
+      <section className="card-col interstitial-card" key={step.id}>
+        <SegmentedBar current={step.facetIndex} total={step.totalFacets} />
+        <p className="cat-eyebrow">
+          หมวด {step.facetIndex} จาก {step.totalFacets} · {facet.name}
+        </p>
+
+        <div className="interstitial-score-box">
+          <div className="interstitial-score-num" style={{ color: semanticColor }}>
+            {score}
+            <span>/100</span>
+          </div>
+
+          {isHealthy ? (
+            <div className="interstitial-badge healthy">✓ หมวดนี้ทำได้ดี</div>
+          ) : leak?.showBaht ? (
+            <div className="interstitial-leak-alert">
+              <span>หมวดนี้อาจรั่ว</span>
+              <strong>{leak.rangeText} /เดือน</strong>
+              <small>(ประมาณการ)</small>
+            </div>
+          ) : (
+            <div
+              className="interstitial-badge"
+              style={{ background: leak?.risk?.bg || '#FFF8E6', color: leak?.risk?.color || '#B57600' }}
+            >
+              หมวดนี้มี{leak?.risk?.label || 'ความเสี่ยงที่ควรเช็ก'}
+            </div>
+          )}
+        </div>
+
+        <div className="pro-watch-box">
+          <div className="pro-watch-head">
+            <b>สิ่งที่มืออาชีพดูในหมวดนี้</b>
+            <ReportBadgeRow reportIds={facet.reportIds} label={facet.reportText} />
+          </div>
+          <p>{facet.proWatch}</p>
+        </div>
+
+        <div className="actions">
+          <button type="button" className="btn btn-blue btn-full" onClick={onContinue}>
+            {step.nextFacetName
+              ? `ถัดไป: หมวด${step.nextFacetName} (อีก ${step.remainingFacets} หมวดได้ผลเต็ม) →`
+              : 'ถัดไป: อีก 2 ข้อสั้นๆ ก่อนดูผลเต็ม →'}
+          </button>
+        </div>
+      </section>
+    </main>
   );
 }
+
+// ================= Lead Capture Unlock Form (Single-Click Smooth Submit) =================
 
 function UnlockScreen({ answers, onBack, onDone }) {
   const [form, setForm] = useState(loadSavedContact);
@@ -417,26 +759,43 @@ function UnlockScreen({ answers, onBack, onDone }) {
 
   const bind = (field) => ({
     value: form[field],
-    onChange: (e) => setForm({ ...form, [field]: e.target.value })
+    onChange: (e) => {
+      if (error) setError('');
+      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    }
   });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submittingLockRef.current) return;
-    if (!form.name.trim()) {
+
+    const cleanForm = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      lineId: form.lineId.trim(),
+      pageUrl: form.pageUrl.trim(),
+      email: form.email.trim()
+    };
+
+    if (!cleanForm.name) {
       return setError('กรุณากรอกชื่อ – นามสกุล หรือชื่อเล่นของคุณค่ะ');
     }
-    if (!form.phone.trim()) {
+    if (!cleanForm.phone) {
       return setError('กรุณากรอกเบอร์โทรศัพท์ติดต่อค่ะ');
     }
-    if (!form.lineId.trim()) {
-      return setError('กรุณากรอก LINE ID เพื่อใช้รับผลวิเคราะห์และการนัดหมายค่ะ');
+    if (!cleanForm.lineId) {
+      return setError('กรุณากรอก LINE ID ค่ะ');
     }
-    if (!form.pageUrl.trim()) {
-      return setError('กรุณากรอกลิงก์เพจ Facebook หรือชื่อร้าน/แบรนด์ของคุณค่ะ');
+    if (!cleanForm.pageUrl) {
+      return setError('กรุณากรอกลิงก์เพจ หรือชื่อแบรนด์/ร้านของคุณค่ะ');
     }
     if (!consent) {
       return setError('กรุณาติ๊กยินยอมก่อนเปิดดูผลวิเคราะห์ฉบับเต็มนะคะ');
+    }
+
+    // Dismiss mobile virtual keyboard cleanly so viewport stays stable
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
     }
 
     submittingLockRef.current = true;
@@ -450,7 +809,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
+          ...cleanForm,
           answers,
           consent,
           consentText: UNLOCK_COPY.consent,
@@ -474,20 +833,20 @@ function UnlockScreen({ answers, onBack, onDone }) {
         totalScore: calc.total
       });
 
-      safeStorage.set(STORAGE_CONTACT, JSON.stringify(form));
-      onDone();
+      safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanForm));
+      // Keep submitting=true while unmounting & transitioning atomically to ResultScreen
+      onDone(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
-    } finally {
       submittingLockRef.current = false;
       setSubmitting(false);
+      setError(err instanceof Error ? err.message : 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
     }
   };
 
   return (
     <main className="screen">
       <header className="topbar">
-        <button className="back" onClick={onBack} aria-label="ย้อนกลับ">
+        <button type="button" className="back" onClick={onBack} aria-label="ย้อนกลับ">
           ←
         </button>
         <div className="progress">
@@ -502,7 +861,9 @@ function UnlockScreen({ answers, onBack, onDone }) {
         <p className="hint">{UNLOCK_COPY.text}</p>
 
         <div className="offer-badge">
-          <span>★</span>
+          <span className="offer-icon">
+            <LineIcon name="chart" size={20} />
+          </span>
           <div>
             <b>{UNLOCK_COPY.offerTitle}</b>
             <small>{UNLOCK_COPY.offerSub}</small>
@@ -513,7 +874,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
           <div className="form-row">
             <label>
               <span>ชื่อ – นามสกุล หรือ ชื่อเล่น *</span>
-              <input required autoComplete="name" maxLength={120} placeholder="เช่น คุณพลอย" {...bind('name')} />
+              <input required autoComplete="name" maxLength={120} placeholder="เช่น คุณแอม" {...bind('name')} />
             </label>
             <label>
               <span>เบอร์โทรศัพท์ติดต่อ *</span>
@@ -535,11 +896,11 @@ function UnlockScreen({ answers, onBack, onDone }) {
               <input required autoCapitalize="none" maxLength={60} placeholder="ไอดีไลน์ของคุณ" {...bind('lineId')} />
             </label>
             <label>
-              <span>ลิงก์เพจ Facebook / ชื่อแบรนด์หรือร้าน *</span>
+              <span>ลิงก์เพจ / ชื่อแบรนด์หรือร้าน *</span>
               <input
                 required
                 maxLength={200}
-                placeholder="วางลิงก์เพจ หรือพิมพ์ชื่อเพจ/ชื่อร้าน"
+                placeholder="วางลิงก์เพจ หรือพิมพ์ชื่อแบรนด์"
                 {...bind('pageUrl')}
               />
             </label>
@@ -572,8 +933,9 @@ function UnlockScreen({ answers, onBack, onDone }) {
             </p>
           )}
 
-          <button className="btn" type="submit" disabled={submitting}>
-            {submitting ? 'กำลังประมวลผลคะแนนสุขภาพแอด...' : UNLOCK_COPY.submit}
+          {/* Orange Action Button — fixed 1-click transition with zero bounce */}
+          <button className="btn btn-orange btn-full" type="submit" disabled={submitting}>
+            {submitting ? 'กำลังสร้างกราฟผลวิเคราะห์...' : `${UNLOCK_COPY.submit} →`}
           </button>
           <p className="privacy">{UNLOCK_COPY.privacy}</p>
         </form>
@@ -582,15 +944,102 @@ function UnlockScreen({ answers, onBack, onDone }) {
   );
 }
 
-function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
+// ================= Leak Detail Card (5-Line Specification + 1 Highlighted Phrase) =================
+
+function LeakDetailCard({ item, rank, isPrimary, expanded, onToggle, explainSalesSignal }) {
+  const card = item.leakCard;
+  const accentColor = item.value < 50 ? '#D92D20' : '#E9A100';
+  const severityLabel = item.value < 50 ? 'รั่วหนักสุด' : 'ควรระวัง';
+
+  const reportDisplay =
+    explainSalesSignal && card.reportIds.includes('sales_signal')
+      ? `Sales Signal Tracking (${REPORTS.sales_signal.firstExplain})`
+      : card.reportText;
+
+  if (!isPrimary && !expanded) {
+    return (
+      <button
+        type="button"
+        className="leak-collapsed-bar"
+        style={{ borderLeftColor: accentColor }}
+        onClick={onToggle}
+        aria-expanded="false"
+      >
+        <span className="leak-collapsed-title">
+          {rank}. {card.shortTitle} <small>({item.name} · {item.value}/100)</small>
+        </span>
+        <span className="leak-collapsed-toggle">ดูเพิ่ม ▾</span>
+      </button>
+    );
+  }
+
+  return (
+    <article className="leak-card" style={{ borderLeftColor: accentColor }}>
+      <div className="leak-card-top">
+        <span className="leak-eyebrow" style={{ color: accentColor }}>
+          {isPrimary ? `${severityLabel} · ${item.name}` : `จุดที่ ${rank} · ${item.name} (${item.value}/100)`}
+        </span>
+        {!isPrimary && (
+          <button type="button" className="leak-collapse-btn" onClick={onToggle}>
+            ย่อเก็บ ▴
+          </button>
+        )}
+      </div>
+
+      <h3 className="leak-title">{card.title}</h3>
+
+      <p className="leak-what">
+        {card.whatPre}
+        <mark className="tori-mark">{card.whatHighlight}</mark>
+        {card.whatPost}
+      </p>
+
+      <div className="leak-pro-box">
+        <b>มืออาชีพทำยังไง:</b> {card.proDoes}
+      </div>
+
+      <div className="leak-meta-list">
+        <div className="leak-meta-row">
+          <span className="leak-meta-key">ลองเช็กเองวันนี้:</span>
+          <span>{card.checkToday}</span>
+        </div>
+        <div className="leak-meta-row">
+          <span className="leak-meta-key">เราดูจากรายงาน:</span>
+          <ReportBadgeRow reportIds={card.reportIds} label={reportDisplay} />
+        </div>
+        <div className="leak-meta-row">
+          <span className="leak-meta-key tori-key">TORI ช่วยตรงนี้:</span>
+          <span className="tori-help-val">{card.toriHelps}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// ================= Result Screen (3-Beat Graph-First Layout & Semantic Color System) =================
+
+function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
   const result = computeAssessment(answers);
-  const arch = ARCHETYPES[result.type];
   const contact = loadSavedContact();
+  const [openSecondaryIds, setOpenSecondaryIds] = useState({});
+  const [showHowCalc, setShowHowCalc] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sharedMsg, setSharedMsg] = useState('');
 
   const activeLineId = lineOaId || CONTACT_INFO.lineId;
-  const auditMsg = `สวัสดีค่ะ ขอนัดทำ Ads Audit 30 นาทีกับทีม TORI Marketing ค่ะ (รหัสผลประเมิน ${result.code} | คะแนน ${result.total}/100 | ประเภท: ${arch.name})`;
-  const lineUrl = makeLineOaUrl(activeLineId, auditMsg);
+  const isShortRoute = result.routeTier === 'short';
+  const isStaffRole = result.roleType === 'staff';
+  // Strictly show direct phone ONLY when Grade A-ตรงทาง AND server provided directPhone
+  const canShowDirectPhone = Boolean(result.isDirectPhoneEligible && directPhone);
+
+  const lineMessage = isShortRoute
+    ? `สวัสดีค่ะ ทำแบบประเมิน Ads Health Score เสร็จแล้วค่ะ (รหัส ${result.code} | คะแนน ${result.total}/100) ขอรับความรู้และแนวทางวางระบบการตลาดค่ะ`
+    : `สวัสดีค่ะ ขอคุยกับทีมการตลาด / ขอประเมินละเอียดจากข้อมูลจริงค่ะ (รหัส ${result.code} | คะแนน ${result.total}/100)`;
+  const lineUrl = makeLineOaUrl(activeLineId, lineMessage);
+
+  const toggleSecondary = (id) => {
+    setOpenSecondaryIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const copyCode = () => {
     navigator.clipboard?.writeText(result.code);
@@ -598,298 +1047,355 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId }) {
     setTimeout(() => setCopied(false), 2200);
   };
 
+  const shareToBoss = async () => {
+    const leakLine =
+      result.leakPolicy.showMoneySection && result.leakPolicy.totalRangeText
+        ? `\n• เงินแอดที่อาจรั่ว: ${result.leakPolicy.totalRangeText} ต่อเดือน (ประมาณการ)`
+        : '';
+    const lowestLine = result.lowestFacet
+      ? `\n• ด้านที่ควรเช็กก่อน: ${result.lowestFacet.name} (${result.lowestFacet.value}/100)`
+      : '';
+    const summaryText = `สรุปผลประเมิน TORI Ads Health Score ของแบรนด์เราค่ะ\n• คะแนนรวม: ${result.total}/100 (แก้ 3 จุดขึ้นเป็น ${result.potentialScore} ได้)${lowestLine}${leakLine}\n• รหัสผลประเมิน: ${result.code}\nดูรายละเอียดหรือแอด LINE ${activeLineId} เพื่อขอประเมินจากข้อมูลจริงได้เลยค่ะ (${window.location.origin})`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'ผลวิเคราะห์การตลาด TORI Ads Health Score',
+          text: summaryText
+        });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    navigator.clipboard?.writeText(summaryText);
+    setSharedMsg('คัดลอกข้อความสรุปสำหรับส่งต่อให้หัวหน้าหรือเจ้าของเรียบร้อยแล้วค่ะ ✓');
+    setTimeout(() => setSharedMsg(''), 3500);
+  };
+
+  // Track whether Sales Signal Tracking has been explained yet on this page
+  let salesSignalExplained = false;
+  const caseKey = result.lowestFacet?.id && CASE_STUDIES[result.lowestFacet.id] ? result.lowestFacet.id : 'tracking';
+  const activeCase = CASE_STUDIES[caseKey];
+  const lp = result.leakPolicy;
+  const sumBarHigh = lp.items.reduce((acc, it) => acc + Math.max(it.highBaht, 1), 0);
+
   return (
     <main className="screen">
       <header className="topbar">
-        <button className="back" onClick={onBack} aria-label="ย้อนกลับ">
+        <button type="button" className="back" onClick={onBack} aria-label="ย้อนกลับ">
           ←
         </button>
         <div className="progress">
-          <div style={{ width: '100%' }} />
+          <div style={{ width: '100%', background: '#1F6FD0', boxShadow: 'none' }} />
         </div>
         <img className="topbar-logo" src="/img/tori-logo.webp" alt="TORI Marketing" />
       </header>
 
-      <section className="result">
-        <ConfettiBurst />
+      <section className="result-v2">
+        {/* Confetti ONLY for 78+ per brief */}
+        {result.total >= 78 && <ConfettiBurst />}
 
-        <h1 className="hero-title rise">
-          {BRAND_META.resultTitle}
-          <span className="accent">{contact.name || 'แบรนด์คุณ'}</span>
-        </h1>
-        <p className="tier-text rise" style={delayVar(1)}>
-          {result.tier.text}
-        </p>
+        {/* ================= จังหวะ 1: เกจคะแนน + แท่ง 5 ด้าน ================= */}
+        <div className="result-card hero-gauge-card">
+          <p className="result-owner-label">
+            {BRAND_META.resultTitle}
+            <b>{contact.name || 'ธุรกิจของคุณ'}</b>
+          </p>
 
-        {/* Medal + 4 Performance Facet Bars */}
-        <div className="result-grid">
-          <div className="medal-wrap">
-            <ToriGrowthMedal
-              {...BRAND_META.medal}
-              value={<CountUp to={result.total} />}
-              tier={result.tier.name}
-            />
-          </div>
+          <SemiCircleGauge
+            score={result.total}
+            potentialScore={result.potentialScore}
+            showPotential={!isShortRoute}
+          />
 
-          <ul className="summary">
-            {result.scores.map((s, idx) => {
-              const isWeakest = result.lowestFacet?.id === s.id;
-              return (
-                <li
-                  key={s.id}
-                  style={{
-                    ...delayVar(idx),
-                    borderColor: isWeakest ? '#EA580C' : undefined
-                  }}
-                >
-                  <div className="row">
-                    <span>
-                      {s.name}
-                      {isWeakest && (
-                        <small
-                          style={{
-                            marginLeft: 8,
-                            background: 'rgba(234,88,12,0.12)',
-                            color: '#EA580C',
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            fontWeight: 700,
-                            fontSize: 11.5
-                          }}
-                        >
-                          จุดที่ควรเช็กก่อน
-                        </small>
-                      )}
-                    </span>
-                    <b>{s.value}/100</b>
+          <div className="facet-bars-box">
+            <h2 className="facet-bars-heading">
+              {result.sortedScoresAsc.length} ด้านของคุณ
+            </h2>
+            <ul className="facet-bars-list">
+              {result.sortedScoresAsc.map((s) => (
+                <li key={s.id} className="facet-bar-row">
+                  <span className="facet-bar-name">{s.name}</span>
+                  <div className="facet-bar-track">
+                    <i
+                      className="facet-bar-fill"
+                      style={{
+                        width: `${Math.max(8, s.value)}%`,
+                        background: s.color
+                      }}
+                    />
                   </div>
-                  <div className="bar">
-                    <i style={{ '--w': `${s.value}%`, '--i': idx }} />
-                  </div>
+                  <b className="facet-bar-val" style={{ color: s.value < 50 ? '#D92D20' : '#102B52' }}>
+                    {s.value}
+                  </b>
                 </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Personalized Brand Type & Anonymized Case Study */}
-        <article className="type-card rise">
-          <small>ประเภทระบบแอดของแบรนด์คุณจากผลวิเคราะห์ 4 ด้าน</small>
-          <h2>
-            แบรนด์ของคุณอยู่ในกลุ่ม “{arch.name}”
-            <span>{arch.en}</span>
-          </h2>
-          <p>{arch.text}</p>
-
-          <h3>สรุปจากคำตอบของคุณ…</h3>
-          <ul className="told">
-            {buildToldLines(answers, result.type).map((line, i) => (
-              <li key={i}>
-                <BoldMarkdown text={line} />
-              </li>
-            ))}
-          </ul>
-
-          <div className="gap">
-            <div>
-              <small>จุดที่คะแนนต่ำสุดในระบบตอนนี้</small>
-              <p>
-                ด้าน <b>{result.lowestFacet?.name}</b> ได้ <b>{result.lowestFacet?.value}/100 คะแนน</b>
-              </p>
-              <p>
-                อัตราปิดขายในแชท: <b>{formatPickedText(answers, 'chatCloseRate') || '—'}</b>
-              </p>
-            </div>
-            <span className="gap-arrow" aria-hidden="true">
-              →
-            </span>
-            <div className="goal">
-              <small>ก้าวต่อไปที่แนะนำทันที</small>
-              <p>
-                <b>เปิดบัญชีทำ Ads Audit 30 นาที ชี้จุดรั่ว 3 จุด</b>
-              </p>
-              <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>{arch.help}</p>
-            </div>
-          </div>
-
-          <div className="case-box">
-            <span className="case-badge">★ {arch.caseBadge}</span>
-            <h4>{arch.caseTitle}</h4>
-            <p style={{ margin: 0 }}>{arch.caseText}</p>
-          </div>
-        </article>
-
-        <p className="closing rise">“{BRAND_META.closing}”</p>
-
-        {/* 5 Differentiators */}
-        <h2 className="section-title">5 สิ่งที่ทำให้ระบบของ TORI ต่างจากเอเจนซี่ทั่วไป</h2>
-        <p className="section-sub">
-          ทุกข้อคือระบบที่ทีมเราใช้งานจริงอยู่ทุกวันกับแบรนด์ที่ขายผ่านแชทและธุรกิจที่ต้องการลีดคุณภาพค่ะ
-        </p>
-        <div className="diff-grid">
-          {DIFFERENTIATORS.map((d) => (
-            <div key={d.id} className="pillar on">
-              <small>{d.en}</small>
-              <h3>{d.th}</h3>
-              <p>{d.text}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* 30-Minute Ads Audit Breakdown */}
-        <h2 className="section-title">สิ่งที่เราจะเปิดเช็กร่วมกับคุณใน “Ads Audit 30 นาที”</h2>
-        <p className="section-sub">
-          ยังไม่ต้องรีบตัดสินใจจ้างในสายแรก — ให้เห็นจุดที่งบแอดรั่วจริง 3 จุดและตัวเลขที่กู้คืนได้ก่อนค่ะ
-        </p>
-        <div className="pillars">
-          {AUDIT_STEPS.map((st) => (
-            <div key={st.step} className="pillar">
-              <small style={{ color: 'var(--tori-azure)' }}>{st.step}</small>
-              <h3>{st.title}</h3>
-              <p>{st.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Full Performance System Scope */}
-        <h2 className="section-title">ระบบ Performance Marketing ครบวงจรที่ TORI วางและดูแลให้คุณ</h2>
-        <p className="section-sub">
-          ดูแลครบตั้งแต่โครงสร้างแอด เอเจนต์คุมงบ 24 ชม. ระบบวัดยอดโอนจริง ไปจนถึงการปิดการขายในแชทค่ะ
-        </p>
-        <div className="module-grid">
-          {PERFORMANCE_SYSTEM_MODULES.map((m) => (
-            <div key={m.category} className="module-card">
-              <div>
-                <h4>{m.category}</h4>
-                <p>{m.whatWeDo}</p>
-              </div>
-              <div className="module-outcome">✓ ผลลัพธ์: {m.outcome}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Add-on Capabilities */}
-        <h3 style={{ color: 'var(--tori-navy)', marginTop: 38, marginBottom: 8, fontSize: 21 }}>
-          บริการเสริมเชื่อมต่อยอดขายครบทุกช่องทาง (เลือกเสริมตามโครงสร้างแบรนด์ได้)
-        </h3>
-        <div className="bundle-grid">
-          {ADDON_CAPABILITIES.map((ad) => (
-            <div key={ad.title} className="bundle-mini">
-              <div>
-                <small>ADD-ON MODULE</small>
-                <h4>{ad.title}</h4>
-                <p style={{ marginBottom: 0 }}>{ad.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Portfolio Visuals */}
-        <h2 className="section-title">{TEAM_SHOWCASE.portfolioTitle}</h2>
-        <p className="section-sub">{TEAM_SHOWCASE.portfolioSub}</p>
-        <div className="speakers" tabIndex={0} aria-label="ตัวอย่างวิธีคิดระบบ Performance ของ TORI Marketing">
-          {TEAM_SHOWCASE.portfolio.map((img) => (
-            <img key={img.src} src={img.src} alt={img.alt} loading="lazy" />
-          ))}
-        </div>
-
-        {/* Stats */}
-        <h2 className="section-title">{BRAND_META.galleryTitle}</h2>
-        <div className="stats">
-          {CONTACT_INFO.stats.map((st) => (
-            <div key={st.label}>
-              <b>{st.value}</b>
-              <span>{st.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* 30-Min Ads Audit Consult Card */}
-        <div className="director">
-          <img src="/img/portfolio/p2027-06-ads-audit.webp" alt="นัดทำ Ads Audit 30 นาที กับ TORI Marketing" loading="lazy" />
-          <div>
-            <small>{TEAM_SHOWCASE.consult.eyebrow}</small>
-            <h3>{TEAM_SHOWCASE.consult.title}</h3>
-            <p className="who">{TEAM_SHOWCASE.consult.who}</p>
-            <p>{TEAM_SHOWCASE.consult.text}</p>
-            <div className="director-btns">
-              <a className="btn" href={lineUrl} target="_blank" rel="noopener noreferrer">
-                {TEAM_SHOWCASE.consult.ctaLine}
-              </a>
-              <a className="btn-ghost" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-                {TEAM_SHOWCASE.consult.ctaFb}
-              </a>
-            </div>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* FAQ */}
-        <h2 className="section-title">{TEAM_SHOWCASE.faqTitle}</h2>
-        <div className="faq">
-          {TEAM_SHOWCASE.faq.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
+        {/* ================= จังหวะ 2: จุดรั่วหนักสุด 1 ใบ + ที่เหลือย่อเป็นแถบ ================= */}
+        <div className="beat-section">
+          {result.leakCardsToShow.length === 0 ? (
+            <div className="result-card all-green-card">
+              <span className="healthy-pill">✓ ทุกด้านได้ 70 คะแนนขึ้นไป</span>
+              <h3>ไม่พบจุดรั่วที่ชัดเจนจากคำตอบเบื้องต้น</h3>
+              <p>
+                โครงสร้างการวางแผนและการวัดผลของคุณอยู่ในเกณฑ์ดีแล้วค่ะ
+                หากต้องการขยายงบให้ยอดโตต่อโดยต้นทุนต่อออเดอร์ไม่พุ่ง สามารถส่งรหัสประเมินให้ทีมช่วยดูข้อมูลจริงเพิ่มเติมได้ค่ะ
+              </p>
+            </div>
+          ) : (
+            <div className="leak-cards-stack">
+              {result.leakCardsToShow.map((item, idx) => {
+                const needsExplain =
+                  !salesSignalExplained && item.leakCard.reportIds.includes('sales_signal');
+                if (needsExplain && (idx === 0 || openSecondaryIds[item.id])) {
+                  salesSignalExplained = true;
+                }
+                return (
+                  <LeakDetailCard
+                    key={item.id}
+                    item={item}
+                    rank={idx + 1}
+                    isPrimary={idx === 0}
+                    expanded={Boolean(openSecondaryIds[item.id])}
+                    onToggle={() => toggleSecondary(item.id)}
+                    explainSalesSignal={needsExplain}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Final CTA */}
-        <div className="cta" id="next-step">
-          <h2>{TEAM_SHOWCASE.finalTitle}</h2>
-          <p>{TEAM_SHOWCASE.finalSub}</p>
-          <div className="row">
-            {capturedChatToken && (
-              <a className="btn" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-                กลับไปคุยต่อในแชทเพจ TORI Marketing
-              </a>
+        {/* ================= จังหวะ 3: เงินที่อาจรั่ว + 6 รายงาน + ปุ่มติดต่อ ================= */}
+        {lp.showMoneySection && (
+          <div className="result-card money-leak-card">
+            <div className="money-head">
+              <span>เงินแอดที่อาจรั่วต่อเดือน</span>
+              <em className="est-pill">ประมาณการ</em>
+            </div>
+
+            {lp.allHealthy ? (
+              <p className="no-clear-leak">ไม่พบจุดรั่วที่ชัดเจนจากคำตอบ</p>
+            ) : lp.hasMonetizedLeak ? (
+              <>
+                <div className="money-big-number">{lp.totalRangeText}</div>
+                <p className="money-sub-unit">ต่อเดือน (ประมาณการจากช่วงงบและช่องทางขายของคุณ)</p>
+
+                <div className="money-stacked-bar" aria-hidden="true">
+                  {lp.items.map((it) => (
+                    <span
+                      key={it.id}
+                      style={{
+                        width: `${Math.max(15, Math.round((it.highBaht / Math.max(sumBarHigh, 1)) * 100))}%`,
+                        background: it.color
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <div className="money-breakdown-lines">
+                  {lp.items.map((it) => (
+                    <span key={it.id} className="money-item-chip">
+                      <i style={{ background: it.color }} />
+                      {it.shortName} <b>{it.rangeText}</b>
+                    </span>
+                  ))}
+                </div>
+
+                {lp.hitCap && (
+                  <p className="money-cap-notice">
+                    จำกัดยอดรวมไม่เกินเพดาน 45% ของงบแอด เพื่อไม่ให้นับจุดรั่วซ้ำกัน (ตัวเลขของคุณถึงเพดานแล้ว)
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="no-clear-leak" style={{ color: '#102B52' }}>
+                ด้านวัดผล ครีเอทีฟ และระบบรายงานอยู่ในเกณฑ์ดี (70+) · โปรดเช็กระดับความเสี่ยงด้านแผนและปิดการขายด้านล่างค่ะ
+              </p>
             )}
+
+            {lp.riskBadges.length > 0 && (
+              <div className="risk-lines">
+                {lp.riskBadges.map((rb) => (
+                  <div key={rb.id} className="risk-line" style={{ color: rb.color }}>
+                    {rb.name}: <b>{rb.score >= 70 ? 'ความเสี่ยงต่ำ (ทำได้ดี)' : rb.label}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="how-calc-toggle"
+              onClick={() => setShowHowCalc((v) => !v)}
+              aria-expanded={showHowCalc}
+            >
+              คิดยังไง? {showHowCalc ? '▴' : '▾'}
+            </button>
+
+            {showHowCalc && (
+              <div className="how-calc-drawer">
+                <p>
+                  คิดจากงบแอดที่คุณตอบ × อัตรารั่วของหมวดที่คะแนนต่ำ ปรับตามช่องทางขาย
+                  อัตรามาจากข้อมูลจริงของแบรนด์ที่เราดูแล
+                </p>
+                {lp.items.length > 0 && (
+                  <ul>
+                    {lp.items.map((it) => (
+                      <li key={it.id}>
+                        <b>{it.name}:</b> {it.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p>
+                  <b>เพดาน:</b> เงินบาทเดียวรั่วได้หลายทาง จึงจำกัดยอดรวมไม่เกิน 45% ของงบ
+                  {lp.hitCap ? ' — ตัวเลขของคุณถึงเพดานแล้ว' : ''}
+                </p>
+              </div>
+            )}
+
+            <div className="six-reports-divider" />
+
+            <div className="base-signal-banner">
+              <span className="mini-rep-icon">
+                <LineIcon name="eye" size={16} />
+              </span>
+              <div>
+                <b>ฐานของทุกรายงาน: Sales Signal Tracking</b>
+                <small>
+                  {!salesSignalExplained
+                    ? REPORTS.sales_signal.desc
+                    : 'ส่งยอดขายจริงกลับเข้าระบบ ใช้ได้ทั้งสินค้าและบริการ'}
+                </small>
+              </div>
+            </div>
+
+            <div className="six-reports-grid">
+              {SIX_REPORT_LIST.map((rep) => (
+                <div key={rep.id} className="rep-grid-item">
+                  <span className="rep-grid-icon">
+                    <LineIcon name={rep.icon} size={20} />
+                  </span>
+                  <span className="rep-grid-name">{rep.short}</span>
+                </div>
+              ))}
+            </div>
+            <p className="six-reports-caption">
+              เราไม่เดา เราแก้จาก 6 รายงานนี้ — <b>วางแผนการตลาดให้ขายได้ คือเรื่องตัวเลข ไม่ใช่ฟลุ๊ค</b>
+            </p>
+          </div>
+        )}
+
+        {/* ================= ปุ่มติดต่อ (สีฟ้า TORI #1F6FD0 ก้อนเดียวที่ดึงสายตา) ================= */}
+        <div className="contact-cta-zone" id="next-step">
+          {canShowDirectPhone && (
+            <div className="direct-phone-card">
+              <p className="direct-phone-eyebrow">ธุรกิจของคุณอยู่ในกลุ่มที่เราดูแลโดยตรง</p>
+              <div className="direct-phone-num">{directPhone}</div>
+              <a className="direct-phone-btn" href={`tel:${String(directPhone).replace(/\D+/g, '')}`}>
+                <LineIcon name="phone" size={18} />
+                โทรคุยเลย
+              </a>
+            </div>
+          )}
+
+          {isStaffRole && !isShortRoute && (
+            <div className="staff-share-wrap">
+              <button type="button" className="btn btn-blue btn-full" onClick={shareToBoss}>
+                ส่งผลนี้ให้หัวหน้าหรือเจ้าของ
+              </button>
+              {sharedMsg && <p className="share-ok-msg">{sharedMsg}</p>}
+            </div>
+          )}
+
+          {isShortRoute ? (
             <a
-              className={capturedChatToken ? 'btn-ghost' : 'btn'}
+              className="btn btn-blue btn-full"
               href={lineUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
-              นัดคิว Ads Audit 30 นาที ทาง LINE {activeLineId}
+              เพิ่มเพื่อน LINE {activeLineId} รับแนวทางวางระบบการตลาด
             </a>
-            <a className="btn-ghost" href={CONTACT_INFO.messengerUrl} target="_blank" rel="noopener noreferrer">
-              ทัก Messenger เพจ TORI Marketing
+          ) : (
+            <a
+              className={canShowDirectPhone || isStaffRole ? 'line-outline-cta' : 'line-primary-cta'}
+              href={lineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <b>แอด LINE คุยกับทีมการตลาดโดยตรง</b>
+              <small>หรือขอประเมินละเอียดจากข้อมูลจริงของธุรกิจคุณ (ส่งรหัส {result.code} อัตโนมัติ)</small>
             </a>
+          )}
+
+          <div className="code-inline-bar">
+            <span>
+              รหัสผลประเมินของคุณ: <b>{result.code}</b>
+            </span>
+            <button type="button" className="copy-mini-btn" onClick={copyCode}>
+              {copied ? 'คัดลอกแล้ว ✓' : 'คัดลอกรหัส'}
+            </button>
           </div>
-          <p className="contact-line">
-            LINE Official: {activeLineId} · โทรศัพท์:{' '}
-            <a href={`tel:${CONTACT_INFO.phone.replace(/-/g, '')}`}>{CONTACT_INFO.phone}</a> ·{' '}
-            {CONTACT_INFO.companyLegal}
-          </p>
+
+          <p className="mandatory-disclaimer">{BRAND_META.disclaimer}</p>
         </div>
 
-        {/* Dashed Result Code Box */}
-        <div className="result-code rise">
-          <div className="result-code-left">
-            <img src="/img/tori-logo.webp" alt="TORI Marketing" />
-            <div>
-              <small>รหัสผลประเมิน Ads Health Score ของคุณ</small>
-              <b>{result.code}</b>
-              <p>แจ้งรหัสนี้ทาง LINE {activeLineId} หรือแชทเพจ เพื่อใช้เปิดดูจุดรั่วในการทำ Ads Audit 30 นาทีค่ะ</p>
-            </div>
-          </div>
-          <button type="button" className="copy-pill" onClick={copyCode}>
-            {copied ? 'คัดลอกรหัสแล้ว ✓' : 'คัดลอกรหัส'}
-          </button>
-        </div>
+        {/* ================= หลังปุ่มติดต่อ: เคสจริง 1 อัน -> สิ่งที่ได้ใน Audit -> FAQ พับไว้ ================= */}
+        {!isShortRoute && (
+          <>
+            <article className="result-card single-case-card">
+              <span className="case-tag">เคสจริง · หลักที่ทีมเราใช้กับแบรนด์ที่ดูแล</span>
+              <small className="case-sub-badge">{activeCase.badge}</small>
+              <h3>{activeCase.title}</h3>
+              <p>{activeCase.text}</p>
+            </article>
 
-        <p className="disclaimer">{BRAND_META.disclaimer}</p>
+            <section className="audit-after-section">
+              <h2 className="after-heading">สิ่งที่คุณจะได้เมื่อขอประเมินละเอียดจากข้อมูลจริง (Audit)</h2>
+              <div className="audit-steps-grid">
+                {AUDIT_DELIVERABLES.map((item) => (
+                  <div key={item.step} className="audit-step-card">
+                    <small>{item.step}</small>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        <section className="faq-after-section">
+          <h2 className="after-heading">คำถามที่พบบ่อย</h2>
+          <div className="faq">
+            {FAQ_ITEMS.map((item) => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <p className="mandatory-disclaimer bottom">{BRAND_META.disclaimer}</p>
+
         <div className="actions">
           <button type="button" className="link-btn" onClick={onRestart}>
             ทำแบบประเมินใหม่อีกครั้ง
           </button>
         </div>
-
-        <StickyNextStep />
       </section>
     </main>
   );
 }
+
+// ================= Internal Admin CRM Dashboard (/#/admin, PIN 2027) =================
 
 function AdminDashboard({ onExit }) {
   const [pin, setPin] = useState(() => sessionStorage.getItem('tori-admin-pin') || '');
@@ -982,10 +1488,12 @@ function AdminDashboard({ onExit }) {
       <main className="screen">
         <section className="card-col unlock" style={{ marginTop: '12vh' }}>
           <img src="/img/tori-logo.webp" alt="TORI" style={{ height: 42, marginBottom: 14 }} />
-          <h1 className="q-title" style={{ fontSize: 28 }}>
-            CRM คัดเกรดลีด — TORI Ads Health Score
+          <h1 className="q-title" style={{ fontSize: 26 }}>
+            CRM คัดเกรดลีด & ลำดับโทรกลับ — TORI Ads Health Score v2
           </h1>
-          <p className="hint">กรอกรหัส PIN สำหรับทีม TORI เพื่อดูลีดเกรด A–B คำตอบครบ 15 ข้อ และบทเปิดสายโทรนัด Ads Audit ค่ะ</p>
+          <p className="hint">
+            กรอกรหัส PIN สำหรับทีม TORI เพื่อดูลำดับคิวโทร (A-ตรงทาง → A → B-ตรงทาง → B), 2 ด้านที่ต่ำสุด และโน้ตเปิดสายโทรค่ะ
+          </p>
           <form
             className="form"
             onSubmit={(e) => {
@@ -999,11 +1507,11 @@ function AdminDashboard({ onExit }) {
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="กรอกรหัส PIN (ค่าเริ่มต้น 2027)"
+                placeholder="กรอกรหัส PIN (2027)"
               />
             </label>
             {err && <p className="form-error">{err}</p>}
-            <button className="btn" type="submit">
+            <button className="btn btn-blue btn-full" type="submit">
               เข้าสู่หน้าจัดการลีด
             </button>
             <button type="button" className="link-btn" onClick={onExit}>
@@ -1015,13 +1523,18 @@ function AdminDashboard({ onExit }) {
     );
   }
 
-  const shown = leads.filter((l) => {
-    const g = l.assessment?.grade || 'D';
-    if (filterGrade === 'ALL') return true;
-    if (filterGrade === 'AB') return g === 'A' || g === 'B';
-    return g === filterGrade;
-  });
+  const shown = [...leads]
+    .filter((l) => {
+      const a = l.assessment || {};
+      const g = a.grade || 'D';
+      const gl = a.gradeLabel || g;
+      if (filterGrade === 'ALL') return true;
+      if (filterGrade === 'A_CHAT') return gl === 'A-ตรงทาง';
+      if (filterGrade === 'AB') return g === 'A' || g === 'B';
+      return g === filterGrade;
+    });
 
+  const countAChat = leads.filter((l) => l.assessment?.gradeLabel === 'A-ตรงทาง').length;
   const countA = leads.filter((l) => l.assessment?.grade === 'A').length;
   const countB = leads.filter((l) => l.assessment?.grade === 'B').length;
   const countC = leads.filter((l) => l.assessment?.grade === 'C').length;
@@ -1032,15 +1545,17 @@ function AdminDashboard({ onExit }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <img src="/img/tori-logo.webp" alt="TORI" style={{ height: 38 }} />
           <div>
-            <h2 style={{ margin: 0, color: 'var(--tori-navy)' }}>CRM คัดลีด TORI Ads Health Score (งบ 100,000+/ด.)</h2>
+            <h2 style={{ margin: 0, color: 'var(--tori-navy)' }}>
+              CRM คัดเกรดลีด & คิวโทรกลับ — TORI Ads Health Score v2
+            </h2>
             <small style={{ color: 'var(--muted)' }}>
-              เกรด A โทรใน 24 ชม. · เกรด B โทรใน 48 ชม. · เกรด C–F ดูแลผ่าน LINE OA & Retarget
+              คิว 1: A-ตรงทาง (โทรในวันเดียวกัน) · คิว 2: A · คิว 3: B-ตรงทาง (1–2 วัน) · คิว 4: B · คิว 5: C-ตรงทาง (LINE)
             </small>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <a
-            className="btn"
+            className="btn btn-blue"
             style={{ padding: '10px 22px', fontSize: 14 }}
             href={`/api/admin/leads.csv?pin=${encodeURIComponent(pin)}`}
           >
@@ -1069,17 +1584,13 @@ function AdminDashboard({ onExit }) {
             🎀 แจ้งเตือน LINE อัตโนมัติผ่านบอท มินมิน🎀 (@599fgktd):{' '}
           </b>
           {lineStatus?.connected ? (
-            <span style={{ color: '#166534', fontWeight: 700 }}>
-              เชื่อมต่อกลุ่ม LINE เรียบร้อยแล้ว ✓
-            </span>
+            <span style={{ color: '#12A150', fontWeight: 700 }}>เชื่อมต่อกลุ่ม LINE เรียบร้อยแล้ว ✓</span>
           ) : (
-            <span style={{ color: '#ea580c', fontWeight: 600 }}>
+            <span style={{ color: '#D92D20', fontWeight: 600 }}>
               รอเชิญบอท @599fgktd (มินมิน🎀) เข้ากลุ่ม LINE ค่ะ
             </span>
           )}
-          {lineMsg && (
-            <div style={{ fontSize: 13, color: 'var(--tori-azure)', marginTop: 4 }}>{lineMsg}</div>
-          )}
+          {lineMsg && <div style={{ fontSize: 13, color: 'var(--tori-azure)', marginTop: 4 }}>{lineMsg}</div>}
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <select
@@ -1109,19 +1620,19 @@ function AdminDashboard({ onExit }) {
 
       <div className="admin-kpis">
         <div className="admin-kpi">
-          <small>ลีดเกรด A (โทรใน 24 ชม.)</small>
+          <small>คิว 1 · เกรด A-ตรงทาง (โทรวันนี้)</small>
+          <b style={{ color: '#12A150' }}>{countAChat} ราย</b>
+        </div>
+        <div className="admin-kpi">
+          <small>เกรด A ทั้งหมด (ยอด 500k+ / งบ 100k+)</small>
           <b style={{ color: '#166534' }}>{countA} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>ลีดเกรด B (โทรใน 48 ชม.)</small>
-          <b style={{ color: 'var(--tori-azure)' }}>{countB} ราย</b>
+          <small>เกรด B (โทร 1–2 วัน)</small>
+          <b style={{ color: '#1F6FD0' }}>{countB} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>ลีดเกรด C (งบ 50k–100k รอโต)</small>
-          <b>{countC} ราย</b>
-        </div>
-        <div className="admin-kpi">
-          <small>ตัวกรองคิวโทรเซลล์</small>
+          <small>ตัวกรองคิวโทร</small>
           <select
             value={filterGrade}
             onChange={(e) => setFilterGrade(e.target.value)}
@@ -1134,12 +1645,13 @@ function AdminDashboard({ onExit }) {
               fontFamily: 'inherit'
             }}
           >
-            <option value="AB">🔥 เฉพาะเกรด A–B งบ 100k+ ({countA + countB})</option>
             <option value="ALL">แสดงทุกรายชื่อ ({leads.length})</option>
-            <option value="A">เกรด A — เจ้าของ + งบ 100k+ + พร้อมเริ่ม</option>
-            <option value="B">เกรด B — งบ 100k+ (นัดพร้อมเจ้าของ)</option>
-            <option value="C">เกรด C — งบ 50k–100k + เริ่มเร็ว</option>
-            <option value="D">เกรด D — งบต่ำกว่า 50k (ส่งความรู้)</option>
+            <option value="A_CHAT">คิว 1 · A-ตรงทาง ({countAChat})</option>
+            <option value="AB">เฉพาะเกรด A–B ({countA + countB})</option>
+            <option value="A">เกรด A ({countA})</option>
+            <option value="B">เกรด B ({countB})</option>
+            <option value="C">เกรด C ({countC})</option>
+            <option value="D">เกรด D — ชุดสั้น</option>
             <option value="F">เกรด F — แค่อยากรู้คะแนน / เอเจนซี่</option>
           </select>
         </div>
@@ -1148,28 +1660,39 @@ function AdminDashboard({ onExit }) {
       <div className="admin-table-box">
         {shown.length === 0 ? (
           <p style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px 0' }}>
-            ยังไม่มีรายชื่อในตัวกรองนี้ค่ะ (สามารถเลือก “แสดงทุกรายชื่อ” เพื่อดูลีดทุกเกรดได้ค่ะ)
+            ยังไม่มีรายชื่อในตัวกรองนี้ค่ะ
           </p>
         ) : (
           <table className="admin-table">
             <thead>
               <tr>
-                <th>วัน-เวลา / แคมเปญ</th>
-                <th>เกรด & รหัส</th>
-                <th>ลูกค้า & ลิงก์เพจ</th>
-                <th>งบแอด / บทบาท / เวลาเริ่ม</th>
-                <th>คะแนน 4 ด้าน & บทเปิดสายโทร</th>
-                <th>สถานะติดตาม</th>
+                <th>วัน-เวลา / ที่มา</th>
+                <th>เกรด & คิวโทร</th>
+                <th>ลูกค้า & เพจ</th>
+                <th>ยอดขาย / งบแอด / ช่องทาง</th>
+                <th>คะแนน 5 ด้าน · เงินรั่ว & โน้ตเปิดสายโทร</th>
+                <th>สถานะ</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((lead) => {
                 const a = lead.assessment || {};
                 const g = a.grade || 'D';
+                const gl = a.gradeLabel || `เกรด ${g}`;
                 const sc = a.scores || {};
                 const isExpanded = openLeadId === lead.id;
-                const pageHref =
-                  lead.pageUrl && /^https?:\/\//i.test(lead.pageUrl) ? lead.pageUrl : null;
+                const pageHref = lead.pageUrl && /^https?:\/\//i.test(lead.pageUrl) ? lead.pageUrl : null;
+
+                const facetText = [
+                  sc.planning != null ? `แผน ${sc.planning}` : null,
+                  sc.tracking != null ? `วัดผล ${sc.tracking}` : null,
+                  sc.creative != null ? `ครีเอทีฟ ${sc.creative}` : null,
+                  sc.closing != null ? `ปิดขาย ${sc.closing}` : null,
+                  sc.reporting != null ? `รายงาน ${sc.reporting}` : null,
+                  sc.structure != null ? `โครงสร้าง ${sc.structure}` : null
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
 
                 return (
                   <tr key={lead.id}>
@@ -1180,16 +1703,17 @@ function AdminDashboard({ onExit }) {
                           แคมเปญ: {lead.utm.utm_campaign}
                         </small>
                       )}
-                      {lead.utm?.utm_source && (
-                        <small style={{ color: 'var(--muted)', display: 'block' }}>
-                          ที่มา: {lead.utm.utm_source}
-                        </small>
-                      )}
                     </td>
                     <td>
-                      <span className={`grade-pill grade-${g}`}>เกรด {g}</span>
+                      <span className={`grade-pill grade-${g}`}>
+                        {gl.startsWith('เกรด') ? gl : `เกรด ${gl}`}
+                      </span>
                       <b style={{ display: 'block', color: 'var(--tori-navy)', marginTop: 4 }}>{a.code}</b>
-                      <small style={{ color: 'var(--muted)' }}>{a.archetypeName}</small>
+                      {a.leakEstimate && (
+                        <small style={{ color: '#D92D20', fontWeight: 700, display: 'block' }}>
+                          อาจรั่ว {a.leakEstimate}/ด.
+                        </small>
+                      )}
                     </td>
                     <td>
                       <b>{lead.name}</b>
@@ -1207,17 +1731,20 @@ function AdminDashboard({ onExit }) {
                               เปิดดูเพจลูกค้า ↗
                             </a>
                           ) : (
-                            <span style={{ color: 'var(--tori-cobalt)' }}>เพจ/ร้าน: {lead.pageUrl}</span>
+                            <span style={{ color: 'var(--tori-cobalt)' }}>แบรนด์: {lead.pageUrl}</span>
                           )}
                         </div>
                       )}
                     </td>
                     <td style={{ fontSize: 13.5 }}>
                       <div>
+                        <b>ยอดขาย:</b> {a.monthlyRevenue || '-'}
+                      </div>
+                      <div>
                         <b>งบแอด:</b> {a.adBudget || '-'}
                       </div>
                       <div>
-                        <b>ยอดขาย:</b> {a.monthlyRevenue || '-'}
+                        <b>ช่องทาง:</b> {a.channel || '-'}
                       </div>
                       <div>
                         <b>บทบาท:</b> {a.role || '-'}
@@ -1226,16 +1753,24 @@ function AdminDashboard({ onExit }) {
                         <b>เริ่ม:</b> {a.timeline || '-'}
                       </div>
                     </td>
-                    <td style={{ minWidth: 280 }}>
-                      <b>รวม {a.total}/100</b>{' '}
-                      <small style={{ color: 'var(--muted)' }}>
-                        (ครีเอทีฟ {sc.creative} · วัดผล {sc.tracking} · โครงสร้าง {sc.structure} · แชท {sc.closing})
-                      </small>
+                    <td style={{ minWidth: 300 }}>
+                      <b>
+                        รวม {a.total}/100
+                        {a.potentialScore ? ` (ขึ้นเป็น ${a.potentialScore} ได้)` : ''}
+                      </b>
+                      <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{facetText}</div>
+                      {a.twoLowestFacets && (
+                        <div style={{ fontSize: 12.5, color: '#D92D20', fontWeight: 600, marginTop: 3 }}>
+                          2 ด้านต่ำสุด: {a.twoLowestFacets}
+                        </div>
+                      )}
                       <div className="call-opener">
-                        <b>สิ่งที่ต้องทำ:</b> {a.followUp}
+                        <b>คิวโทร:</b> {a.followUp}
                         <br />
-                        <b>ประโยคเปิดสาย 5 นาทีแรก:</b> “เห็นคะแนนด้าน{a.lowestFacetName || 'การวัดผล'}ของคุณได้{' '}
-                        {a.lowestFacetScore ?? a.total}/100 และติดเรื่อง {a.painPoints || 'ประสิทธิภาพแอด'} อยากรู้ไหมคะว่าในบัญชีจริงรั่วตรงไหน?”
+                        <b>โน้ตเปิดสายโทร:</b>{' '}
+                        {a.callNoteReason
+                          ? `“เห็น${a.callNoteReason}${a.painPoints ? ` และตอนนี้หนักใจเรื่อง${a.painPoints}` : ''}ค่ะ”`
+                          : `“ด้าน${a.lowestFacetName || 'การวัดผล'}ได้ ${a.lowestFacetScore ?? a.total}/100”`}
                       </div>
                       <button
                         type="button"
@@ -1243,13 +1778,13 @@ function AdminDashboard({ onExit }) {
                         style={{ marginTop: 6, fontSize: 12.5, color: 'var(--tori-azure)' }}
                         onClick={() => setOpenLeadId(isExpanded ? null : lead.id)}
                       >
-                        {isExpanded ? 'ซ่อนคำตอบ 15 ข้อ ▲' : 'ดูคำตอบครบทั้ง 15 ข้อ ▼'}
+                        {isExpanded ? 'ซ่อนคำตอบทั้งหมด ▲' : `ดูคำตอบครบทุกข้อ (${a.allAnswers?.length || 0} ข้อ) ▼`}
                       </button>
                       {isExpanded && Array.isArray(a.allAnswers) && (
                         <div className="answers-drawer">
                           {a.allAnswers.map((item) => (
                             <div key={item.id}>
-                              <b>ข้อ {item.no}:</b> {item.answer}
+                              <b>{item.code || `ข้อ ${item.no}`}:</b> {item.answer}
                             </div>
                           ))}
                         </div>
@@ -1268,8 +1803,8 @@ function AdminDashboard({ onExit }) {
                         }}
                       >
                         <option value="รอโทรนัด Audit">รอโทรนัด Audit</option>
-                        <option value="นัด Ads Audit 30 นาทีแล้ว">นัด Ads Audit 30 นาทีแล้ว</option>
-                        <option value="Audit แล้ว / ส่งใบเสนอราคาใน 24 ชม.">Audit แล้ว / ส่งใบเสนอราคา</option>
+                        <option value="นัดประเมินข้อมูลจริงแล้ว">นัดประเมินข้อมูลจริงแล้ว</option>
+                        <option value="Audit แล้ว / ส่งใบเสนอราคา">Audit แล้ว / ส่งใบเสนอราคา</option>
                         <option value="ปิดดีลลูกค้าสำเร็จ ✓">ปิดดีลลูกค้าสำเร็จ ✓</option>
                         <option value="ดูแลต่อทาง LINE OA / Retarget">ดูแลต่อ LINE OA / Retarget</option>
                       </select>
@@ -1285,10 +1820,13 @@ function AdminDashboard({ onExit }) {
   );
 }
 
+// ================= Main Application Root =================
+
 export default function App() {
   const [route, navigate] = useHashRoute();
   const [answers, setAnswers] = useState(loadSavedAnswers);
   const [unlocked, setUnlockedState] = useState(() => safeStorage.get(STORAGE_UNLOCKED) === '1');
+  const [directPhone, setDirectPhone] = useState(() => safeStorage.get(STORAGE_DIRECT_PHONE) || '');
   const [publicCfg, setPublicCfg] = useState({ lineOaId: CONTACT_INFO.lineId, metaPixelId: '' });
 
   useEffect(() => {
@@ -1303,14 +1841,44 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    safeStorage.set(STORAGE_ANSWERS, JSON.stringify(answers));
+  }, [answers]);
+
   const setUnlocked = (flag) => {
     safeStorage.set(STORAGE_UNLOCKED, flag ? '1' : null);
     setUnlockedState(flag);
   };
 
+  const stepsList = visibleSteps(answers);
+  const realList = realQuestions(answers);
+  const allComplete = isAllAnswered(answers);
+  const effectiveUnlocked = unlocked || safeStorage.get(STORAGE_UNLOCKED) === '1';
+
+  // Route guards placed strictly inside useEffect (NEVER during render!)
   useEffect(() => {
-    safeStorage.set(STORAGE_ANSWERS, JSON.stringify(answers));
-  }, [answers]);
+    if (route === 'admin' || route === '') return;
+
+    if (route.startsWith('q/')) {
+      const stepId = route.slice(2);
+      const exists = stepsList.some((s) => s.id === stepId);
+      if (!exists) navigate('');
+      return;
+    }
+
+    if (route === 'unlock' && !allComplete) {
+      navigate('');
+      return;
+    }
+
+    if (route === 'result') {
+      if (!allComplete) {
+        navigate('');
+      } else if (!effectiveUnlocked) {
+        navigate('unlock');
+      }
+    }
+  }, [route, allComplete, effectiveUnlocked, stepsList.length]);
 
   if (route === 'admin') {
     return (
@@ -1321,108 +1889,110 @@ export default function App() {
     );
   }
 
-  const visList = visibleQuestions(answers);
-  const realList = realQuestions(answers);
   const isPrefilledDone = (qId) => prefilledIds.includes(qId) && (answers[qId] ?? []).length > 0;
 
   const goNextFrom = (currentId, nextAnswers) => {
-    const updatedVis = visibleQuestions(nextAnswers);
-    const idx = updatedVis.findIndex((q) => q.id === currentId);
-    const nextQ = updatedVis.slice(idx + 1).find((q) => !isPrefilledDone(q.id));
-    navigate(nextQ ? `q/${nextQ.id}` : 'unlock');
+    const updatedSteps = visibleSteps(nextAnswers);
+    const idx = updatedSteps.findIndex((s) => s.id === currentId);
+    const nextStep = updatedSteps.slice(idx + 1).find((s) => !isPrefilledDone(s.id));
+    navigate(nextStep ? `q/${nextStep.id}` : 'unlock');
   };
-
-  const firstUnanswered = () => visList.find((q) => !isPrefilledDone(q.id));
 
   const handleRestart = () => {
     setAnswers({});
     safeStorage.set(STORAGE_PREFILLED, null);
+    safeStorage.set(STORAGE_DIRECT_PHONE, null);
     prefilledIds.length = 0;
+    setDirectPhone('');
     setUnlocked(false);
     navigate('');
   };
 
   if (route.startsWith('q/')) {
-    const qId = route.slice(2);
-    const q = QUESTIONS.find((item) => item.id === qId);
-    const visIdx = visList.findIndex((item) => item.id === qId);
-    if (!q || visIdx < 0) {
-      navigate('');
-      return null;
-    }
+    const stepId = route.slice(2);
+    const stepIdx = stepsList.findIndex((item) => item.id === stepId);
+    const currentStep = stepIdx >= 0 ? stepsList[stepIdx] : null;
+    if (!currentStep) return null;
 
-    const prevQ = visList
-      .slice(0, visIdx)
+    const prevStep = stepsList
+      .slice(0, stepIdx)
       .reverse()
       .find((item) => !isPrefilledDone(item.id));
 
-    const answeredCount = realList.filter((item) => (answers[item.id] ?? []).length > 0 && item.id !== q.id).length;
-    const currentNumber = realList.findIndex((item) => item.id === q.id) + 1;
-    const remainingCount = realList
-      .slice(realList.findIndex((item) => item.id === q.id))
-      .filter((item) => !isPrefilledDone(item.id)).length;
-    const totalCount = realList.length;
-    const pct = Math.min(answeredCount / Math.max(totalCount, 1), 0.96) * 100;
-
-    const topBar = (
-      <header className="topbar">
-        <button className="back" onClick={() => navigate(prevQ ? `q/${prevQ.id}` : '')} aria-label="ย้อนกลับ">
-          ←
-        </button>
-        <div className="progress">
-          <div style={{ width: `${pct}%` }} />
-        </div>
-        <img className="topbar-logo" src="/img/tori-logo.webp" alt="TORI Marketing" />
-      </header>
-    );
-
-    if (q.type === 'bridge') {
+    if (currentStep.type === 'interstitial') {
       return (
         <>
           <BackgroundCanvas />
-          <main className="screen">
-            {topBar}
-            <section className="card-col bridge" key={q.id}>
-              <div className="bridge-check rise">✓</div>
-              <h1 className="q-title rise">{BRIDGE_COPY.title}</h1>
-              {BRIDGE_COPY.lines.map((line, idx) => (
-                <p key={line} className="bridge-line rise" style={delayVar(idx + 1)}>
-                  {line}
-                </p>
-              ))}
-              <div className="actions">
-                <button className="btn rise" style={delayVar(3)} onClick={() => goNextFrom(q.id, answers)}>
-                  {BRIDGE_COPY.cta}
-                </button>
-              </div>
-            </section>
-          </main>
+          <CategoryInterstitialScreen
+            step={currentStep}
+            answers={answers}
+            onBack={() => navigate(prevStep ? `q/${prevStep.id}` : '')}
+            onContinue={() => goNextFrom(currentStep.id, answers)}
+          />
         </>
       );
     }
 
+    const q = currentStep;
     const picked = answers[q.id] ?? [];
     const multiLocked = q.type === 'multi' && q.max != null && picked.length >= q.max;
+    const isScoredQuestion = Boolean(q.facet);
+
+    // Compute segmented progress bar & category eyebrow
+    const activeFacets = getActiveFacets(answers);
+    let segCurrent = 1;
+    let segTotal = 5;
+    let eyebrowText = '';
+
+    if (q.section === 'screening') {
+      const sNum = ['S1', 'S2', 'S3', 'S4', 'S5'].indexOf(q.id) + 1;
+      segCurrent = sNum;
+      segTotal = 5;
+      eyebrowText = `ข้อมูลธุรกิจเบื้องต้น · ข้อ ${sNum} จาก 5`;
+    } else if (q.facet) {
+      const fIdx = activeFacets.findIndex((f) => f.id === q.facet);
+      segCurrent = Math.max(1, fIdx + 1);
+      segTotal = Math.max(1, activeFacets.length);
+      eyebrowText = `หมวด ${segCurrent} จาก ${segTotal} · ${FACETS[q.facet].name}`;
+    } else {
+      const eNum = q.id === 'E1' ? 1 : 2;
+      segCurrent = eNum;
+      segTotal = 2;
+      eyebrowText = `ข้อปิดท้าย · ข้อ ${eNum} จาก 2`;
+    }
+
+    const answeredCount = realList.filter((item) => (answers[item.id] ?? []).length > 0).length;
+    const pct = Math.min(answeredCount / Math.max(realList.length, 1), 0.95) * 100;
 
     return (
       <>
         <BackgroundCanvas />
         <main className="screen">
-          {topBar}
-          <section className="card-col" key={q.id}>
-            <p className="eyebrow">
-              คำถามที่ {currentNumber} จาก {totalCount}
-              {remainingCount <= 2 && <span className="almost">อีก {remainingCount} ข้อรู้ผลทันที</span>}
-            </p>
-            <h1 className={'q-title' + (q.title.length > 56 ? ' long' : '')}>{q.title}</h1>
+          <header className="topbar">
+            <button
+              type="button"
+              className="back"
+              onClick={() => navigate(prevStep ? `q/${prevStep.id}` : '')}
+              aria-label="ย้อนกลับ"
+            >
+              ←
+            </button>
+            <div className="progress">
+              <div style={{ width: `${pct}%`, background: '#1F6FD0', boxShadow: 'none' }} />
+            </div>
+            <img className="topbar-logo" src="/img/tori-logo.webp" alt="TORI Marketing" />
+          </header>
+
+          <section className="card-col quiz-card-shell" key={q.id}>
+            <SegmentedBar current={segCurrent} total={segTotal} />
+            <p className="cat-eyebrow">{eyebrowText}</p>
+            <h1 className="quiz-q-title">{q.title}</h1>
             {q.hint && <p className="hint">{q.hint}</p>}
 
-            <div className="options" role={q.type === 'single' ? 'radiogroup' : 'group'}>
+            <div className="icon-options" role={q.type === 'single' ? 'radiogroup' : 'group'}>
               {q.options.map((opt, idx) => {
                 const isSelected = picked.includes(opt.id);
                 const isLocked = multiLocked && !isSelected;
-                const showCorrect = Boolean(q.explain && picked.length > 0 && opt.id === q.correct);
-                const showWrongPicked = Boolean(q.explain && isSelected && opt.id !== q.correct);
 
                 return (
                   <button
@@ -1430,22 +2000,19 @@ export default function App() {
                     type="button"
                     style={delayVar(idx)}
                     className={
-                      'option' +
+                      'icon-option' +
                       (isSelected ? ' on' : '') +
-                      (isLocked ? ' locked' : '') +
-                      (showCorrect ? ' correct' : '') +
-                      (showWrongPicked ? ' picked' : '')
+                      (isLocked ? ' locked' : '')
                     }
                     role={q.type === 'single' ? 'radio' : 'checkbox'}
                     aria-checked={isSelected}
                     aria-disabled={isLocked || undefined}
                     onClick={() => {
                       if (q.type === 'single') {
-                        if (q.explain && picked.length > 0) return;
                         const nextAns = { ...answers, [q.id]: [opt.id] };
                         setAnswers(nextAns);
-                        if (!q.explain) {
-                          setTimeout(() => goNextFrom(q.id, nextAns), 180);
+                        if (!q.knowledge) {
+                          setTimeout(() => goNextFrom(q.id, nextAns), 160);
                         }
                       } else {
                         if (isLocked) return;
@@ -1454,30 +2021,43 @@ export default function App() {
                       }
                     }}
                   >
-                    <span className={q.type === 'single' ? 'dot' : 'box'} />
-                    <span>{opt.label}</span>
+                    <span className="opt-icon-tile">
+                      <LineIcon name={opt.icon || 'dot'} size={20} />
+                    </span>
+                    <span className="opt-label-text">{opt.label}</span>
+                    {isScoredQuestion && opt.level ? (
+                      <StaircaseBars level={opt.level} />
+                    ) : (
+                      <span className={q.type === 'single' ? 'dot' : 'box'} />
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            {q.explain && picked.length > 0 && (
+            {q.knowledge && picked.length > 0 && (
               <div
-                className="explain rise"
+                className="knowledge-card"
                 role="status"
                 ref={(el) => el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
               >
-                <b>
-                  {picked[0] === q.correct
-                    ? '✓ ถูกต้อง! ตรงกับมาตรฐาน Performance Marketing ของ TORI ค่ะ'
-                    : '💡 เฉลยแนวทางจากทีม Performance ของ TORI Marketing'}
-                </b>
-                <p>{q.explain}</p>
-                <div className="actions" style={{ marginTop: 16 }}>
-                  <button type="button" className="btn" onClick={() => goNextFrom(q.id, answers)}>
-                    ข้อถัดไป →
-                  </button>
+                <div className="knowledge-head">
+                  <b>สิ่งที่คนส่วนใหญ่ยังไม่รู้</b>
+                  <ReportBadgeRow reportIds={q.reportIds || []} label={q.reportLabel || ''} />
                 </div>
+                <p className="knowledge-body">
+                  {q.knowledge.pre}
+                  <mark className="tori-mark">{q.knowledge.highlight}</mark>
+                  {q.knowledge.post}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-blue btn-full"
+                  style={{ marginTop: 14 }}
+                  onClick={() => goNextFrom(q.id, answers)}
+                >
+                  ข้อถัดไป →
+                </button>
               </div>
             )}
 
@@ -1485,11 +2065,11 @@ export default function App() {
               <div className="actions">
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-blue btn-full"
                   disabled={picked.length === 0 && !q.optional}
                   onClick={() => goNextFrom(q.id, answers)}
                 >
-                  {picked.length > 0 || !q.optional ? 'ถัดไป →' : 'ข้ามข้อนี้'}
+                  ถัดไป →
                 </button>
               </div>
             )}
@@ -1499,21 +2079,19 @@ export default function App() {
     );
   }
 
-  const allComplete = isAllAnswered(answers);
-
   if (route === 'unlock') {
-    if (!allComplete) {
-      navigate('');
-      return null;
-    }
-    const lastQ = [...visList].reverse().find((q) => !isPrefilledDone(q.id));
+    if (!allComplete) return null;
+    const lastStep = [...stepsList].reverse().find((s) => !isPrefilledDone(s.id));
     return (
       <>
         <BackgroundCanvas />
         <UnlockScreen
           answers={answers}
-          onBack={() => navigate(lastQ ? `q/${lastQ.id}` : '')}
-          onDone={() => {
+          onBack={() => navigate(lastStep ? `q/${lastStep.id}` : '')}
+          onDone={(serverData) => {
+            const dPhone = serverData?.directPhone ? String(serverData.directPhone) : '';
+            safeStorage.set(STORAGE_DIRECT_PHONE, dPhone || null);
+            setDirectPhone(dPhone);
             setUnlocked(true);
             navigate('result');
           }}
@@ -1523,28 +2101,23 @@ export default function App() {
   }
 
   if (route === 'result') {
-    if (!allComplete) {
-      navigate('');
-      return null;
-    }
-    if (!unlocked) {
-      navigate('unlock');
-      return null;
-    }
-    const lastQ = [...visList].reverse().find((q) => !isPrefilledDone(q.id));
+    if (!allComplete || !effectiveUnlocked) return null;
+    const lastStep = [...stepsList].reverse().find((s) => !isPrefilledDone(s.id));
     return (
       <>
         <BackgroundCanvas />
         <ResultScreen
           answers={answers}
           lineOaId={publicCfg.lineOaId}
-          onBack={() => navigate(lastQ ? `q/${lastQ.id}` : '')}
+          directPhone={directPhone}
+          onBack={() => navigate(lastStep ? `q/${lastStep.id}` : '')}
           onRestart={handleRestart}
         />
       </>
     );
   }
 
+  // ================= Landing Screen (Part 4 Updated Copy + TORI Blue Start Button) =================
   const prefilledCount = prefilledIds.filter((id) => (answers[id] ?? []).length > 0).length;
 
   return (
@@ -1556,17 +2129,22 @@ export default function App() {
         </div>
         <br />
         <span className="pill rise" style={delayVar(0)}>
-          ✦ {BRAND_META.brand}
+          <LineIcon name="spark" size={15} />
+          {BRAND_META.brand}
         </span>
 
         <h1 className="hero-title rise" style={delayVar(1)}>
           {BRAND_META.titlePre}
-          <span className="accent">{BRAND_META.titleAccent}</span>
+          <span className="accent-blue">{BRAND_META.titleAccent}</span>
           {BRAND_META.titlePost}
         </h1>
 
         <p className="lead rise" style={delayVar(2)}>
-          {BRAND_META.subtitle}
+          เช็กว่าแผน งบ คอนเทนต์ และการวัดผลของคุณ รั่วตรงไหน —{' '}
+          <b style={{ color: '#102B52' }}>
+            {BRAND_META.coreMottoPre}
+            <span style={{ color: '#1F6FD0' }}>{BRAND_META.coreMottoAccent}</span>
+          </b>
         </p>
 
         {prefilledCount > 0 && (
@@ -1579,21 +2157,21 @@ export default function App() {
 
         <button
           type="button"
-          className="btn rise"
+          className="btn btn-blue rise"
           style={delayVar(3)}
           onClick={() => {
             const preserved = Object.fromEntries(
               Object.entries(answers).filter(([k]) => prefilledIds.includes(k))
             );
             setAnswers(preserved);
+            safeStorage.set(STORAGE_DIRECT_PHONE, null);
+            setDirectPhone('');
             setUnlocked(false);
-            const nextQ =
-              visibleQuestions(preserved).find(
-                (q) => !(prefilledIds.includes(q.id) && (preserved[q.id] ?? []).length > 0)
-              ) ??
-              firstUnanswered() ??
-              QUESTIONS[0];
-            navigate(`q/${nextQ.id}`);
+            const nextStep =
+              visibleSteps(preserved).find(
+                (s) => !(prefilledIds.includes(s.id) && (preserved[s.id] ?? []).length > 0)
+              ) ?? QUESTIONS[0];
+            navigate(`q/${nextStep.id}`);
           }}
         >
           {BRAND_META.cta} →
@@ -1606,8 +2184,10 @@ export default function App() {
         <div className="steps">
           {BRAND_META.steps.map((st, idx) => (
             <div key={st.title} className="step rise" style={delayVar(idx + 4)}>
-              <span className="step-icon">{st.icon}</span>
-              <small>ขั้นตอนที่ {idx + 1}</small>
+              <span className="step-icon">
+                <LineIcon name={st.icon} size={20} />
+              </span>
+              <small>ส่วนที่ {idx + 1}</small>
               <h3>{st.title}</h3>
               <p>{st.text}</p>
             </div>

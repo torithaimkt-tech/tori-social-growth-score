@@ -1,42 +1,37 @@
+// TORI Ads Health Score v2 — Adaptive 5-Facet Marketing & Ads Assessment + Leak Scoring Policy v1
+
 export const BRAND_META = {
-  brand: 'TORI Marketing · Performance Marketing สำหรับแบรนด์ขายผ่านแชท',
-  titlePre: 'แอดของคุณ ',
+  brand: 'TORI Performance Marketing & Ads Automation',
+  coreMottoPre: 'วางแผนการตลาดให้ขายได้ ',
+  coreMottoAccent: 'คือเรื่องตัวเลข ไม่ใช่ฟลุ๊ค',
+  titlePre: 'การตลาดและแอดของคุณ ',
   titleAccent: '“รั่วตรงไหน?”',
   titlePost: '',
   subtitle:
-    'เช็กสุขภาพแอดใน 3 นาที รู้ ROAS จริง และจุดที่เสียเงินฟรี — ประเมินระบบยิงแอดและการปิดขายในแชท 4 ด้าน พร้อมเทียบเคสแบรนด์ที่เราดูแลจริงและชี้จุดรั่วเฉพาะบัญชีของคุณทันทีค่ะ',
-  cta: 'เริ่มเช็กสุขภาพแอดใน 3 นาที',
-  underCta: 'แบบประเมิน 15 ข้อ ใช้เวลาประมาณ 3 นาที · ตอบตามจริงเพื่อให้ระบบชี้จุดรั่วได้แม่นที่สุดค่ะ',
+    'เช็กว่าแผน งบ คอนเทนต์ และการวัดผลของคุณ รั่วตรงไหน — วางแผนการตลาดให้ขายได้ คือเรื่องตัวเลข ไม่ใช่ฟลุ๊ค คนที่ทำยอดได้ซ้ำๆ ตัดสินใจจากรายงาน ไม่ได้ใช้ความรู้สึกค่ะ',
+  cta: 'เริ่มเช็กฟรี ไม่ถึง 5 นาที',
+  underCta: 'คำถามปรับตามธุรกิจของคุณ ใช้เวลาไม่ถึง 5 นาที',
   steps: [
     {
-      icon: '★',
-      title: 'คะแนนสุขภาพแอด 4 ด้าน',
-      text: 'ครีเอทีฟ · การวัดผล ROAS จริง · โครงสร้างแอด · การปิดขายในแชท'
+      icon: 'chart',
+      title: 'คะแนนการตลาด 5 ด้าน',
+      text: 'แผนการตลาด · การวัดผล · ครีเอทีฟ · ปิดการขาย · ระบบรายงานและแจ้งเตือน'
     },
     {
-      icon: '◆',
-      title: 'ชี้จุดรั่ว & ประเภทแบรนด์คุณ',
-      text: 'รู้ทันทีว่าเงินค่าแอดรั่วที่ตัวเลขหลอก ครีเอทีฟล้า หรือแชทปิดไม่ลง'
+      icon: 'leak',
+      title: 'ประเมินเงินแอดที่อาจรั่วต่อเดือน',
+      text: 'อ่านจากกราฟรู้ทันทีว่ารั่วด้านไหน เดือนละเท่าไร และแก้ 3 จุดแล้วคะแนนขึ้นได้แค่ไหน'
     },
     {
-      icon: '➜',
-      title: 'เทียบเคสจริง & นัด Ads Audit',
-      text: 'ดูวิธีแก้จากแบรนด์ที่เราดูแลทุกวัน พร้อมนัดเปิดบัญชีชี้จุดรั่ว 3 จุด'
+      icon: 'report',
+      title: 'ชี้ทางแก้จาก 6 รายงานจริง',
+      text: 'เทียบวิธีที่มืออาชีพตัดสินใจจาก Sales Signal Tracking และรายงานหลัก 6 ตัว'
     }
   ],
-  prefilled: (n) => `ระบบกรอกคำตอบจากแชทให้แล้ว ${n} ข้อ ทำต่ออีกไม่กี่ข้อก็ดูผลวิเคราะห์ได้เลยค่ะ`,
-  medal: {
-    ringTop: 'ADS HEALTH SCORE',
-    ringBottom: 'TORI PERFORMANCE MARKETING',
-    label: 'คะแนนสุขภาพแอด',
-    unit: 'เต็ม 100'
-  },
-  resultTitle: 'ผลวิเคราะห์สุขภาพแอดของ ',
-  closing: 'TORI Marketing — ทีมยิงแอดที่วัดผลเป็นยอดขายเข้าบัญชีจริง สำหรับแบรนด์ที่ขายผ่านแชท',
-  galleryTitle: 'ทำไมแบรนด์งบแอดหลักแสนถึงหลักล้านเลือกใช้ระบบ Performance ของ TORI',
-  disclaimer:
-    'คะแนนนี้เป็นการประเมินสุขภาพระบบโฆษณาและการปิดการขายเบื้องต้นจากคำตอบของคุณ เพื่อใช้เตรียมเจาะจุดรั่วในการทำ Ads Audit จากบัญชีจริงค่ะ',
-  footer: '© 2027 TORI Marketing (บริษัท ดิจิสท์ ฮับ จำกัด) · Performance Marketing Partner สำหรับแบรนด์ที่ขายผ่านแชท'
+  prefilled: (n) => `ระบบกรอกคำตอบเบื้องต้นให้แล้ว ${n} ข้อ ตอบต่ออีกไม่กี่ข้อก็ดูผลวิเคราะห์ได้เลยค่ะ`,
+  resultTitle: 'ผลวิเคราะห์การตลาดของ ',
+  disclaimer: 'นี่คือการวิเคราะห์เบื้องต้นจากคำตอบของคุณ ต้องดูข้อมูลจริงของธุรกิจจึงจะแม่นยำ',
+  footer: '© 2027 TORI Marketing (บริษัท ดิจิสท์ ฮับ จำกัด) · TORI Performance Marketing & Ads Automation'
 };
 
 export const CONTACT_INFO = {
@@ -46,699 +41,1596 @@ export const CONTACT_INFO = {
   fbUrl: 'https://www.facebook.com/torimarketing/',
   messengerUrl: 'https://m.me/100398361955838',
   lineId: '@torimkt',
-  phone: '082-942-6951',
-  email: 'digisthub@gmail.com',
-  stats: [
-    { value: 'ทุกวัน', label: 'บริหารแอดแบรนด์ขายผ่านแชท & ลีดจริง' },
-    { value: '24 ชม.', label: 'เอเจนต์เฝ้าเปิด-ปิดแอด & ปรับงบตามกฎ' },
-    { value: 'ROAS จริง', label: 'ผูกยอดเงินเข้าบัญชีเทียบแอดรายตัว' }
-  ]
+  email: 'digisthub@gmail.com'
 };
 
 export const UNLOCK_COPY = {
-  eyebrow: 'ผลวิเคราะห์สุขภาพแอดของคุณพร้อมแล้วค่ะ 🔒',
-  title: 'กรอกข้อมูลเพื่อปลดล็อกผลฉบับเต็ม',
-  text: 'รับคะแนนสุขภาพแอดทั้ง 4 ด้าน ประเภทจุดรั่วของแบรนด์คุณ เคสเปรียบเทียบที่ตรงกับปัญหา และสิทธิ์นัดทำ Ads Audit ค่ะ',
-  offerTitle: 'รายงาน Ads Health Score ฉบับเต็ม',
-  offerSub: 'คะแนน 4 ด้าน · จุดที่แอดเสียเงินฟรี · เคสจริงจากแบรนด์ที่เราดูแล + สิทธิ์นัด Ads Audit 30 นาที',
+  eyebrow: 'ผลวิเคราะห์การตลาดของคุณพร้อมแล้วค่ะ',
+  title: 'กรอกข้อมูลเพื่อดูกราฟผลวิเคราะห์ฉบับเต็ม',
+  text: 'ดูคะแนนการตลาดรายด้าน จุดที่เงินแอดอาจรั่วต่อเดือน และแนวทางแก้ไขจากรายงานที่ทีมมืออาชีพใช้ตัดสินใจทันทีบนหน้าเว็บค่ะ',
+  offerTitle: 'กราฟผลวิเคราะห์ Ads Health Score ฉบับเต็ม',
+  offerSub: 'เกจคะแนนปัจจุบันเทียบคะแนนที่เป็นไปได้ · จุดรั่วรายด้าน · ประมาณการเงินแอดที่อาจรั่วต่อเดือน',
   consent:
-    'ข้าพเจ้ายินยอมให้ TORI Marketing เก็บข้อมูลติดต่อ ลิงก์เพจ และผลประเมินนี้ เพื่อส่งผลวิเคราะห์และติดต่อนัดหมาย Ads Audit โดยสามารถถอนความยินยอมได้ทุกเมื่อผ่าน LINE @torimkt ค่ะ',
-  submit: 'ดูผลวิเคราะห์สุขภาพแอดฉบับเต็ม',
-  privacy: 'ข้อมูลบัญชีและยอดขายของคุณถูกเก็บเป็นความลับสูงสุด ไม่เปิดเผยต่อบุคคลภายนอกค่ะ'
+    'ข้าพเจ้ายินยอมให้ TORI Marketing เก็บข้อมูลติดต่อ ลิงก์เพจ และผลประเมินนี้ เพื่อแสดงผลวิเคราะห์และติดต่อให้คำแนะนำด้านการตลาด โดยถอนความยินยอมได้ทุกเมื่อผ่าน LINE @torimkt ค่ะ',
+  submit: 'ดูผลวิเคราะห์ฉบับเต็มทันที',
+  privacy: 'ข้อมูลธุรกิจและคำตอบของคุณถูกเก็บเป็นความลับสูงสุด ไม่เปิดเผยต่อบุคคลภายนอกค่ะ'
 };
 
+// Base + 6 Standard Reports (consistent icon keys across the entire web app)
+export const REPORTS = {
+  sales_signal: {
+    id: 'sales_signal',
+    icon: 'eye',
+    badge: 'ฐานของทุกรายงาน',
+    name: 'Sales Signal Tracking',
+    short: 'Sales Signal',
+    firstExplain: 'ส่งยอดขายจริงกลับเข้า Meta เพื่อบอกว่าเราต้องการลูกค้าแบบไหน',
+    desc: 'ส่งยอดขายจริงกลับเข้า Meta เพื่อบอกว่าเราต้องการลูกค้าแบบไหน ใช้ได้ทั้งสินค้าและบริการ'
+  },
+  r1: {
+    id: 'r1',
+    icon: 'search',
+    badge: 'Report 1',
+    name: 'คู่แข่ง',
+    short: 'คู่แข่ง',
+    desc: 'คู่แข่งยิงอะไร ดันโปรอะไร'
+  },
+  r2: {
+    id: 'r2',
+    icon: 'chat',
+    badge: 'Report 2',
+    name: 'แชทลูกค้า',
+    short: 'แชทลูกค้า',
+    desc: 'ลูกค้าถามอะไร ปิดได้กี่ %'
+  },
+  r3: {
+    id: 'r3',
+    icon: 'box',
+    badge: 'Report 3',
+    name: 'สินค้าที่ขายได้',
+    short: 'สินค้า',
+    desc: 'สินค้าและโปรไหนขายดีจากแอด'
+  },
+  r4: {
+    id: 'r4',
+    icon: 'video',
+    badge: 'Report 4',
+    name: 'ครีเอทีฟ',
+    short: 'ครีเอทีฟ',
+    desc: 'Hook และการตัดต่อแบบไหนขายได้'
+  },
+  r5: {
+    id: 'r5',
+    icon: 'target',
+    badge: 'Report 5',
+    name: 'วัตถุประสงค์แคมเปญ',
+    short: 'วัตถุประสงค์',
+    desc: 'ยอดขายกับทักแชท แบบไหนคุ้มกว่า'
+  },
+  r6: {
+    id: 'r6',
+    icon: 'auction',
+    badge: 'Report 6',
+    name: 'การประมูลและการส่งแอด',
+    short: 'การประมูล',
+    desc: 'แพงขึ้นไหม ชนกับใคร'
+  }
+};
+
+export const SIX_REPORT_LIST = [REPORTS.r1, REPORTS.r2, REPORTS.r3, REPORTS.r4, REPORTS.r5, REPORTS.r6];
+
+// 5 Marketing Facets in display/flow order
+export const FACET_ORDER = ['planning', 'tracking', 'creative', 'closing', 'reporting'];
+
 export const FACETS = {
-  creative: { name: 'ครีเอทีฟ' },
-  tracking: { name: 'การวัดผล' },
-  structure: { name: 'โครงสร้างแอด' },
-  closing: { name: 'การปิดขายในแชท' }
+  planning: {
+    id: 'planning',
+    name: 'แผนการตลาด',
+    shortName: 'แผนการตลาด',
+    monetized: false,
+    reportIds: ['r1', 'r3', 'r5', 'r6'],
+    reportText: 'Report 1 + 3 + 5 + 6',
+    proWatch: 'มืออาชีพคำนวณงบและคอนเทนต์ย้อนจากเป้า ย้ายงบตามต้นทุนต่อออเดอร์จริงทุกสัปดาห์ และวางปฏิทินแคมเปญทั้งปีค่ะ',
+    leakCard: {
+      title: 'งบและเป้าของคุณยังวางจากความรู้สึก',
+      shortTitle: 'งบแบ่งจากความรู้สึก',
+      whatPre: 'เป้าไม่ถูกแปลงเป็นงบและคอนเทนต์ ',
+      whatHighlight: 'เงินเลยไปอยู่ช่องทางที่คุ้นมือ',
+      whatPost: '',
+      proDoes: 'คำนวณย้อนจากเป้า ย้ายงบตามต้นทุนต่อออเดอร์ มีปฏิทินแคมเปญทั้งปี',
+      checkToday: 'เดือนที่แล้ว แต่ละช่องทางได้ออเดอร์ละกี่บาท',
+      reportIds: ['r1', 'r3', 'r5', 'r6'],
+      reportText: 'Report 1 + 3 + 5 + 6',
+      toriHelps: 'วางแผนการตลาดทุกช่องทางรายเดือน ตั้งแต่เป้าถึงโปร'
+    }
+  },
+  tracking: {
+    id: 'tracking',
+    name: 'การวัดผล',
+    shortName: 'การวัดผล',
+    monetized: true,
+    baseLow: 0.1,
+    baseHigh: 0.18,
+    leakReason: 'ยอดที่ขายได้แต่ไม่ถูกส่งกลับ ทำให้แพลตฟอร์มไปหาคนชอบทัก แทนคนที่ซื้อจริง',
+    reportIds: ['sales_signal'],
+    reportText: 'Sales Signal Tracking',
+    proWatch:
+      'มืออาชีพใช้ Sales Signal Tracking (ส่งยอดขายจริงกลับเข้า Meta เพื่อบอกว่าเราต้องการลูกค้าแบบไหน) แล้วตัดสินจากเงินที่เข้าจริงค่ะ',
+    leakCard: {
+      title: 'Meta ยังไม่รู้ว่าลูกค้าแบบไหนซื้อจริง',
+      shortTitle: 'ตัวเลขในจอแอดไม่ตรงกับยอดขายจริง',
+      whatPre: 'ยอดในแชท ซื้อข้ามวัน COD ตีกลับ ทำให้ตัวเลขไม่ตรงกับยอดขายจริง ',
+      whatHighlight: 'ระบบจึงหาคนชอบทัก ไม่ใช่คนซื้อ',
+      whatPost: '',
+      proDoes: 'ส่งยอดขายจริงกลับเข้าระบบทุกออเดอร์ แล้วตัดสินจากเงินที่เข้า',
+      checkToday: 'ออเดอร์ 7 วันในแพลตฟอร์ม ตรงกับหลังบ้านไหม',
+      reportIds: ['sales_signal'],
+      reportText: 'Sales Signal Tracking',
+      toriHelps: 'Sales Signal Tracking ใช้ได้ทั้งสินค้าและบริการ'
+    }
+  },
+  creative: {
+    id: 'creative',
+    name: 'ครีเอทีฟ',
+    shortName: 'ครีเอทีฟ',
+    monetized: true,
+    baseLow: 0.12,
+    baseHigh: 0.2,
+    leakReason: 'งบราว 3 ใน 10 บาทลงกับคลิปที่ไม่ขายเลย ถ้าไม่มีรอบหมุนคลิป จะจ่ายค่าทดสอบแบบนี้ทุกเดือน',
+    reportIds: ['r4', 'r2', 'r1'],
+    reportText: 'Report 4 + 2 + 1',
+    proWatch: 'มืออาชีพดูรายงานครีเอทีฟแยกตาม Hook เอาคำถามลูกค้าในแชทมาเปิดคลิป และมีรอบ เทส → ตัวชนะ → พัก → รวมดาว ค่ะ',
+    leakCard: {
+      title: 'คอนเทนต์ของคุณยังทำจากความรู้สึก',
+      shortTitle: 'คอนเทนต์ยังทำจากความรู้สึก',
+      whatPre: 'ไม่รู้ว่า Hook ไหนขาย ',
+      whatHighlight: 'คลิปใหม่เลยเหมือนเสี่ยงดวง',
+      whatPost: '',
+      proDoes: 'แยกผลตาม Hook ใช้คำถามลูกค้าเปิดคลิป มีรอบ เทส → ตัวชนะ → พัก → รวมดาว',
+      checkToday: '5 คลิปขายดีเดือนที่แล้ว เปิดด้วยอะไร',
+      reportIds: ['r4', 'r2', 'r1'],
+      reportText: 'Report 4 + 2 + 1',
+      toriHelps: 'รายงานครีเอทีฟรายสัปดาห์ + โจทย์คลิปรอบหน้า'
+    }
+  },
+  closing: {
+    id: 'closing',
+    name: 'ปิดการขาย',
+    shortName: 'ปิดการขาย',
+    monetized: false,
+    reportIds: ['r2', 'r3'],
+    reportText: 'Report 2 + 3',
+    proWatch: 'มืออาชีพวัด % ปิดการขายรายแอดมิน มีบอทรับช่วงกลางคืน ระบบตามแชทอัตโนมัติ และแยกแอดชวนลูกค้าเก่ากลับมาซื้อซ้ำค่ะ',
+    leakCard: {
+      title: 'เงินแอดรั่วหลังลูกค้าทักมาแล้ว',
+      shortTitle: 'เงินแอดรั่วหลังลูกค้าทักมาแล้ว',
+      whatPre: 'ทักแล้วไม่มีใครตาม แชทดึกรอถึงเช้า ',
+      whatHighlight: 'ลูกค้าเก่าก็ไม่ถูกชวนกลับ',
+      whatPost: '',
+      proDoes: 'วัด % ปิดรายแอดมิน มีบอทกลางคืน ระบบตามแชท และแอดลูกค้าเก่า',
+      checkToday: '100 แชทล่าสุด ปิดได้กี่ราย กี่แชทไม่มีใครตาม',
+      reportIds: ['r2', 'r3'],
+      reportText: 'Report 2 + 3',
+      toriHelps: 'รายงานแชทแอดมิน บอทกลางคืน ระบบตามแชท'
+    }
+  },
+  reporting: {
+    id: 'reporting',
+    name: 'ระบบรายงานและแจ้งเตือน',
+    shortName: 'ระบบรายงาน',
+    monetized: true,
+    baseLow: 0.15,
+    baseHigh: 0.23,
+    leakReason: 'แม้บัญชีที่มีระบบดูแล แอดที่ไม่ทำเงินยังใช้งบเกินจำเป็นราว 15–23% ก่อนโดนปิด ถ้าไม่มีใครเฝ้า จะรั่วมากกว่านี้',
+    reportIds: ['sales_signal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
+    reportText: 'ทุกรายงาน',
+    proWatch:
+      'มืออาชีพให้ยอดขาย ค่าแอด แอดที่ระบบปรับ เงิน COD รอเข้า และสต็อกใกล้หมด เด้งเข้า LINE ทุกเช้า พร้อมเอเจนต์เฝ้าแอด 24 ชม. ค่ะ',
+    leakCard: {
+      title: 'คุณรู้ตัวเลขช้าไป 1 วัน',
+      shortTitle: 'รู้ตัวเลขช้าไป 1 วัน',
+      whatPre: 'กว่าจะรู้ยอด ค่าแอด เงิน COD สต็อก ',
+      whatHighlight: 'ปัญหาก็เกิดไปแล้ว',
+      whatPost: '',
+      proDoes: 'ตัวเลขสำคัญเด้งเข้า LINE ทุกเช้า เอเจนต์เฝ้าแอด 24 ชม.',
+      checkToday: 'ตอนนี้รู้ยอดเมื่อวานหรือยัง',
+      reportIds: ['sales_signal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
+      reportText: 'ทุกรายงาน',
+      toriHelps: 'แจ้งเตือนเข้า LINE: ยอดขาย ค่าแอด แอดที่ระบบปรับ เงิน COD รอเข้า สต็อกใกล้หมด และแชทแอดมิน'
+    }
+  }
 };
 
 export const SCORE_TIERS = [
   {
     min: 78,
+    id: 'scale_ready',
     name: 'Scale Ready',
-    text: 'โครงสร้างและการวัดผลของคุณแข็งแรงกว่าแบรนด์ส่วนใหญ่แล้วค่ะ ก้าวต่อไปคือการวางรอบหมุนครีเอทีฟและกฎสเกลงบอัตโนมัติเพื่อขยายยอดขายโดยที่ ROAS ไม่ตกค่ะ'
+    color: '#12A150',
+    bgColor: '#ECFDF3',
+    text: 'พื้นฐานการวางแผนและวัดผลของคุณแข็งแรงกว่าแบรนด์ส่วนใหญ่ ก้าวต่อไปคือขยายยอดขายด้วยรอบหมุนครีเอทีฟและระบบเฝ้างบ 24 ชม. ค่ะ'
   },
   {
     min: 52,
+    id: 'hidden_leak',
     name: 'Hidden Leak Alert',
-    text: 'แอดของคุณสร้างยอดขายได้แล้ว แต่ยังมี “จุดรั่วซ่อนอยู่” ที่ทำให้เสียค่าแอดฟรีในบางแคมเปญหรือหลุดมือในแชท หากอุดครบ 3 จุด กำไรสุทธิจะเพิ่มขึ้นชัดเจนค่ะ'
+    color: '#B57600',
+    barColor: '#E9A100',
+    bgColor: '#FFF8E6',
+    text: 'การตลาดของคุณสร้างยอดขายได้แล้ว แต่ยังมีจุดที่งบแอดอาจรั่วซ่อนอยู่จากการตัดสินใจโดยขาดรายงานตัวเลขจริงในบางด้านค่ะ'
   },
   {
     min: 0,
+    id: 'critical_leak',
     name: 'Critical Ad Leak',
-    text: 'บัญชีแอดของคุณมีความเสี่ยงสูงที่จะจ่ายเงินเลี้ยงแอดตัวขาดทุนโดยไม่รู้ตัวค่ะ การผูกยอดขายจริงและจัดระบบปิดการขายในแชทใหม่จะช่วยกู้คืนงบแอดได้เร็วที่สุดค่ะ'
+    color: '#D92D20',
+    bgColor: '#FEF3F2',
+    text: 'งบแอดของคุณมีความเสี่ยงรั่วสูงจากการดูตัวเลขหน้าจอที่ไม่ตรงกับยอดขายจริง หรือขาดระบบติดตามและแจ้งเตือนรายวันค่ะ'
   }
 ];
 
-export const BRIDGE_COPY = {
-  title: 'ส่วนเช็กรู้ทันระบบแอดเสร็จแล้วค่ะ ✓',
-  lines: [
-    'ตัวเลขบนหน้าจอ Ads Manager บอกได้แค่ “คนคลิก” แต่เงินที่เหลือเข้าบัญชีจริงขึ้นอยู่กับ “การวัดผล ครีเอทีฟ และแชท” ค่ะ',
-    'อีก 7 ข้อสั้น ๆ เกี่ยวกับครีเอทีฟ อัตราปิดแชท และเป้าหมายของแบรนด์คุณ เพื่อระบุจุดรั่วให้แม่นที่สุดค่ะ'
-  ],
-  cta: 'ไปต่ออีก 7 ข้อสุดท้ายค่ะ'
+export const CHANNEL_MULTIPLIERS = {
+  s3_chat: { tracking: 1.2, creative: 1.0, reporting: 1.0, label: 'แชท Facebook / LINE' },
+  s3_shopee: { tracking: 1.3, creative: 0.8, reporting: 0.9, label: 'Shopee' },
+  s3_tiktok: { tracking: 0.8, creative: 1.3, reporting: 0.9, label: 'TikTok Shop' },
+  s3_service: { tracking: 1.3, creative: 0.8, reporting: 1.0, label: 'ธุรกิจบริการ / เก็บลีด' }
 };
 
-// 15 Questions strictly matching TORI Performance Marketing Plan specification
+// All Questions (Screening S1-S5, Core C1-C7, Modules M/SH/T/SV/O/H, Closing E1-E2)
 export const QUESTIONS = [
+  // ================= 1.2 ห้าข้อคัดกรอง (ไม่นับคะแนน) =================
   {
-    id: 'channel',
-    title: 'ธุรกิจของคุณขายผ่านช่องทางไหนเป็นหลักคะ?',
+    id: 'S1',
+    code: 'S1',
+    section: 'screening',
+    title: 'ยอดขายรวมทุกช่องทางต่อเดือน',
     type: 'single',
     options: [
-      { id: 'ch_fb', label: 'แชทเพจ Facebook (Inbox ปิดการขายในแชท)', short: 'แชทเพจ Facebook' },
-      { id: 'ch_line', label: 'LINE Official Account (LINE OA)', short: 'แชท LINE OA' },
-      { id: 'ch_mp', label: 'Shopee / TikTok Shop / มาร์เก็ตเพลส', short: 'Shopee / TikTok Shop' },
-      { id: 'ch_call', label: 'เก็บลีดผ่านฟอร์ม / เว็บไซต์ แล้วให้เซลล์โทรปิดการขาย', short: 'เก็บลีดโทรปิดการขาย' },
-      { id: 'ch_store', label: 'หน้าร้านออฟไลน์เป็นหลัก', short: 'หน้าร้าน' }
+      { id: 's1_lt200k', label: 'ต่ำกว่า 200,000', short: 'ต่ำกว่า 200,000', icon: 'coin', is500kPlus: false },
+      { id: 's1_200_500k', label: '200,000–500,000', short: '200,000–500,000', icon: 'coins', is500kPlus: false },
+      { id: 's1_500k_1m', label: '500,000–1,000,000', short: '500,000–1,000,000', icon: 'trend', is500kPlus: true },
+      { id: 's1_1_3m', label: '1–3 ล้าน', short: '1–3 ล้าน', icon: 'chart', is500kPlus: true },
+      { id: 's1_gt3m', label: 'มากกว่า 3 ล้าน', short: 'มากกว่า 3 ล้าน', icon: 'crown', is500kPlus: true }
     ]
   },
   {
-    id: 'role',
-    title: 'คุณมีบทบาทอะไรในธุรกิจนี้คะ?',
+    id: 'S2',
+    code: 'S2',
+    section: 'screening',
+    title: 'งบยิงแอดรวมทุกแพลตฟอร์มต่อเดือน',
     type: 'single',
     options: [
-      { id: 'rl_owner', label: 'เจ้าของธุรกิจ (ตัดสินใจเอง)', short: 'เจ้าของธุรกิจ', isDecisionMaker: true },
-      { id: 'rl_exec', label: 'ผู้บริหาร / หุ้นส่วนผู้มีอำนาจตัดสินใจ', short: 'ผู้บริหาร', isDecisionMaker: true },
-      { id: 'rl_staff', label: 'พนักงานการตลาด / หัวหน้าทีมแอดมิน', short: 'ทีมการตลาด', isDecisionMaker: false },
-      { id: 'rl_agency', label: 'เอเจนซี่ / ฟรีแลนซ์รับทำโฆษณา', short: 'เอเจนซี่/ฟรีแลนซ์', isAgency: true }
-    ]
-  },
-  {
-    id: 'whoRunsAds',
-    title: 'ตอนนี้ใครเป็นคนยิงและดูแลแอดให้แบรนด์ของคุณคะ?',
-    type: 'single',
-    facet: 'structure',
-    options: [
-      { id: 'wr_self', label: 'เจ้าของยิงเอง เปิด-ปิดแอดเองเกือบทุกวัน', short: 'เจ้าของยิงเอง', score: 50 },
-      { id: 'wr_team', label: 'พนักงานในทีมเป็นคนยิงและปรับงบ', short: 'พนักงานในทีมยิง', score: 70 },
-      { id: 'wr_agency', label: 'จ้างเอเจนซี่หรือฟรีแลนซ์ดูแลอยู่', short: 'จ้างเอเจนซี่ดูแล', score: 65 },
-      { id: 'wr_none', label: 'ยังไม่ได้เริ่มยิงแอดจริงจัง / หยุดยิงชั่วคราว', short: 'ยังไม่ได้ยิงแอด', score: 25 }
-    ]
-  },
-  {
-    id: 'knowRealRoas',
-    title: 'คุณรู้ ROAS จริงจาก “ยอดเงินโอนเข้าบัญชี” แยกตามแอดแต่ละตัวไหม หรือดูจากตัวเลข Meta อย่างเดียวคะ?',
-    type: 'single',
-    facet: 'tracking',
-    options: [
       {
-        id: 'kr_real',
-        label: 'รู้ชัดเจน มีระบบผูกยอดขายจริงเข้ากับแอดแต่ละตัว (ROI Tracking)',
-        short: 'ผูกยอดขายจริงรายแอดแล้ว',
-        score: 95,
-        trackTag: 'real'
+        id: 's2_none',
+        label: 'ยังไม่ยิง / แค่กดโปรโมทโพสต์',
+        short: 'ยังไม่ยิง / โปรโมทโพสต์',
+        icon: 'spark',
+        routeTier: 'short',
+        midpoint: 0,
+        is100kPlus: false
       },
       {
-        id: 'kr_sheet',
-        label: 'จดยอดขายรวมในชีททุกวัน แต่แยกไม่ได้ว่ายอดโอนมาจากแอดตัวไหน',
-        short: 'มีชีทยอดรวมแต่แยกแอดไม่ได้',
-        score: 50,
-        trackTag: 'blind'
+        id: 's2_lt50k',
+        label: 'ต่ำกว่า 50,000',
+        short: 'ต่ำกว่า 50,000',
+        icon: 'coin',
+        routeTier: 'short',
+        midpoint: 0,
+        is100kPlus: false
       },
       {
-        id: 'kr_meta',
-        label: 'ดูจากตัวเลขยอดซื้อและ ROAS ใน Meta Ads Manager เป็นหลัก',
-        short: 'ดูตัวเลขจาก Meta อย่างเดียว',
-        score: 28,
-        trackTag: 'blind'
+        id: 's2_50_100k',
+        label: '50,000–100,000',
+        short: '50,000–100,000',
+        icon: 'coins',
+        routeTier: 'medium',
+        midpoint: 75000,
+        is100kPlus: false
       },
       {
-        id: 'kr_none',
-        label: 'ยังไม่รู้ ROAS จริง ดูแค่จำนวนแชทหรือต้นทุนต่อแชท',
-        short: 'ยังไม่เคยวัด ROAS จริง',
-        score: 20,
-        trackTag: 'blind'
+        id: 's2_100_300k',
+        label: '100,000–300,000',
+        short: '100,000–300,000',
+        icon: 'trend',
+        routeTier: 'full',
+        midpoint: 200000,
+        is100kPlus: true
+      },
+      {
+        id: 's2_gt300k',
+        label: 'มากกว่า 300,000',
+        short: 'มากกว่า 300,000',
+        icon: 'rocket',
+        routeTier: 'full',
+        midpoint: 300000,
+        is100kPlus: true
       }
     ]
   },
   {
-    id: 'metaVsSheet',
-    title: 'สมมติ Meta บอกว่าขายได้ 50 ออเดอร์ แต่ในชีทยอดโอนจริงมีแค่ 30 ออเดอร์ คุณควรเชื่อตัวเลขไหนคะ?',
-    hint: 'เช็กความแม่นยำด้านการวัดผล · เฉลยทันที',
-    type: 'single',
-    facet: 'tracking',
-    correct: 'ms_sheet',
-    explain:
-      'กติกาปี 2027 ต้องยึด “ยอดโอนจริงในชีท 30 ออเดอร์” พร้อมเชื่อม ROI Tracking และ Conversions API (CAPI) สำหรับแชท เพื่อส่งยอดซื้อจริงกลับไปสอนระบบค่ะ เพราะจอ Meta มักนับซ้ำหรือนับคนที่ทักแต่ยังไม่โอน หากปรับงบตามจอ Meta อย่างเดียว แอดที่ดูเหมือนกำไรอาจกำลังขาดทุนอยู่ทุกวันค่ะ',
-    options: [
-      { id: 'ms_meta', label: 'เชื่อ 50 ออเดอร์ใน Meta เพราะระบบเก็บข้อมูลอัตโนมัติ', score: 20 },
-      { id: 'ms_sheet', label: 'เชื่อยอดโอนจริง 30 ออเดอร์ในชีท และต้องผูกให้รู้ว่ามาจากแอดตัวไหน', score: 100 },
-      { id: 'ms_avg', label: 'เอาสองตัวเลขมาเฉลี่ยครึ่ง ๆ เป็น 40 ออเดอร์', score: 25 },
-      { id: 'ms_unsure', label: 'ไม่แน่ใจค่ะ', score: 20 }
-    ]
-  },
-  {
-    id: 'roasDrop',
-    title: 'แอดที่เคยได้ ROAS 3 ตกเหลือ 1.5 ภายใน 5 วัน คุณควรเช็กอะไรเป็นอย่างแรกคะ?',
-    hint: 'เช็กการแก้ปัญหาแอดตกเร็ว · เฉลยทันที',
-    type: 'single',
-    facet: 'creative',
-    correct: 'rd_fatigue',
-    explain:
-      'แอดที่วิ่งดี 3–5 วันแล้วตก สาเหตุหลักคือ “ความถี่สูงและครีเอทีฟล้า” กลุ่มเป้าหมายเห็นคลิปเดิมซ้ำจนเลื่อนผ่านค่ะ ระบบที่เราใช้ดูแลแบรนด์จริงจึงมีรอบหมุนครีเอทีฟ (เทส → ตัวชนะ → พัก → รวมดาว) พร้อมเตือนให้เติมคลิปก่อนแอดตายกลางทางค่ะ',
-    options: [
-      { id: 'rd_fatigue', label: 'เช็กความถี่ (Frequency) และอาการครีเอทีฟล้า', score: 100 },
-      { id: 'rd_budget', label: 'อัดงบเพิ่มทันทีเพื่อให้แอดวิ่งทะลุกลุ่มเดิม', score: 20 },
-      { id: 'rd_interest', label: 'เปลี่ยนกลุ่มเป้าหมายและความสนใจใหม่ทั้งหมดทันที', score: 35 },
-      { id: 'rd_kill', label: 'สั่งปิดแอดและแคมเปญนั้นทิ้งทันทีโดยไม่ดูข้อมูลอื่น', score: 30 }
-    ]
-  },
-  {
-    id: 'first3Sec',
-    title: '3 วินาทีแรกของคลิปขายของบน Meta ควรเป็นอะไรจึงจะหยุดนิ้วและทำยอดขายได้ดีที่สุดคะ?',
-    hint: 'เช็กหลักการทำครีเอทีฟเพื่อ Meta · เฉลยทันที',
-    type: 'single',
-    facet: 'creative',
-    correct: 'f3_hook',
-    explain:
-      'ยุคระบบคัดแอด Andromeda ปี 2027 ครีเอทีฟคือตัวคัดกลุ่มลูกค้าแทนการซอยความสนใจแบบเดิมค่ะ! 3–5 วินาทีแรกต้องเปลี่ยนแก่นปัญหาและแยก Hook ให้ต่างกันชัดเจน โดยใช้มุมที่พิสูจน์แล้วว่าทำเงินจริง ~70% คู่กับเทสมุมใหม่ ~30% จากข้อมูลยอดโอนจริง ไม่ใช่แค่เปลี่ยนสีหรือแคปชันค่ะ',
-    options: [
-      { id: 'f3_logo', label: 'เปิดด้วยโลโก้แบรนด์และอินโทรสวย ๆ ให้ดูน่าเชื่อถือ', score: 20 },
-      {
-        id: 'f3_hook',
-        label: 'เปิดด้วยปัญหาหรือตัวเลขที่หยุดนิ้วลูกค้าทันที และทำ Hook ต่างกันหลายมุมเพื่อเทส',
-        score: 100
-      },
-      { id: 'f3_story', label: 'เกริ่นเล่าประวัติแบรนด์และขั้นตอนผลิตตั้งแต่ต้น', score: 25 },
-      { id: 'f3_same', label: 'ใช้ต้นคลิปเหมือนกันทุกตัว เปลี่ยนแค่โปรโมชั่นท้ายคลิป', score: 30 }
-    ]
-  },
-  {
-    id: 'scaleRule',
-    title: 'ถ้ามีแอดตัวที่ทำยอดขายดีมาก คุณควรเพิ่มงบแบบไหนให้แอดไม่พังคะ?',
-    hint: 'เช็กโครงสร้างและการสเกลงบแอด · เฉลยทันที',
-    type: 'single',
-    facet: 'structure',
-    correct: 'sr_step',
-    explain:
-      'ต้องเพิ่มงบทีละขั้นตามกฎเมื่อ ROAS จริงผ่านเกณฑ์ต่อเนื่องค่ะ การเพิ่มงบ 3 เท่าทันทีทำให้ระบบรวนและต้นทุนพุ่ง ส่วนแอดที่ขาดทุนต้องมีกฎตัดงบ/ปิดเร็วอัตโนมัติแม้เป็นช่วงตี 2 เพื่อไม่ให้กินกำไรของตัวที่ชนะค่ะ',
-    options: [
-      { id: 'sr_step', label: 'เพิ่มทีละขั้นตามกฎที่ตั้งไว้ เมื่อยอดขายจริงและ ROAS ผ่านเกณฑ์', score: 100 },
-      { id: 'sr_3x', label: 'เพิ่มงบ 3 เท่าทันทีในวันเดียวเพื่อรีบโกยยอด', score: 20 },
-      { id: 'sr_freeze', label: 'ไม่กล้าแตะเลย ปล่อยงบเท่าเดิมไปตลอดเพราะกลัวแอดพัง', score: 40 },
-      { id: 'sr_unsure', label: 'ไม่แน่ใจค่ะ', score: 20 }
-    ]
-  },
-  {
-    id: 'bridge',
-    title: BRIDGE_COPY.title,
-    type: 'bridge',
-    options: []
-  },
-  {
-    id: 'creativePerWeek',
-    title: 'ปัจจุบันแบรนด์ของคุณทำคลิปหรือรูปแอดใหม่ป้อนเข้าบัญชีได้สัปดาห์ละกี่ชิ้นคะ?',
-    type: 'single',
-    facet: 'creative',
-    options: [
-      { id: 'cp_0', label: 'แทบไม่ได้ทำเพิ่ม ใช้คลิป/รูปชุดเดิมยิงยาวหลายสัปดาห์', short: 'แทบไม่มีคลิปใหม่เติม', score: 20, creativeTag: 'low' },
-      { id: 'cp_1_2', label: 'ประมาณ 1–2 ชิ้นต่อสัปดาห์', short: '1–2 ชิ้น/สัปดาห์', score: 50, creativeTag: 'low' },
-      { id: 'cp_3_5', label: 'ประมาณ 3–5 ชิ้นต่อสัปดาห์', short: '3–5 ชิ้น/สัปดาห์', score: 78, creativeTag: 'ok' },
-      { id: 'cp_6p', label: 'มากกว่า 5 ชิ้นต่อสัปดาห์ และแยก Hook หลายมุมชัดเจน', short: 'มากกว่า 5 ชิ้น/สัปดาห์', score: 95, creativeTag: 'high' }
-    ]
-  },
-  {
-    id: 'chatCloseRate',
-    title: 'ใน 100 แชทที่ทักมาจากแอด แอดมินปิดการขายเป็นออเดอร์โอนจริงได้ประมาณกี่รายคะ?',
-    type: 'single',
-    facet: 'closing',
-    options: [
-      { id: 'cc_unknown', label: 'ไม่เคยวัด % ปิดการขายในแชทเลย / ต่ำกว่า 10 ราย', short: 'ต่ำกว่า 10% หรือไม่ได้วัด', score: 25, closeTag: 'low' },
-      { id: 'cc_10_19', label: 'ประมาณ 10–19 ราย (ต่ำกว่า 20%)', short: 'ประมาณ 10–19%', score: 50, closeTag: 'low' },
-      { id: 'cc_20_30', label: 'ประมาณ 20–30 ราย', short: 'ประมาณ 20–30%', score: 80, closeTag: 'good' },
-      { id: 'cc_30p', label: 'มากกว่า 30 ราย และดูรายงาน % ปิดการขายรายแอดมินทุกวัน', short: 'มากกว่า 30% วัดรายคน', score: 95, closeTag: 'high' }
-    ]
-  },
-  {
-    id: 'chatFollowUp',
-    title: 'มีการติดตามลูกค้าที่ทักแล้วยังไม่ซื้อ และระบบรับแชทช่วงดึกตอนแอดมินเลิกงานไหมคะ?',
-    type: 'single',
-    facet: 'closing',
-    options: [
-      { id: 'cf_none', label: 'ไม่มีค่ะ ลูกค้าเงียบก็ปล่อยผ่าน ตอนดึกรอแอดมินมาตอบเช้า', short: 'ไม่มีระบบตามแชท/บอทกลางคืน', score: 25, followTag: 'none' },
-      { id: 'cf_admin', label: 'ให้แอดมินคอยตามแชทเองเมื่อว่าง แต่ตามได้ไม่ครบทุกคน', short: 'แอดมินตามเองบางส่วน', score: 58, followTag: 'manual' },
-      { id: 'cf_bot', label: 'มีทั้งบอทช่วยรับช่วงกลางคืน และระบบตามลูกค้าที่ยังไม่ซื้ออัตโนมัติ', short: 'มีบอทกลางคืนและระบบตามแชทครบ', score: 95, followTag: 'auto' }
-    ]
-  },
-  {
-    id: 'painPoints',
-    title: 'ปัญหาเรื่องแอดและยอดขายที่หนักที่สุดของแบรนด์คุณตอนนี้คือข้อไหนคะ?',
-    hint: 'เลือกได้สูงสุด 2 ข้อค่ะ',
+    id: 'S3',
+    code: 'S3',
+    section: 'screening',
+    title: 'ขายผ่านช่องทางไหนเป็นหลัก (เลือกได้ 2)',
+    hint: 'เลือกได้สูงสุด 2 ช่องทางหลักของธุรกิจคุณค่ะ',
     type: 'multi',
     max: 2,
     options: [
       {
-        id: 'pp_roas',
-        label: 'ยอดใน Meta ดูดี แต่เงินเข้าบัญชีจริงไม่เพิ่ม เพราะไม่รู้ ROAS จริง',
-        short: 'ตัวเลข Meta ไม่ตรงเงินเข้าจริง'
+        id: 's3_chat',
+        label: 'แชท Facebook / LINE',
+        short: 'แชท Facebook / LINE',
+        icon: 'chat',
+        module: 'chat',
+        isTrongThang: true
       },
       {
-        id: 'pp_fatigue',
-        label: 'แอดดีอยู่แค่ 3–5 วันแล้วตก ทำคลิปใหม่ป้อนไม่ทัน',
-        short: 'แอดดี 3–5 วันแล้วตก ทำคลิปไม่ทัน'
+        id: 's3_shopee',
+        label: 'Shopee',
+        short: 'Shopee',
+        icon: 'bag',
+        module: 'shopee',
+        isTrongThang: false
       },
       {
-        id: 'pp_agency',
-        label: 'จ้างเอเจนซี่ดูแลแล้ว (หรือเคยจ้าง) แต่ยอดขายตก ไม่เห็นระบบชัดเจน',
-        short: 'เคยจ้างเอเจนซี่แล้วยอดตก'
+        id: 's3_tiktok',
+        label: 'TikTok Shop',
+        short: 'TikTok Shop',
+        icon: 'music',
+        module: 'tiktok',
+        isTrongThang: false
       },
       {
-        id: 'pp_chat',
-        label: 'แชทเข้าเยอะแต่แอดมินปิดการขายไม่ได้ ไม่รู้เงินรั่วที่แชทตรงไหน',
-        short: 'แชทเยอะแต่แอดมินปิดการขายไม่ได้'
-      },
-      {
-        id: 'pp_time',
-        label: 'เจ้าของต้องยิงและเฝ้าแอดเองทุกวัน จนไม่มีเวลาบริหารเรื่องอื่น',
-        short: 'เจ้าของต้องเฝ้าแอดเองจนไม่มีเวลา'
+        id: 's3_service',
+        label: 'ธุรกิจบริการ / เก็บลีด',
+        short: 'ธุรกิจบริการ / เก็บลีด',
+        icon: 'briefcase',
+        module: 'service',
+        isTrongThang: false
       }
     ]
   },
   {
-    id: 'monthlyRevenue',
-    title: 'ยอดขายออนไลน์ต่อเดือนของแบรนด์คุณโดยประมาณอยู่ที่ช่วงไหนคะ?',
+    id: 'S4',
+    code: 'S4',
+    section: 'screening',
+    title: 'คุณมีบทบาทอะไรในธุรกิจ',
     type: 'single',
     options: [
-      { id: 'rv_lt200k', label: 'ต่ำกว่า 200,000 บาท / เดือน', short: 'ต่ำกว่า 2 แสน/ด.' },
-      { id: 'rv_200_500k', label: '200,000 – 500,000 บาท / เดือน', short: '2–5 แสน/ด.' },
-      { id: 'rv_500k_1_5m', label: '500,000 – 1,500,000 บาท / เดือน', short: '5 แสน – 1.5 ล้าน/ด.' },
-      { id: 'rv_1_5mp', label: '1,500,000 บาท / เดือนขึ้นไป', short: '1.5 ล้าน+/ด.' }
+      {
+        id: 's4_owner',
+        label: 'เจ้าของ / ผู้บริหาร',
+        short: 'เจ้าของ / ผู้บริหาร',
+        icon: 'crown',
+        roleType: 'owner',
+        isDecisionMaker: true,
+        isAgency: false
+      },
+      {
+        id: 's4_head',
+        label: 'หัวหน้าการตลาด / ผู้จัดการ',
+        short: 'หัวหน้าการตลาด / ผู้จัดการ',
+        icon: 'target',
+        roleType: 'head',
+        isDecisionMaker: true,
+        isAgency: false
+      },
+      {
+        id: 's4_staff',
+        label: 'ทีมการตลาด / แอดมิน',
+        short: 'ทีมการตลาด / แอดมิน',
+        icon: 'users',
+        roleType: 'staff',
+        isDecisionMaker: false,
+        isAgency: false
+      },
+      {
+        id: 's4_agency',
+        label: 'เอเจนซี่ / ฟรีแลนซ์',
+        short: 'เอเจนซี่ / ฟรีแลนซ์',
+        icon: 'briefcase',
+        roleType: 'agency',
+        isDecisionMaker: false,
+        isAgency: true
+      }
     ]
   },
   {
-    id: 'adBudget',
-    title: 'งบยิงแอดต่อเดือนโดยประมาณของคุณอยู่ที่ช่วงไหนคะ?',
+    id: 'S5',
+    code: 'S5',
+    section: 'screening',
+    title: 'ตอนนี้ใครวางแผนการตลาดของธุรกิจ',
     type: 'single',
     options: [
-      { id: 'bg_lt50k', label: 'ต่ำกว่า 50,000 บาท / เดือน', short: 'ต่ำกว่า 50,000/ด.', budgetTier: 'lt50k' },
-      { id: 'bg_50_100k', label: '50,000 – 100,000 บาท / เดือน', short: '50,000–100,000/ด.', budgetTier: '50_100k' },
-      { id: 'bg_100_300k', label: '100,000 – 300,000 บาท / เดือน', short: '100,000–300,000/ด.', budgetTier: '100k_plus' },
-      { id: 'bg_300kp', label: '300,000 บาท / เดือนขึ้นไป', short: '300,000+/ด.', budgetTier: '100k_plus' }
+      { id: 's5_none', label: 'ไม่มีแผน ยิงแอดตามโอกาส', short: 'ไม่มีแผน ยิงตามโอกาส', icon: 'spark' },
+      { id: 's5_owner', label: 'เจ้าของวางเองคนเดียว', short: 'เจ้าของวางเองคนเดียว', icon: 'user' },
+      { id: 's5_split', label: 'มีคนทำ แต่แยกกันทำแต่ละแพลตฟอร์ม', short: 'แยกกันทำรายแพลตฟอร์ม', icon: 'layers' },
+      { id: 's5_unified', label: 'มีแผนรวมทุกช่องทาง', short: 'มีแผนรวมทุกช่องทาง', icon: 'chart' }
+    ]
+  },
+
+  // ================= หมวด 1: แผนการตลาด (C1, C2, C6) =================
+  {
+    id: 'C1',
+    code: 'C1',
+    facet: 'planning',
+    title: 'ตั้งเป้ายอดขายรายเดือนแล้ว คุณแปลงเป็นแผนยังไง',
+    type: 'single',
+    reportIds: ['r3'],
+    reportLabel: 'Report 3 · สินค้าที่ขายได้',
+    knowledge: {
+      pre: '',
+      highlight: 'เป้าที่ไม่ถูกแปลงเป็นแผน เป็นแค่ความหวัง',
+      post: ' มืออาชีพคำนวณย้อนว่าต้องใช้กี่บาท กี่คลิป กี่โปร'
+    },
+    options: [
+      { id: 'c1_1', label: 'ไม่ได้ตั้งเป้า', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่ได้ตั้งเป้ายอดขายรายเดือน' },
+      { id: 'c1_2', label: 'ตั้งเป้า แต่ไม่ได้แปลงเป็นแผน', icon: 'flag', score: 35, level: 2, callHint: 'ตั้งเป้ายอดขายแต่ยังไม่ได้แปลงเป็นแผนงาน' },
+      { id: 'c1_3', label: 'ตั้งเป้าแล้วกำหนดงบแอดคร่าวๆ', icon: 'coins', score: 60, level: 3, callHint: 'กำหนดงบแอดจากเป้าแบบคร่าวๆ' },
+      { id: 'c1_4', label: 'แปลงเป็นงบ จำนวนคอนเทนต์ และโปรรายสัปดาห์', icon: 'chart', score: 100, level: 4 }
     ]
   },
   {
-    id: 'timeline',
-    title: 'ถ้าเจอทีม Performance Partner ที่ใช่และชี้จุดรั่วในบัญชีให้เห็นจริง จะเริ่มได้เมื่อไหร่คะ?',
+    id: 'C2',
+    code: 'C2',
+    facet: 'planning',
+    title: 'แบ่งงบระหว่าง Facebook / TikTok / Shopee จากอะไร',
+    type: 'single',
+    reportIds: ['r3', 'r5'],
+    reportLabel: 'Report 3 + Report 5',
+    knowledge: {
+      pre: 'งบมักไปอยู่',
+      highlight: 'ช่องทางที่คุ้นมือ ไม่ใช่ที่คุ้มที่สุด',
+      post: ' มืออาชีพย้ายงบตามต้นทุนต่อออเดอร์ทุกสัปดาห์'
+    },
+    options: [
+      { id: 'c2_1', label: 'ใช้ช่องทางเดียว', icon: 'dot', score: 25, level: 1, callHint: 'ยังพึ่งพาช่องทางเดียว' },
+      { id: 'c2_2', label: 'แบ่งตามที่ถนัด', icon: 'heart', score: 30, level: 2, callHint: 'แบ่งงบตามความถนัดแทนต้นทุนต่อออเดอร์' },
+      { id: 'c2_3', label: 'แบ่งตามยอดขายของแต่ละช่องทาง', icon: 'coins', score: 60, level: 3, callHint: 'แบ่งงบตามยอดขายรวมแต่ยังไม่ได้เทียบต้นทุนต่อออเดอร์จริง' },
+      { id: 'c2_4', label: 'แบ่งตามต้นทุนต่อออเดอร์จริง ย้ายงบทุกสัปดาห์', icon: 'chart', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'C6',
+    code: 'C6',
+    facet: 'planning',
+    title: 'วันแคมเปญอย่าง 12.12 คุณเตรียมยังไง',
+    type: 'single',
+    reportIds: ['r1', 'r6'],
+    reportLabel: 'Report 1 + Report 6',
+    knowledge: {
+      pre: 'วันแคมเปญ ',
+      highlight: 'ค่าแอดแพงขึ้นทั้งตลาด',
+      post: ' คนที่เตรียมล่วงหน้าได้ยอดคุ้มกว่า'
+    },
+    options: [
+      { id: 'c6_1', label: 'ไม่ได้เตรียม', icon: 'dash', score: 20, level: 1, callHint: 'ไม่ได้เตรียมแผนวันแคมเปญล่วงหน้า' },
+      { id: 'c6_2', label: 'ทำโปรตามที่แพลตฟอร์มชวน', icon: 'bell', score: 40, level: 2, callHint: 'ทำโปรวันแคมเปญตามที่แพลตฟอร์มชวนเท่านั้น' },
+      { id: 'c6_3', label: 'วางโปรเองล่วงหน้าไม่กี่วัน', icon: 'calendar', score: 60, level: 3 },
+      { id: 'c6_4', label: 'ปฏิทินทั้งปี + ดูโปรคู่แข่ง + เตรียมล่วงหน้า', icon: 'chart', score: 100, level: 4 }
+    ]
+  },
+
+  // ================= หมวด 2: การวัดผล (C3 + ช่องทาง) =================
+  {
+    id: 'C3',
+    code: 'C3',
+    facet: 'tracking',
+    title: 'ยอดขายที่แพลตฟอร์มโชว์ ตรงกับเงินเข้าจริงแค่ไหน',
+    type: 'single',
+    reportIds: ['sales_signal'],
+    reportLabel: 'Sales Signal Tracking (ส่งยอดขายจริงกลับเข้า Meta เพื่อบอกว่าเราต้องการลูกค้าแบบไหน)',
+    knowledge: {
+      pre: 'ยอดในแชท ซื้อข้ามวัน และ COD ตีกลับ ทำให้ตัวเลขไม่ตรงกับยอดขายจริง ดูแค่หน้าจอ ',
+      highlight: 'อาจปิดแอดที่ขายได้จริงทิ้ง',
+      post: ''
+    },
+    options: [
+      { id: 'c3_1', label: 'ไม่เคยเทียบ', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่เคยเทียบตัวเลขบนจอกับยอดเงินเข้าจริง' },
+      { id: 'c3_2', label: 'น่าจะใกล้เคียง', icon: 'eye', score: 30, level: 2, callHint: 'ดูตัวเลขจากหน้าจอแพลตฟอร์มเป็นหลักโดยยังไม่ได้ผูกยอดจริง' },
+      { id: 'c3_3', label: 'เคยเทียบแล้วไม่ตรง ไม่รู้ว่าทำไม', icon: 'search', score: 55, level: 3, callHint: 'พบว่าตัวเลขบนจอไม่ตรงกับยอดขายจริงแต่ยังแยกสาเหตุรายแอดไม่ได้' },
+      { id: 'c3_4', label: 'รู้ยอดจริงทุกแอด เพราะส่งยอดจริงกลับเข้าระบบ', icon: 'check', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'M1',
+    code: 'M1',
+    facet: 'tracking',
+    channelModule: 'chat',
+    title: 'ออเดอร์ที่ปิดในแชท ถูกส่งกลับเข้า Meta ครบไหม',
+    type: 'single',
+    reportIds: ['sales_signal'],
+    reportLabel: 'Sales Signal Tracking',
+    knowledge: {
+      pre: 'ยอดที่ส่งกลับบอก Meta ว่าต้องการลูกค้าแบบไหน ถ้าไม่ส่ง ',
+      highlight: 'ระบบจะหาคนชอบทัก ไม่ใช่คนซื้อ',
+      post: ''
+    },
+    options: [
+      { id: 'm1_1', label: 'ไม่รู้ว่าต้องส่ง', icon: 'dash', score: 20, level: 1, callHint: 'ยอดที่ปิดในแชทยังไม่ถูกส่งกลับเข้า Meta' },
+      { id: 'm1_2', label: 'ไม่แน่ใจ', icon: 'question', score: 30, level: 2, callHint: 'ไม่แน่ใจว่ายอดในแชทถูกส่งกลับเข้า Meta หรือไม่' },
+      { id: 'm1_3', label: 'ส่งบางส่วน', icon: 'layers', score: 55, level: 3, callHint: 'ส่งยอดซื้อจากแชทกลับเข้า Meta ได้เพียงบางส่วน' },
+      { id: 'm1_4', label: 'ส่งครบทุกออเดอร์อัตโนมัติ', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'M2',
+    code: 'M2',
+    facet: 'tracking',
+    channelModule: 'chat',
+    title: 'คุณยิงแคมเปญวัตถุประสงค์แบบไหน',
+    type: 'single',
+    reportIds: ['r5'],
+    reportLabel: 'Report 5 · วัตถุประสงค์แคมเปญ',
+    knowledge: {
+      pre: 'ยอดขายหาคนพร้อมจ่าย ทักแชทหาคนอยากคุย ',
+      highlight: 'ต้องเทียบที่ต้นทุนต่อออเดอร์ ไม่ใช่ต่อแชท',
+      post: ''
+    },
+    options: [
+      { id: 'm2_1', label: 'ทักแชทอย่างเดียว', icon: 'chat', score: 35, level: 1, callHint: 'ยิงแคมเปญทักแชทอย่างเดียวโดยไม่ได้เทียบกับแคมเปญยอดขาย' },
+      { id: 'm2_2', label: 'ยอดขายอย่างเดียว', icon: 'coins', score: 40, level: 2, callHint: 'ยิงแคมเปญยอดขายอย่างเดียว' },
+      { id: 'm2_3', label: 'ทั้งสองแบบ ไม่ได้เทียบผล', icon: 'layers', score: 55, level: 3 },
+      { id: 'm2_4', label: 'คู่กัน ตัดสินจากต้นทุนต่อออเดอร์จริง', icon: 'target', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'SH1',
+    code: 'SH1',
+    facet: 'tracking',
+    channelModule: 'shopee',
+    title: 'ยิงแอด Facebook พาคนเข้า Shopee แบบไหน',
+    type: 'single',
+    reportIds: ['sales_signal'],
+    reportLabel: 'Sales Signal Tracking',
+    knowledge: {
+      pre: 'ลิงก์ธรรมดาทำให้ ',
+      highlight: 'Meta ไม่รู้ว่าใครซื้อ',
+      post: ' CPAS ทำให้ระบบเห็นยอดขายจริง'
+    },
+    options: [
+      { id: 'sh1_1', label: 'ไม่ได้ยิง', icon: 'dash', score: 30, level: 1, callHint: 'ยังไม่ได้ยิงแอดพาคนเข้า Shopee แบบวัดยอด (CPAS)' },
+      { id: 'sh1_2', label: 'ลิงก์ร้านธรรมดา', icon: 'link', score: 35, level: 2, callHint: 'ยิงลิงก์ร้าน Shopee ธรรมดา ทำให้ Meta ไม่เห็นยอดซื้อจริง' },
+      { id: 'sh1_3', label: 'ผ่าน Affiliate', icon: 'users', score: 50, level: 3 },
+      { id: 'sh1_4', label: 'CPAS วัดยอดจาก Shopee ได้จริง', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'SH2',
+    code: 'SH2',
+    facet: 'tracking',
+    channelModule: 'shopee',
+    title: 'รู้ไหมว่าสินค้าตัวไหนใน Shopee ขายได้เพราะแอด',
+    type: 'single',
+    reportIds: ['r3'],
+    reportLabel: 'Report 3 · สินค้าที่ขายได้',
+    options: [
+      { id: 'sh2_1', label: 'ไม่รู้', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่รู้ว่าสินค้าตัวไหนใน Shopee ขายได้เพราะแอด' },
+      { id: 'sh2_2', label: 'ดูยอดรวมร้าน', icon: 'bag', score: 40, level: 2 },
+      { id: 'sh2_3', label: 'ดูรายสินค้าบ้าง', icon: 'box', score: 60, level: 3 },
+      { id: 'sh2_4', label: 'รู้รายสินค้าและรายแอด', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T1',
+    code: 'T1',
+    facet: 'tracking',
+    channelModule: 'tiktok',
+    title: 'ยิงแอด TikTok แบบไหน',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    knowledge: {
+      pre: 'แอดยอดวิวดูดี ',
+      highlight: 'แต่ไม่ได้บอกว่าขายได้',
+      post: ' งบควรไปอยู่กับคลิปที่ขายแล้ว'
+    },
+    options: [
+      { id: 't1_1', label: 'ยอดวิวหรือผู้ติดตาม', icon: 'eye', score: 20, level: 1, callHint: 'ยิง TikTok เน้นยอดวิวหรือผู้ติดตามแทนยอดขายจริง' },
+      { id: 't1_2', label: 'ทุ่มงบให้คลิปเดียว', icon: 'video', score: 35, level: 2, callHint: 'ทุ่มงบ TikTok ให้คลิปเดียว' },
+      { id: 't1_3', label: 'เปิด GMV Max ทิ้งไว้', icon: 'spark', score: 65, level: 3 },
+      { id: 't1_4', label: 'GMV Max + ดันเฉพาะคลิปที่ขายแล้ว', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T2',
+    code: 'T2',
+    facet: 'tracking',
+    channelModule: 'tiktok',
+    title: 'รู้ไหมว่ายอดมาจากคลิปไหน ครีเอเตอร์คนไหน',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    options: [
+      { id: 't2_1', label: 'ไม่รู้', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่รู้ว่ายอดขายมาจากคลิปหรือครีเอเตอร์คนไหน' },
+      { id: 't2_2', label: 'รู้คร่าวๆ', icon: 'eye', score: 45, level: 2 },
+      { id: 't2_3', label: 'รู้รายคลิป', icon: 'video', score: 70, level: 3 },
+      { id: 't2_4', label: 'รู้รายคลิปและรายครีเอเตอร์', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'SV1',
+    code: 'SV1',
+    facet: 'tracking',
+    channelModule: 'service',
+    title: 'ลีดที่ปิดเป็นลูกค้าได้จริง ถูกส่งกลับเข้า Meta ไหม',
+    type: 'single',
+    reportIds: ['sales_signal'],
+    reportLabel: 'Sales Signal Tracking',
+    knowledge: {
+      pre: 'ส่งแค่ว่ามีคนกรอกฟอร์ม ',
+      highlight: 'ระบบจะหาคนชอบกรอก ไม่ใช่คนจ่ายเงิน',
+      post: ''
+    },
+    options: [
+      { id: 'sv1_1', label: 'ไม่รู้ว่าต้องส่ง', icon: 'dash', score: 20, level: 1, callHint: 'ลีดที่ปิดเป็นลูกค้าจริงยังไม่ถูกส่งกลับเข้า Meta' },
+      { id: 'sv1_2', label: 'ไม่แน่ใจ', icon: 'question', score: 30, level: 2, callHint: 'ไม่แน่ใจว่าลีดที่ปิดการขายถูกส่งกลับเข้า Meta หรือไม่' },
+      { id: 'sv1_3', label: 'ส่งบางส่วน', icon: 'layers', score: 55, level: 3 },
+      { id: 'sv1_4', label: 'ส่งครบทุกราย', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+
+  // ================= หมวด 3: ครีเอทีฟ (C4, C5) =================
+  {
+    id: 'C4',
+    code: 'C4',
+    facet: 'creative',
+    title: 'ก่อนทำคอนเทนต์รอบใหม่ คุณใช้ข้อมูลอะไร',
+    type: 'single',
+    reportIds: ['r1', 'r2', 'r4'],
+    reportLabel: 'Report 1, 2, 4',
+    knowledge: {
+      pre: '',
+      highlight: 'คอนเทนต์ที่ขายได้ไม่ใช่ฟลุ๊ค',
+      post: ' มืออาชีพดูว่า Hook ไหนขาย แล้วเอาคำถามลูกค้ามาเปิดคลิป'
+    },
+    options: [
+      { id: 'c4_1', label: 'ความรู้สึก หรือตามเทรนด์', icon: 'heart', score: 20, level: 1, callHint: 'ทำคอนเทนต์รอบใหม่จากความรู้สึกหรือตามเทรนด์' },
+      { id: 'c4_2', label: 'ยอดไลก์และยอดวิว', icon: 'eye', score: 30, level: 2, callHint: 'ตัดสินคอนเทนต์จากยอดไลก์และยอดวิว' },
+      { id: 'c4_3', label: 'ยอดขายของแต่ละคลิป', icon: 'coins', score: 60, level: 3 },
+      { id: 'c4_4', label: 'Hook + แชทลูกค้า + คู่แข่ง', icon: 'chart', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'C5',
+    code: 'C5',
+    facet: 'creative',
+    title: 'คลิปที่เคยขายดีแล้วถูกปิดไป ทำอะไรต่อ',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    knowledge: {
+      pre: '',
+      highlight: 'คลิปที่เคยชนะคือสินทรัพย์',
+      post: ' พักให้คนลืม แล้วนำกลับมารวมดาว มักขายได้อีกรอบ'
+    },
+    options: [
+      { id: 'c5_1', label: 'ปิดแล้วก็จบ', icon: 'dash', score: 20, level: 1, callHint: 'คลิปที่เคยขายดีพอปิดแล้วปล่อยทิ้งเลย ไม่มีรอบนำกลับมาใช้' },
+      { id: 'c5_2', label: 'เปิดตัวเดิมกลับตอนยอดตก', icon: 'refresh', score: 35, level: 2 },
+      { id: 'c5_3', label: 'พักไว้ หยิบมาใช้ตามความรู้สึก', icon: 'clock', score: 55, level: 3 },
+      { id: 'c5_4', label: 'เทส → คัดตัวชนะ → พัก → รวมดาว', icon: 'chart', score: 100, level: 4 }
+    ]
+  },
+
+  // ================= หมวด 4: ปิดการขาย (C7 + ช่องทาง) =================
+  {
+    id: 'C7',
+    code: 'C7',
+    facet: 'closing',
+    title: 'มีแผนให้ลูกค้าเก่ากลับมาซื้อซ้ำไหม',
+    type: 'single',
+    reportIds: ['r3', 'r2'],
+    reportLabel: 'Report 3 + Report 2',
+    knowledge: {
+      pre: '',
+      highlight: 'ลูกค้าเก่าคือยอดขายที่ถูกที่สุด',
+      post: ' แต่ถ้ายิงแอดรวม เงินจะหมดไปกับคนที่เพิ่งซื้อ'
+    },
+    options: [
+      { id: 'c7_1', label: 'ไม่มี เน้นลูกค้าใหม่', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่มีแผนดึงลูกค้าเก่ากลับมาซื้อซ้ำ' },
+      { id: 'c7_2', label: 'ส่งโปรใน LINE บ้าง', icon: 'chat', score: 40, level: 2 },
+      { id: 'c7_3', label: 'มีแอดลูกค้าเก่าบ้าง', icon: 'refresh', score: 60, level: 3 },
+      { id: 'c7_4', label: 'แยกแอดใหม่กับเก่า ตามรอบซื้อซ้ำ + LINE OA', icon: 'chart', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'M3',
+    code: 'M3',
+    facet: 'closing',
+    channelModule: 'chat',
+    title: 'ใน 100 แชทจากแอด ปิดได้กี่ราย',
+    type: 'single',
+    reportIds: ['r2'],
+    reportLabel: 'Report 2 · แชทลูกค้า',
+    knowledge: {
+      pre: 'แอดมินแต่ละคนปิดได้ไม่เท่ากัน ไม่วัดรายคน ',
+      highlight: 'จะไม่รู้ว่ารั่วที่แอดหรือที่แชท',
+      post: ''
+    },
+    options: [
+      { id: 'm3_1', label: 'ไม่เคยวัด', icon: 'dash', score: 25, level: 1, callHint: 'ยังไม่เคยวัด % ปิดการขายในแชท' },
+      { id: 'm3_2', label: 'ต่ำกว่า 20', icon: 'chat', score: 50, level: 2, callHint: 'อัตราปิดการขายในแชทต่ำกว่า 20%' },
+      { id: 'm3_3', label: '20–30', icon: 'trend', score: 80, level: 3 },
+      { id: 'm3_4', label: 'มากกว่า 30 + รู้ % รายแอดมิน', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'M4',
+    code: 'M4',
+    facet: 'closing',
+    channelModule: 'chat',
+    title: 'แชทกลางคืน และคนที่ทักแล้วยังไม่ซื้อ ใครดูแล',
+    type: 'single',
+    reportIds: ['r2'],
+    reportLabel: 'Report 2 · แชทลูกค้า',
+    knowledge: {
+      pre: 'คนที่ทักมาคือคนที่คุณจ่ายค่าแอดแล้ว ',
+      highlight: 'ไม่มีใครตาม เงินก้อนนั้นก็หายไป',
+      post: ''
+    },
+    options: [
+      { id: 'm4_1', label: 'ไม่มี รอตอบเช้า', icon: 'clock', score: 25, level: 1, callHint: 'แชทกลางคืนต้องรอตอบเช้าและยังไม่มีระบบตามแชท' },
+      { id: 'm4_2', label: 'แอดมินตามเองเมื่อว่าง', icon: 'users', score: 55, level: 2 },
+      { id: 'm4_3', label: 'บอทกลางคืน + ระบบตามแชทอัตโนมัติ', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'SH3',
+    code: 'SH3',
+    facet: 'closing',
+    channelModule: 'shopee',
+    title: 'คนถามในแชท Shopee แล้วยังไม่สั่ง มีคนตามไหม',
+    type: 'single',
+    reportIds: ['r2'],
+    reportLabel: 'Report 2 · แชทลูกค้า',
+    options: [
+      { id: 'sh3_1', label: 'ไม่มี', icon: 'dash', score: 25, level: 1, callHint: 'ไม่มีคนตามแชทลูกค้าที่ถามค้างไว้ใน Shopee' },
+      { id: 'sh3_2', label: 'ตอบเมื่อว่าง', icon: 'clock', score: 55, level: 2 },
+      { id: 'sh3_3', label: 'มีคนหรือบอทตามทุกแชท', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T3',
+    code: 'T3',
+    facet: 'closing',
+    channelModule: 'tiktok',
+    title: 'ค่าคอมโค้ดครีเอเตอร์ คุมยังไง',
+    type: 'single',
+    reportIds: ['r3'],
+    reportLabel: 'Report 3 · สินค้าที่ขายได้',
+    knowledge: {
+      pre: 'ค่าคอมที่ไม่มีใครคุม ',
+      highlight: 'กินกำไรทีละออเดอร์',
+      post: ' ทั้งที่ยอดบนจอยังดูดี'
+    },
+    options: [
+      { id: 't3_1', label: 'ไม่ได้ใช้ครีเอเตอร์', icon: 'dash', score: 30, level: 1 },
+      { id: 't3_2', label: 'ใช้ แต่ไม่ได้ดู', icon: 'eye', score: 35, level: 2, callHint: 'ใช้โค้ดครีเอเตอร์แต่ยังไม่ได้คุมค่าคอมต่อออเดอร์' },
+      { id: 't3_3', label: 'ตั้งเองบางครั้ง', icon: 'coins', score: 60, level: 3 },
+      { id: 't3_4', label: 'เช็กทุกโค้ด ตั้งให้คุ้มกับยอด', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'SV2',
+    code: 'SV2',
+    facet: 'closing',
+    channelModule: 'service',
+    title: 'ลีดเข้ามาแล้ว ติดต่อกลับเร็วแค่ไหน',
+    type: 'single',
+    reportIds: ['r2'],
+    reportLabel: 'Report 2 · แชทลูกค้า',
+    options: [
+      { id: 'sv2_1', label: 'วันถัดไปหรือนานกว่า', icon: 'clock', score: 25, level: 1, callHint: 'ติดต่อลีดกลับช้ากว่า 1 วัน' },
+      { id: 'sv2_2', label: 'ภายในวัน', icon: 'bell', score: 55, level: 2 },
+      { id: 'sv2_3', label: 'ภายใน 1 ชั่วโมง มีแจ้งเตือนทันที', icon: 'check', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'SV3',
+    code: 'SV3',
+    facet: 'closing',
+    channelModule: 'service',
+    title: 'ลีด 100 ราย กลายเป็นลูกค้ากี่ราย',
+    type: 'single',
+    reportIds: ['r2'],
+    reportLabel: 'Report 2 · แชทลูกค้า',
+    options: [
+      { id: 'sv3_1', label: 'ไม่รู้', icon: 'dash', score: 25, level: 1, callHint: 'ยังไม่เคยวัดอัตราปิดลีดเป็นลูกค้าจริง' },
+      { id: 'sv3_2', label: 'รู้คร่าวๆ', icon: 'eye', score: 50, level: 2 },
+      { id: 'sv3_3', label: 'รู้แยกตามแอดและคนที่โทร', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+
+  // ================= หมวด 5: ระบบรายงานและแจ้งเตือน (Owner O1-O3 / Head H1-H2+O3) =================
+  {
+    id: 'O1',
+    code: 'O1',
+    facet: 'reporting',
+    roleModule: ['owner'],
+    title: 'รู้ยอดขาย ค่าแอด และกำไรของเมื่อวาน ตอนไหน',
+    type: 'single',
+    reportIds: ['sales_signal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
+    reportLabel: 'ทุกรายงาน',
+    knowledge: {
+      pre: 'ต้องถามทีมถึงจะรู้ ',
+      highlight: 'ปัญหาเกิดไปแล้ว 1 วันก่อนคุณเห็น',
+      post: ''
+    },
+    options: [
+      { id: 'o1_1', label: 'สิ้นเดือน', icon: 'calendar', score: 20, level: 1, callHint: 'รู้ยอดขายและค่าแอดจริงตอนสิ้นเดือน' },
+      { id: 'o1_2', label: 'ต้องถามทีมก่อน', icon: 'chat', score: 35, level: 2, callHint: 'ต้องถามทีมก่อนถึงจะรู้ยอดขายและค่าแอดของเมื่อวาน' },
+      { id: 'o1_3', label: 'เปิดดูเองทุกวัน', icon: 'eye', score: 60, level: 3 },
+      { id: 'o1_4', label: 'เด้งเข้า LINE ทุกเช้าอัตโนมัติ', icon: 'bell', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'O2',
+    code: 'O2',
+    facet: 'reporting',
+    roleModule: ['owner'],
+    title: 'รู้ไหมว่าเงิน COD รอเข้าเท่าไร และสินค้าตัวไหนใกล้หมด',
+    type: 'single',
+    reportIds: ['r3'],
+    reportLabel: 'Report 3 · สินค้าที่ขายได้',
+    knowledge: {
+      pre: 'แอดดีแต่ของหมด หรือยอดดีแต่เงินไม่เข้า ',
+      highlight: 'ก็คือเสียโอกาส',
+      post: ''
+    },
+    options: [
+      { id: 'o2_1', label: 'ไม่รู้', icon: 'dash', score: 20, level: 1, callHint: 'ยังไม่มีแจ้งเตือนยอดเงิน COD รอเข้าและสต็อกใกล้หมด' },
+      { id: 'o2_2', label: 'ต้องเปิดหลายระบบดูเอง', icon: 'layers', score: 40, level: 2 },
+      { id: 'o2_3', label: 'มีคนสรุปให้บางวัน', icon: 'users', score: 60, level: 3 },
+      { id: 'o2_4', label: 'แจ้งเตือนเงินรอเข้าและสต็อกอัตโนมัติ', icon: 'bell', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'H1',
+    code: 'H1',
+    facet: 'reporting',
+    roleModule: ['head'],
+    title: 'คุณรายงานผลให้ผู้บริหารยังไง',
+    type: 'single',
+    reportIds: ['sales_signal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
+    reportLabel: 'ทุกรายงาน',
+    knowledge: {
+      pre: '',
+      highlight: 'เวลาทำรายงานคือเวลาที่ไม่ได้คิดแคมเปญ',
+      post: ' ให้ระบบทำรายงาน แล้วใช้เวลาวางแผน'
+    },
+    options: [
+      { id: 'h1_1', label: 'สรุปตอนสิ้นเดือน', icon: 'calendar', score: 20, level: 1, callHint: 'ยังต้องสรุปรายงานให้ผู้บริหารตอนสิ้นเดือน' },
+      { id: 'h1_2', label: 'ทำสไลด์เองทุกสัปดาห์', icon: 'layers', score: 40, level: 2, callHint: 'เสียเวลาทำสไลด์รายงานผลเองทุกสัปดาห์' },
+      { id: 'h1_3', label: 'มีแดชบอร์ด แต่ต้องอัปเดตเอง', icon: 'chart', score: 60, level: 3 },
+      { id: 'h1_4', label: 'ผู้บริหารเห็นยอดจริงใน LINE ทุกเช้าอัตโนมัติ', icon: 'bell', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'H2',
+    code: 'H2',
+    facet: 'reporting',
+    roleModule: ['head'],
+    title: 'ทีมมีคนพอสำหรับยิงแอด ทำคอนเทนต์ และดูข้อมูลไหม',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    knowledge: {
+      pre: 'ปัญหาส่วนใหญ่ไม่ใช่ฝีมือ แต่',
+      highlight: 'งานซ้ำๆ กินเวลาจนไม่มีใครดูข้อมูล',
+      post: ''
+    },
+    options: [
+      { id: 'h2_1', label: 'คนเดียวทำทุกอย่าง', icon: 'user', score: 20, level: 1, callHint: 'ในทีมมีคนเดียวต้องรับผิดชอบทุกอย่าง' },
+      { id: 'h2_2', label: 'มีคน แต่ไม่มีใครดูข้อมูล', icon: 'users', score: 40, level: 2, callHint: 'มีทีมงานแต่ยังไม่มีคนโฟกัสวิเคราะห์ข้อมูลจริง' },
+      { id: 'h2_3', label: 'มีครบ แต่ทำงานแยกกัน', icon: 'layers', score: 60, level: 3 },
+      { id: 'h2_4', label: 'ครบ + มีระบบอัตโนมัติช่วยงานซ้ำๆ', icon: 'check', score: 100, level: 4 }
+    ]
+  },
+  {
+    id: 'O3',
+    code: 'O3',
+    facet: 'reporting',
+    roleModule: ['owner', 'head'],
+    title: 'ถ้าแอดเริ่มขาดทุนตอนตี 2 กว่าจะมีคนเห็นคือเมื่อไร',
+    type: 'single',
+    reportIds: ['sales_signal', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'],
+    reportLabel: 'ทุกรายงาน',
+    knowledge: {
+      pre: 'รอคนตื่นมาเห็นตอน 9 โมง ',
+      highlight: 'เท่ากับเสียเงินฟรี 7 ชั่วโมงทุกคืน',
+      post: ''
+    },
+    options: [
+      { id: 'o3_1', label: 'ไม่รู้', icon: 'dash', score: 20, level: 1, callHint: 'ไม่มีระบบเฝ้าตัดแอดช่วงกลางคืน' },
+      { id: 'o3_2', label: 'เช้าวันรุ่งขึ้น', icon: 'clock', score: 40, level: 2, callHint: 'แอดที่กินงบตอนกลางคืนต้องรอคนมาเห็นตอนเช้า' },
+      { id: 'o3_3', label: 'มีคนเช็กหลายรอบต่อวัน', icon: 'eye', score: 60, level: 3 },
+      { id: 'o3_4', label: 'เอเจนต์เฝ้า 24 ชม. ตามกฎ', icon: 'shield', score: 95, level: 4 }
+    ]
+  },
+
+  // ================= ข้อปิดท้าย (ชุดเต็มและชุดกลาง, ไม่นับคะแนน) =================
+  {
+    id: 'E1',
+    code: 'E1',
+    section: 'closing_meta',
+    title: 'ปัญหาที่หนักใจที่สุดตอนนี้ (เลือก 2)',
+    hint: 'เลือกได้สูงสุด 2 ข้อ เพื่อเน้นคำแนะนำให้ตรงกับโจทย์ของคุณที่สุดค่ะ',
+    type: 'multi',
+    max: 2,
+    options: [
+      {
+        id: 'e1_plan',
+        label: 'ไม่มีคนวางแผนการตลาดภาพรวม แยกกันยิงรายแพลตฟอร์ม',
+        short: 'ขาดคนวางแผนการตลาดภาพรวม',
+        icon: 'layers'
+      },
+      {
+        id: 'e1_signal',
+        label: 'ตัวเลขในแพลตฟอร์มไม่ตรงกับยอดขายจริง ตัดสินใจปรับงบยาก',
+        short: 'ตัวเลขในจอแอดไม่ตรงกับยอดขายจริง',
+        icon: 'eye'
+      },
+      {
+        id: 'e1_creative',
+        label: 'คลิปล้าไว คอนเทนต์ใหม่ทำยอดไม่ได้ซ้ำๆ',
+        short: 'คลิปล้าไว คอนเทนต์ใหม่ไม่ค่อยขาย',
+        icon: 'video'
+      },
+      {
+        id: 'e1_closing',
+        label: 'แชทหรือลีดเข้าเยอะ แต่ปิดการขายจริงได้น้อย',
+        short: 'ทักเยอะแต่ปิดการขายได้น้อย',
+        icon: 'chat'
+      },
+      {
+        id: 'e1_report',
+        label: 'รู้ตัวเลขช้า ต้องคอยถามยอด ค่าแอด และเช็กสต็อกเอง',
+        short: 'รู้ตัวเลขช้า ต้องเฝ้าและถามยอดเอง',
+        icon: 'bell'
+      }
+    ]
+  },
+  {
+    id: 'E2',
+    code: 'E2',
+    section: 'closing_meta',
+    title: 'ถ้าเจอทีมที่ใช่ จะเริ่มได้เมื่อไร',
     type: 'single',
     options: [
-      { id: 'tl_now', label: 'พร้อมเริ่มภายในเดือนนี้', short: 'ภายในเดือนนี้', timeTier: 'ready_3m' },
-      { id: 'tl_1_3m', label: 'ภายใน 1–3 เดือนข้างหน้า', short: 'ภายใน 1–3 เดือน', timeTier: 'ready_3m' },
-      { id: 'tl_unsure', label: 'ยังไม่แน่ใจ ขอดูข้อมูลจากการ Audit ก่อน', short: 'ยังไม่แน่ใจเวลา', timeTier: 'unsure' },
-      { id: 'tl_score_only', label: 'แค่อยากรู้คะแนนสุขภาพแอดเฉย ๆ', short: 'แค่อยากรู้คะแนน', timeTier: 'score_only' }
+      { id: 'e2_now', label: 'ภายในเดือนนี้', short: 'ภายในเดือนนี้', icon: 'rocket', timeTier: 'ready_3m' },
+      { id: 'e2_1_3m', label: '1–3 เดือน', short: '1–3 เดือน', icon: 'calendar', timeTier: 'ready_3m' },
+      { id: 'e2_unsure', label: 'ยังไม่แน่ใจ', short: 'ยังไม่แน่ใจ', icon: 'clock', timeTier: 'unsure' },
+      { id: 'e2_score_only', label: 'แค่อยากรู้คะแนน', short: 'แค่อยากรู้คะแนน', icon: 'eye', timeTier: 'score_only' }
     ]
   }
 ];
 
-// 3 Exact Brand Archetypes from TORI Performance Marketing Plan
-export const ARCHETYPES = {
-  blind_roas: {
-    en: 'Blind ROAS Spender',
-    code: 'BR',
-    name: 'ยิงเยอะแต่วัดยอดจริงไม่ได้',
-    text: 'จุดรั่วใหญ่ที่สุดของคุณคือ “ความต่างระหว่างตัวเลขบนจอ Meta กับเงินโอนเข้าบัญชีจริง” ค่ะ พอแยกไม่ได้ว่ายอดโอนจริงมาจากแอดตัวไหน งบส่วนใหญ่จึงมักไหลไปเลี้ยงแอดตัวที่คนทักเล่น ๆ แต่ไม่ซื้อจริงค่ะ',
-    told: [
-      'แบรนด์ของคุณขายผ่าน **{channel}** เป็นหลัก โดยปัจจุบัน **{knowRealRoas}** และใช้งบแอด **{adBudget}**',
-      'ปัญหาที่หนักใจที่สุดคือ **{painPoints}**'
-    ],
-    caseBadge: 'เคสจริงจากแบรนด์อาหารเพื่อสุขภาพที่เราดูแล (ขายผ่านแชท 3 เพจ)',
-    caseTitle: 'ผูก ROI Tracking เทียบตัวเลข Meta กับชีทยอดโอนจริง รู้ทันทีว่าแอดตัวไหนทำเงิน',
-    caseText:
-      'ก่อนวางระบบ หน้าจอ Meta โชว์ยอดซื้อสูงแต่เงินเข้าบัญชีไม่โตตาม ทีม TORI จึงผูกระบบ ROI Tracking เชื่อมแอดแต่ละตัวเข้ากับชีทยอดโอนจริง พร้อมตั้งเอเจนต์ปิดแอดตัวที่ขาดทุนอัตโนมัติทุกวัน และส่งสรุปยอดขาย ค่าแอด ROAS จริง เข้า LINE ให้เจ้าของดูทุกวันโดยไม่ต้องเปิด Ads Manager เองค่ะ',
-    help: 'ในการทำ Ads Audit 30 นาที เราจะเปิดเทียบ ROAS บน Meta กับยอดขายจริงของคุณ เพื่อชี้จุดที่แอดกำลังกินงบฟรีเป็นจุดแรกค่ะ'
+export const QUESTION_BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
+
+// Single Case Study on Result Page (tailored by lowest facet, zero client names / zero exact private metrics / zero "นับเกิน")
+export const CASE_STUDIES = {
+  tracking: {
+    badge: 'เคสจริงจากแบรนด์ขายผ่านแชทที่เราดูแล',
+    title: 'เชื่อม Sales Signal Tracking ส่งยอดจริงกลับเข้าระบบ เลิกตัดสินแอดจากตัวเลขหน้าจอที่ไม่ตรงยอดขายจริง',
+    text: 'ก่อนปรับระบบ แบรนด์ตัดสินใจเพิ่มและปิดแอดจากตัวเลขในจอแพลตฟอร์ม ซึ่งไม่ตรงกับยอดขายจริงเพราะยอดปิดในแชทและยอดปลายทางไม่ถูกนับครบ ทีม TORI จึงวาง Sales Signal Tracking ส่งยอดขายจริงกลับเข้าระบบทุกออเดอร์ ทำให้แพลตฟอร์มเรียนรู้ลักษณะคนซื้อจริง และมีสรุปยอดขาย ค่าแอด เงิน COD รอเข้า และสต็อกใกล้หมด เด้งเข้า LINE ผู้บริหารทุกเช้าค่ะ'
   },
-  leaky_chat: {
-    en: 'Good Ads, Leaky Chat',
-    code: 'LC',
-    name: 'แอดดึงคนได้ แต่เงินรั่วในแชท',
-    text: 'แอดของคุณพาคนเข้ากล่องข้อความได้แล้วค่ะ แต่น่าเสียดายที่อัตราปิดการขายยังต่ำกว่าเกณฑ์ หรือขาดระบบรับลูกช่วงดึกและทักตามคนที่ยังลังเล ทำให้ต้นทุนต่อออเดอร์จริงแพงกว่าที่ควรจะเป็นถึง 30–50% ค่ะ',
-    told: [
-      'ใน 100 แชทที่ทักมาจากแอด ปัจจุบันปิดการขายได้ **{chatCloseRate}** และด้านการติดตามแชท **{chatFollowUp}**',
-      'เรื่องที่อยากปลดล็อกเร่งด่วนคือ **{painPoints}**'
-    ],
-    caseBadge: 'เคสจริงจากแบรนด์ขายผ่านแชทที่เราดูแลทุกวัน',
-    caseTitle: 'วัด % ปิดการขายรายแอดมิน + บอทรับแชทกลางคืน & ระบบตามลูกค้าที่ยังไม่โอน',
-    caseText:
-      'ทีม TORI ไม่ได้ดูแค่หน้าบ้านแอด แต่เจาะลึกถึงรายงานแอดมินตอบแชท (อัตราการตอบ ช่วงเวลาตอบช้า และ % ปิดการขายรายคน) ควบคู่กับวางบอทรับลูกค้าช่วงกลางคืนและทักตามคนที่ถามราคาค้างไว้ ช่วยดึงยอดขายที่เคยรั่วในแชทกลับมาโดยไม่ต้องอัดงบแอดเพิ่มแม้แต่บาทเดียวค่ะ',
-    help: 'ในการทำ Ads Audit 30 นาที เราจะไล่เช็กทั้งคุณภาพทราฟฟิกจากแอดและจุดรั่วในขั้นตอนปิดแชท เพื่อคำนวณยอดขายที่คุณกู้คืนได้ต่อเดือนค่ะ'
+  planning: {
+    badge: 'เคสจริงจากแบรนด์หลายช่องทางที่เราดูแล',
+    title: 'เปลี่ยนจากการแบ่งงบตามความคุ้นมือ เป็นแผนรายสัปดาห์ตามต้นทุนต่อออเดอร์จริง',
+    text: 'เดิมแบรนด์แยกทีมยิง Facebook, TikTok และ Shopee ออกจากกันโดยไม่มีแผนรวม ทีม TORI เข้าไปเชื่อมรายงานสินค้าที่ขายได้และวัตถุประสงค์แคมเปญ คำนวณงบและจำนวนคอนเทนต์ย้อนจากเป้ารายเดือน พร้อมย้ายงบไปช่องทางที่ต้นทุนต่อออเดอร์คุ้มที่สุดทุกสัปดาห์ค่ะ'
   },
-  ready_scale: {
-    en: 'Ready to Scale Systematically',
-    code: 'RS',
-    name: 'พร้อม Scale ด้วยรอบหมุนครีเอทีฟ & ระบบแอดอัตโนมัติ',
-    text: 'พื้นฐานการวัดผลและการปิดขายของคุณมาถูกทางแล้วค่ะ ด่านถัดไปที่มักทำให้แบรนด์สะดุดเวลาเพิ่มงบคือ “ครีเอทีฟล้าไวใน 3–5 วัน” และการไม่มีระบบเอเจนต์คอยคุมกฎเพิ่ม-ลดงบตลอด 24 ชม. ค่ะ',
-    told: [
-      'ปัจจุบันแบรนด์ผลิตชิ้นงานแอดใหม่ได้ **{creativePerWeek}** ดูแลแอดโดย **{whoRunsAds}** ในระดับงบ **{adBudget}**',
-      'โจทย์สำคัญที่ต้องการก้าวข้ามคือ **{painPoints}**'
-    ],
-    caseBadge: 'เคสจริงจากระบบหมุนครีเอทีฟ & คัดเกรดลีด High-Ticket ที่เราดูแล',
-    caseTitle: 'รอบหมุนคลิป “เทส → ตัวชนะ → พัก → รวมดาว” + เอเจนต์ปรับงบตามกฎ 24 ชม.',
-    caseText:
-      'ทีม TORI ใช้ระบบจัดอันดับคลิปขายดีจากข้อมูลจริง แท็กมุมขายและ Hook 3–5 วินาทีแรก (มุมทำเงิน 70% : มุมใหม่ 30%) แจ้งเตือนล่วงหน้าก่อนแอดล้า พร้อมระบบเอเจนต์เปิด-ปิดแอดและขยายงบตามกฎทุกวัน ทำให้สเกลยอดขายขึ้นได้อย่างปลอดภัยโดยที่ ROAS จริงไม่พังกลางทางค่ะ',
-    help: 'ในการทำ Ads Audit 30 นาที เราจะผ่าอายุแอด ความถี่ และโครงสร้างการสเกลงบในบัญชีของคุณ เพื่อวางแผนขยายยอดขายใน 90 วันข้างหน้าค่ะ'
+  creative: {
+    badge: 'เคสจริงจากระบบหมุนครีเอทีฟที่เราดูแลทุกสัปดาห์',
+    title: 'เลิกทำคลิปตามความรู้สึก เปลี่ยนมาใช้คำถามลูกค้าในแชท + รอบหมุน “เทส → ตัวชนะ → พัก → รวมดาว”',
+    text: 'ทีม TORI แยกผลยอดขายตาม Hook เปิดคลิป ดึงคำถามที่ลูกค้าถามบ่อยจากรายงานแชทและโปรของคู่แข่งมาตั้งเป็นโจทย์คลิปรอบถัดไป ส่วนคลิปที่เคยชนะแล้วเริ่มล้าก็นำไปพักแล้วกลับมาทำแคมเปญรวมดาว ทำให้มีคลิปทำเงินหมุนเวียนต่อเนื่องโดยไม่ต้องเสี่ยงดวงใหม่ทุกรอบค่ะ'
+  },
+  closing: {
+    badge: 'เคสจริงจากแบรนด์ที่อุดรูรั่วหลังลูกค้าทักแชท',
+    title: 'วัด % ปิดการขายรายแอดมิน + บอทกลางคืน & ระบบตามแชท ดึงยอดกลับมาโดยไม่ต้องเพิ่มงบแอด',
+    text: 'หลายแบรนด์เข้าใจว่าแอดไม่ดี แต่พอดูรายงานแชทลูกค้าพบว่าแชทช่วงดึกรอตอบตอนเช้าและคนที่ถามค้างไว้ไม่มีใครตาม ทีม TORI จึงวางรายงานวัด % ปิดการขายรายแอดมิน เสริมบอทรับช่วงกลางคืน ระบบตามแชทอัตโนมัติ และแยกแอดลูกค้าเก่าตามรอบซื้อซ้ำค่ะ'
+  },
+  reporting: {
+    badge: 'เคสจริงจากระบบรายงานและเอเจนต์เฝ้าแอด 24 ชม.',
+    title: 'ไม่ต้องรอลูกน้องสรุปสิ้นเดือน — แอดที่ระบบปรับ เงินรอเข้า และสต็อกใกล้หมด เด้งเข้า LINE ทุกเช้า',
+    text: 'แทนที่จะปล่อยให้แอดกินงบฟรีช่วงตี 2 จนถึงเช้า หรือแอดขายดีแต่สินค้าหมดสต็อกโดยไม่รู้ตัว ทีม TORI ตั้งเอเจนต์เฝ้าปรับแอดตามกฎตลอด 24 ชม. พร้อมส่งแจ้งเตือนเข้า LINE ทุกเช้าครบทั้งยอดขาย ค่าแอด แอดที่ระบบปรับ เงิน COD รอเข้า และรายการสต็อกใกล้หมดค่ะ'
   }
 };
 
-// 5 Core Differentiators of TORI Performance Marketing
-export const DIFFERENTIATORS = [
+export const AUDIT_DELIVERABLES = [
   {
-    id: 'real_ops',
-    en: '01 · Daily Skin in the Game',
-    th: 'ดูแลแบรนด์จริงทุกวัน',
-    text: 'บริหารแอดทุกวันให้ทั้งแบรนด์สินค้าที่ขายผ่านแชทหลายเพจ และธุรกิจบริการ/หลักสูตรระดับผู้บริหารที่ต้องการลีดคุณภาพสูงค่ะ'
+    step: '01 · ตรวจความแม่นยำการวัดผล',
+    title: 'เทียบตัวเลขในแพลตฟอร์มกับยอดขายจริงหลังบ้าน',
+    desc: 'เช็กว่ายอดในแชท ยอดซื้อข้ามวัน หรือ Shopee/TikTok ตกหล่นตรงไหน และวางแนวทางเชื่อม Sales Signal Tracking ให้ตรงกับธุรกิจคุณค่ะ'
   },
   {
-    id: 'real_roas',
-    en: '02 · Real Revenue ROAS',
-    th: 'วัดจากเงินเข้าจริง ไม่ใช่จอ Meta',
-    text: 'ผูกระบบ ROI Tracking เข้ากับชีทยอดโอนจริง รู้แม่นยำว่าแอดและคลิปตัวไหนทำเงินเข้าบัญชีจริงค่ะ'
+    step: '02 · ผ่าแผนงบและรอบครีเอทีฟ',
+    title: 'เช็กสัดส่วนงบรายช่องทางและคลิปที่แบกยอดอยู่ตอนนี้',
+    desc: 'ดูจากรายงานจริงว่างบกระจุกอยู่ในแอดที่ไม่ขายกี่เปอร์เซ็นต์ พร้อมชี้แนวทางจัดรอบ เทส → ตัวชนะ → พัก → รวมดาว ค่ะ'
   },
   {
-    id: 'auto_agent',
-    en: '03 · 24/7 Rule-Based Agent',
-    th: 'ระบบแอดอัตโนมัติ + รอบหมุนคลิป',
-    text: 'มีกฎเปิด-ปิดแอดอัตโนมัติ ตัดตัวขาดทุนเร็วแม้ตอนตี 2 พร้อมรอบหมุนครีเอทีฟ (เทส → ตัวชนะ → พัก → รวมดาว) และรีพอร์ตเข้า LINE ทุกวันค่ะ'
-  },
-  {
-    id: 'meta_creative',
-    en: '04 · 3-Sec Hook Engineering',
-    th: 'ครีเอทีฟออกแบบเพื่อ Meta โดยเฉพาะ',
-    text: '3–5 วินาทีแรกแยก Hook ต่างกันชัดเจน ใช้มุมที่พิสูจน์จากข้อมูลว่าขายได้ 70% และเทสมุมใหม่ 30% แอดไม่ตายกลางทางค่ะ'
-  },
-  {
-    id: 'chat_closing',
-    en: '05 · Full Chat Closing Audit',
-    th: 'ดูลึกถึง % ปิดการขายในแชท',
-    text: 'วัดอัตราตอบเร็วและ % ปิดการขายรายแอดมิน พร้อมบอทรับแชทกลางคืนและระบบทักตามคนที่ยังไม่ซื้อให้ครบวงจรค่ะ'
+    step: '03 · ชี้จุดรั่วในแชทและระบบแจ้งเตือน',
+    title: 'สรุปลำดับแก้ 3 จุดแรกที่กู้คืนงบได้เร็วที่สุด',
+    desc: 'เช็กจังหวะรับแชทกลางคืน การตามลูกค้าที่ยังไม่ซื้อ และออกแบบรายงานแจ้งเตือนเข้า LINE สำหรับผู้บริหารโดยเฉพาะค่ะ'
   }
 ];
 
-// Complete System Scope Table from TORI Performance Marketing Plan (No low-ticket retail price tags; pricing discussed after Ads Audit)
-export const PERFORMANCE_SYSTEM_MODULES = [
+export const FAQ_ITEMS = [
   {
-    category: 'วางและบริหารแคมเปญยิงแอด',
-    whatWeDo: 'วางโครงสร้างแคมเปญ Meta (และ TikTok GMV Max) แยกกลุ่มลูกค้าใหม่ ลูกค้าเก่า และทักแชทอย่างเป็นระบบ',
-    outcome: 'มีทีม Performance ใช้วิธีเดียวกับแบรนด์ที่เราดูแลจริงทุกวัน'
+    q: 'ทีมการตลาดของ TORI เหมาะกับธุรกิจขนาดไหนคะ?',
+    a: 'ระบบวางแผนการตลาดภาพรวมและ Ads Automation ของเราออกแบบมาให้คุ้มค่าที่สุดสำหรับแบรนด์ที่มียอดขายต่อเนื่อง 500,000 บาท/เดือนขึ้นไป หรือใช้งบโฆษณารวมตั้งแต่ 50,000 – 100,000 บาท/เดือนขึ้นไป จนถึงระดับหลายแสนหรือหลักล้านบาทต่อเดือนค่ะ'
   },
   {
-    category: 'ระบบเอเจนต์คุมแอดอัตโนมัติ 24 ชม.',
-    whatWeDo: 'เอเจนต์คอยเปิด-ปิดแอดและปรับงบขึ้นลงตามกฎ ROAS ที่ตั้งไว้ทุกวันตลอด 24 ชม.',
-    outcome: 'แอดขาดทุนถูกตัดไฟเร็ว แอดตัวชนะได้งบเพิ่มทันเวลาทำเงิน'
+    q: 'ต่างจากคนรับกดยิงแอดรายแพลตฟอร์มหรือเอเจนซี่ทั่วไปอย่างไรคะ?',
+    a: 'เราไม่ได้ดูแค่ค่าคลิกหรือตัวเลขบนหน้าจอแพลตฟอร์มค่ะ แต่เราวางแผนการตลาดภาพรวมจาก Sales Signal Tracking (ส่งยอดขายจริงกลับเข้า Meta) และรายงานหลัก 6 ตัว มีเอเจนต์เฝ้าแอด 24 ชม. ดูลึกถึง % ปิดการขายในแชท และส่งแจ้งเตือนยอดขาย ค่าแอด เงิน COD รอเข้า และสต็อกใกล้หมดเข้า LINE ทุกเช้าค่ะ'
   },
   {
-    category: 'วัดยอดขายจริง (ROI Tracking)',
-    whatWeDo: 'ผูกยอดโอนเงินจริงเข้ากับแอดแต่ละตัว ไม่ต้องเดาจากตัวเลขบนหน้าจอ Meta อย่างเดียว',
-    outcome: 'รู้ ROAS จริงจากเงินเข้าบัญชีว่าแอดตัวไหนคือตัวทำกำไร'
+    q: 'ตัวเลข “เงินแอดที่อาจรั่วต่อเดือน” คำนวณมาจากอะไรคะ?',
+    a: 'คำนวณจากช่วงงบโฆษณาที่คุณตอบ คูณกับอัตรารั่วพื้นฐานของหมวดที่ได้คะแนนต่ำกว่าเกณฑ์และปรับตามช่องทางขายหลัก โดยใช้อัตราอ้างอิงจากข้อมูลจริงของแบรนด์ที่เราดูแล และจำกัดเพดานรวมไม่เกิน 45% ของงบเพื่อไม่ให้นับจุดรั่วซ้ำกันค่ะ'
   },
   {
-    category: 'แจ้งยอดขาย & ROAS เข้า LINE ทุกวัน',
-    whatWeDo: 'สรุปยอดขาย ค่าแอด ROAS จริง และ % ปิดการขายส่งเข้า LINE ทุกวัน พร้อมถามยอดระหว่างวันได้ตลอด',
-    outcome: 'เจ้าของรู้ตัวเลขสำคัญครบทุกวันโดยไม่ต้องเสียเวลาเปิด Ads Manager'
-  },
-  {
-    category: 'รายงานประสิทธิภาพแอดมินตอบแชท',
-    whatWeDo: 'วัดอัตราการตอบ ช่วงเวลาที่ตอบช้า คุณภาพการคุย และ % ปิดการขายแยกตามรายคน',
-    outcome: 'เห็นทันทีว่าเงินค่าแอดรั่วที่แชทจุดไหน และใช้พัฒนาทีมแอดมินได้จริง'
-  },
-  {
-    category: 'บอทรับแชทกะดึก & ระบบตามแชทค้าง',
-    whatWeDo: 'บอทช่วยรับลูกค้าช่วงกลางคืนหลังแอดมินเลิกงาน และทักตามคนที่ถามแล้วยังไม่โอนอย่างเป็นจังหวะ',
-    outcome: 'ไม่เสียลูกค้าตอนดึก และเก็บตกยอดขายที่เกือบหลุดมือกลับมา'
-  },
-  {
-    category: 'ระบบหมุนครีเอทีฟ & วิเคราะห์คลิปทำเงิน',
-    whatWeDo: 'จัดอันดับคลิปขายดี แท็กมุมและ Hook 3–5 วิแรก วางรอบหมุน เทส → ตัวชนะ → พัก → รวมดาว พร้อมเตือนเมื่อต้องเติมคลิป',
-    outcome: 'ผลิตคลิปจากข้อมูลยอดขายจริง แก้ปัญหาแอดดี 3 วันแล้วตายกลางทาง'
-  },
-  {
-    category: 'ส่องแอดคู่แข่ง & ปฏิทินแคมเปญล่วงหน้า',
-    whatWeDo: 'สแกนแอดและโปรโมชั่นคู่แข่งทุกสัปดาห์ พร้อมแจ้งเตือนแคมเปญ 11.11 / 12.12 / วันเงินเดือนออก ล่วงหน้า 5 วัน',
-    outcome: 'ก้าวนำตลาดและเตรียมโปรโมชั่นให้ทีมแอดมินพร้อมปิดการขายทันทุกเทศกาล'
+    q: 'ถ้าต้องการขอประเมินละเอียดจากข้อมูลจริง ต้องเตรียมอะไรบ้างคะ?',
+    a: 'ไม่ต้องส่งรหัสผ่านบัญชีใดๆ ค่ะ เพียงแอด LINE พร้อมส่งรหัสผลประเมิน TORI-XXX ทีมการตลาดจะนัดพูดคุยสั้นๆ เพื่อดูภาพรวมช่องทางขาย งบแอด และยอดขายจริงหลังบ้าน แล้วสรุปจุดที่ควรแก้เป็นลำดับแรกให้ชัดเจนค่ะ'
   }
 ];
 
-export const ADDON_CAPABILITIES = [
-  {
-    title: 'แอดพาเข้า Shopee วัดยอดจริง (CPAS)',
-    desc: 'ดูแลสมัคร Collaborative Ads กับ Shopee ยิงแอดแคตตาล็อกพาคนเข้าซื้อบน Shopee แบบวัดยอดขายจริงได้ครบ'
-  },
-  {
-    title: 'ทีมผลิตคลิปป้อนแอดทุกสัปดาห์',
-    desc: 'ตัดคลิปจากฟุตเทจเดิม สร้างฟุตเทจเสริม เสียงพากย์ และแคปชันตามสไตล์เพจ มีคลิปใหม่ป้อนแอดต่อเนื่องแม้ไม่มีทีมตัดต่อเอง'
-  },
-  {
-    title: 'TikTok Shop & GMV Max ครบวงจร',
-    desc: 'บริหารแคมเปญ GMV Max และจัดการโค้ดครีเอเตอร์ (Spark Ads) เน้นยอดขายจริง ไม่ละลายงบกับแอดปั่นวิว'
-  },
-  {
-    title: 'ระบบขุดยอดขายจากฐานลูกค้าเก่า',
-    desc: 'วางแคมเปญซื้อซ้ำ บรอดแคสต์ LINE OA และระบบสะสมแต้ม ดึงยอดขายซ้ำโดยใช้งบแอดน้อยที่สุด'
-  },
-  {
-    title: 'ระบบคัดเกรดลีดสำหรับธุรกิจ High-Ticket',
-    desc: 'วางระบบแบบประเมินคัดเกรดลีด A–F ให้ทีมเซลล์เลือกโทรหาคนที่พร้อมซื้อและงบถึงก่อนเป็นอันดับแรก'
-  },
-  {
-    title: 'รวมยอดขายเรียลไทม์จากกลุ่ม LINE & ชีท',
-    desc: 'รวบรวมยอดที่แอดมินส่งทีละออเดอร์ในกลุ่ม LINE มาเทียบกับยอดในระบบ รู้ยอดรวมระหว่างวันได้ทันที'
-  }
-];
-
-export const AUDIT_STEPS = [
-  {
-    step: 'จุดเช็กที่ 1',
-    title: 'เทียบ ROAS บนจอ Meta กับยอดเงินเข้าบัญชีจริง',
-    desc: 'เช็กส่วนต่างระหว่างออเดอร์ที่ Meta เคลม กับยอดโอนจริงในชีท เพื่อหาแอดตัวหลอกที่กำลังกินงบฟรี'
-  },
-  {
-    step: 'จุดเช็กที่ 2',
-    title: 'ผ่าอายุแอด ความถี่ (Frequency) และอัตราเติมครีเอทีฟ',
-    desc: 'ดูว่าแอดตัวหลักเริ่มล้าหรือยัง การแบ่งสัดส่วนคลิปเทสต่อคลิปทำเงิน และวิธีสเกลงบโดยไม่ให้ระบบรวน'
-  },
-  {
-    step: 'จุดเช็กที่ 3',
-    title: 'ตรวจจุดรั่วในแชท & ประเมินงบที่กู้คืนได้ต่อเดือน',
-    desc: 'เช็ก % ปิดการขายในแชทและจังหวะติดตามลูกค้า สรุปเป็นจุดรั่ว 3 จุดชัด ๆ พร้อมแผนแก้ไขใน 90 วันค่ะ'
-  }
-];
-
-export const TEAM_SHOWCASE = {
-  portfolioTitle: 'ระบบวิธีคิดและโครงสร้าง Performance ปี 2027 จากทีม TORI',
-  portfolioSub: 'อัปเดตกติกาใหม่ Meta Andromeda · วัด ROAS ยอดโอนจริง (CAPI) · ระบบคุมงบ 24 ชม. และอุดรูรั่วแชท · ปัดซ้ายเพื่อดูครบ 6 แกน →',
-  portfolio: [
-    { src: '/img/portfolio/p2027-01-andromeda.webp', alt: 'กติกาใหม่ Meta Ads 2027 ครีเอทีฟหลากหลายคือตัวคัดคนซื้อจริง' },
-    { src: '/img/portfolio/p2027-02-real-roas.webp', alt: 'ยิงแอดปี 2027 วัด ROAS จากยอดโอนจริง ผูก ROI Tracking + CAPI แชท' },
-    { src: '/img/portfolio/p2027-03-auto-rules.webp', alt: 'ระบบคุมงบตามกฎ 24 ชม. ปี 2027 ตัดแอดขาดทุนไวแม้ตอนตี 2' },
-    { src: '/img/portfolio/p2027-04-chat-closing.webp', alt: 'อุดรูรั่วแชทปี 2027 วัด % ปิดขายรายแอดมินและตามแชทค้าง' },
-    { src: '/img/portfolio/p2027-05-omnichannel.webp', alt: 'สเกลยอดขายข้ามแพลตฟอร์มปี 2027 เชื่อม Meta Chat CAPI + TikTok GMV Max + Shopee CPAS' },
-    { src: '/img/portfolio/p2027-06-ads-audit.webp', alt: 'ก่อนอัดงบโฆษณาปี 2027 ผ่า 3 จุดรั่วบัญชีแอดจริงใน Ads Audit 30 นาที' }
-  ],
-  consult: {
-    eyebrow: 'ก้าวต่อไปสำหรับเจ้าของแบรนด์ (ไม่มีค่าใช้จ่ายในรอบประเมินเบื้องต้น)',
-    title: 'นัดทำ “Ads Audit 30 นาที” เปิดบัญชีชี้จุดรั่ว 3 จุดจริง',
-    who: 'ทีม Performance Marketing · TORI Marketing',
-    text: 'เราจะช่วยดูเทียบ ROAS บน Meta กับยอดขายจริงของคุณ เช็กอายุแอดและความถี่ครีเอทีฟ พร้อมประเมินจุดรั่วในแชท ให้เห็นตัวเลขชัดเจนก่อนตัดสินใจร่วมงานค่ะ',
-    ctaLine: 'นัดคิว Ads Audit 30 นาที ทาง LINE',
-    ctaFb: 'ทักแชทเพจ TORI Marketing'
-  },
-  faqTitle: 'คำถามที่เจ้าของแบรนด์ถามบ่อยก่อนนัดทำ Ads Audit',
-  faq: [
-    {
-      q: 'บริการ Performance Marketing ของ TORI เหมาะกับแบรนด์ขนาดไหนคะ?',
-      a: 'ระบบของเราออกแบบมาให้คุ้มค่าที่สุดสำหรับแบรนด์ที่ขายผ่านแชท (หรือธุรกิจที่ต้องการลีดคุณภาพสูง) ซึ่งมียอดขายต่อเนื่องและใช้งบยิงแอดตั้งแต่ 50,000 – 100,000 บาท/เดือนขึ้นไป จนถึงระดับหลายแสนหรือหลักล้านบาทต่อเดือนค่ะ'
-    },
-    {
-      q: 'ต่างจากเอเจนซี่รับยิงแอดทั่วไปอย่างไรคะ?',
-      a: 'เอเจนซี่ส่วนใหญ่มักส่งรายงานแค่ยอดคลิก ยอดแชท หรือ ROAS บนหน้าจอ Meta ค่ะ แต่ TORI ผูกระบบ ROI Tracking วัดจาก “ยอดโอนเงินเข้าบัญชีจริง” มีเอเจนต์คุมกฎเปิด-ปิดแอดอัตโนมัติทุกวัน มีรอบหมุนบรีฟครีเอทีฟกันแอดตาย และดูลึกไปถึง % ปิดการขายของแอดมินในแชทพร้อมส่งสรุปเข้า LINE ทุกวันค่ะ'
-    },
-    {
-      q: 'ในการทำ Ads Audit 30 นาที ต้องเตรียมอะไรบ้าง และต้องแชร์ข้อมูลลับไหม?',
-      a: 'ไม่ต้องส่งรหัสผ่านใด ๆ ค่ะ เพียงแชร์หน้าจอ Ads Manager ร่วมกันผ่านออนไลน์ (หรือให้สิทธิ์ View-only) และเตรียมตัวเลขยอดขายออนไลน์คร่าว ๆ ของเดือนล่าสุด ทีมงานจะชี้จุดรั่วสำคัญ 3 จุดและประเมินแนวทาง 90 วันให้ในสายนั้นเลยค่ะ'
-    },
-    {
-      q: 'ถ้าแบรนด์ไม่มีทีมตัดต่อคลิปป้อนแอดให้ทุกสัปดาห์ TORI ช่วยได้ไหมคะ?',
-      a: 'ช่วยได้ครบค่ะ! นอกจากทีมบรีฟโครงสร้าง Hook 3–5 วินาทีแรกจากข้อมูลคลิปขายดีแล้ว เรายังมีบริการเสริมทีมผลิตคอนเทนต์ที่ช่วยตัดคลิปจากฟุตเทจเดิม ทำฟุตเทจเสริม เสียงพากย์ และแคปชัน เพื่อป้อนแอดใหม่เข้าบัญชีได้ทุกสัปดาห์ค่ะ'
-    },
-    {
-      q: 'คิดค่าบริการดูแลอย่างไร และออกใบกำกับภาษีบริษัทได้ไหมคะ?',
-      a: 'ค่าดูแลรายเดือนจะประเมินตามขอบเขตช่องทางและระบบที่แบรนด์ต้องใช้จริงหลังทำ Ads Audit เสร็จ (ส่งใบเสนอราคาชัดเจนภายใน 24 ชม. หลัง Audit) และออกใบกำกับภาษีเต็มรูปแบบในนาม บริษัท ดิจิสท์ ฮับ จำกัด ถูกต้อง 100% ค่ะ'
-    }
-  ],
-  finalTitle: 'รู้คะแนนแล้ว อย่าปล่อยให้งบแอดเดือนหน้าไหลทิ้งที่จุดเดิมนะคะ',
-  finalSub: 'ส่งรหัสผลประเมินของคุณเพื่อนัดคิว Ads Audit 30 นาที และชี้จุดรั่ว 3 จุดจากบัญชีจริงของคุณค่ะ',
-  sticky: 'นัดทำ Ads Audit 30 นาที'
-};
-
-// Supports Messenger / Instant Form prefill links (?q1=...&q2=...&q14=...)
 export const PREFILL_PARAM_MAP = {
-  q1: 'channel',
-  q2: 'role',
-  q3: 'whoRunsAds',
-  q14: 'adBudget',
-  q15: 'timeline'
+  s1: 'S1',
+  s2: 'S2',
+  s3: 'S3',
+  s4: 'S4',
+  s5: 'S5',
+  q1: 'S3',
+  q2: 'S4',
+  q13: 'S1',
+  q14: 'S2',
+  q15: 'E2'
 };
+
+// ================= Route & Dynamic Question Flow Helpers =================
+
+export function getRouteContext(answers = {}) {
+  const s1Opt = QUESTION_BY_ID.S1.options.find((o) => (answers.S1 ?? []).includes(o.id));
+  const s2Opt = QUESTION_BY_ID.S2.options.find((o) => (answers.S2 ?? []).includes(o.id));
+  const s3Opts = QUESTION_BY_ID.S3.options.filter((o) => (answers.S3 ?? []).includes(o.id));
+  const s4Opt = QUESTION_BY_ID.S4.options.find((o) => (answers.S4 ?? []).includes(o.id));
+
+  const routeTier = s2Opt?.routeTier || 'full'; // default 'full' before S2 answered
+  const roleType = s4Opt?.roleType || 'owner';
+  const channelModules = s3Opts.map((o) => o.module);
+  const isTrongThang = s3Opts.some((o) => o.isTrongThang);
+
+  return {
+    s1Opt,
+    s2Opt,
+    s3Opts,
+    s4Opt,
+    routeTier,
+    roleType,
+    channelModules,
+    isTrongThang,
+    budgetMidpoint: s2Opt?.midpoint ?? 0
+  };
+}
+
+export function getActiveQuestionsForFacet(facetId, ctx) {
+  const { routeTier, roleType, channelModules } = ctx;
+
+  if (routeTier === 'short') {
+    if (facetId === 'tracking') return [QUESTION_BY_ID.C3];
+    if (facetId === 'creative') return [QUESTION_BY_ID.C4];
+    return [];
+  }
+
+  if (facetId === 'planning') {
+    return [QUESTION_BY_ID.C1, QUESTION_BY_ID.C2, QUESTION_BY_ID.C6];
+  }
+
+  if (facetId === 'tracking') {
+    const list = [QUESTION_BY_ID.C3];
+    if (routeTier === 'full') {
+      if (channelModules.includes('chat')) list.push(QUESTION_BY_ID.M1, QUESTION_BY_ID.M2);
+      if (channelModules.includes('shopee')) list.push(QUESTION_BY_ID.SH1, QUESTION_BY_ID.SH2);
+      if (channelModules.includes('tiktok')) list.push(QUESTION_BY_ID.T1, QUESTION_BY_ID.T2);
+      if (channelModules.includes('service')) list.push(QUESTION_BY_ID.SV1);
+    }
+    return list;
+  }
+
+  if (facetId === 'creative') {
+    return [QUESTION_BY_ID.C4, QUESTION_BY_ID.C5];
+  }
+
+  if (facetId === 'closing') {
+    const list = [QUESTION_BY_ID.C7];
+    if (routeTier === 'full') {
+      if (channelModules.includes('chat')) list.push(QUESTION_BY_ID.M3, QUESTION_BY_ID.M4);
+      if (channelModules.includes('shopee')) list.push(QUESTION_BY_ID.SH3);
+      if (channelModules.includes('tiktok')) list.push(QUESTION_BY_ID.T3);
+      if (channelModules.includes('service')) list.push(QUESTION_BY_ID.SV2, QUESTION_BY_ID.SV3);
+    }
+    return list;
+  }
+
+  if (facetId === 'reporting') {
+    if (routeTier !== 'full') return [];
+    if (roleType === 'owner') return [QUESTION_BY_ID.O1, QUESTION_BY_ID.O2, QUESTION_BY_ID.O3];
+    if (roleType === 'head') return [QUESTION_BY_ID.H1, QUESTION_BY_ID.H2, QUESTION_BY_ID.O3];
+    return [];
+  }
+
+  return [];
+}
+
+export function getActiveFacets(answers = {}) {
+  const ctx = getRouteContext(answers);
+  return FACET_ORDER.map((fid) => ({
+    id: fid,
+    ...FACETS[fid],
+    questions: getActiveQuestionsForFacet(fid, ctx)
+  })).filter((f) => f.questions.length > 0);
+}
+
+// Builds full ordered flow including Category Interstitial steps (`interstitial:<facetId>`) for medium & full routes
+export function visibleSteps(answers = {}) {
+  const ctx = getRouteContext(answers);
+  const steps = [
+    QUESTION_BY_ID.S1,
+    QUESTION_BY_ID.S2,
+    QUESTION_BY_ID.S3,
+    QUESTION_BY_ID.S4,
+    QUESTION_BY_ID.S5
+  ];
+
+  const activeFacets = getActiveFacets(answers);
+  activeFacets.forEach((f, idx) => {
+    steps.push(...f.questions);
+    if (ctx.routeTier !== 'short') {
+      const nextFacet = activeFacets[idx + 1] || null;
+      const remainingFacets = activeFacets.length - idx - 1;
+      steps.push({
+        id: `done_${f.id}`,
+        type: 'interstitial',
+        facetId: f.id,
+        facetIndex: idx + 1,
+        totalFacets: activeFacets.length,
+        nextFacetName: nextFacet?.name || null,
+        remainingFacets
+      });
+    }
+  });
+
+  if (ctx.routeTier !== 'short') {
+    steps.push(QUESTION_BY_ID.E1, QUESTION_BY_ID.E2);
+  }
+
+  return steps;
+}
 
 export function visibleQuestions(answers = {}) {
-  return QUESTIONS.filter((q) => {
-    if (!q.showIf) return true;
-    const picked = answers[q.showIf.questionId] ?? [];
-    return q.showIf.optionIds.some((id) => picked.includes(id));
-  });
+  return visibleSteps(answers);
 }
 
 export function realQuestions(answers = {}) {
-  return visibleQuestions(answers).filter((q) => q.type !== 'bridge');
+  return visibleSteps(answers).filter((s) => s.type !== 'interstitial');
 }
 
 export function isAllAnswered(answers = {}) {
-  return realQuestions(answers).every((q) => q.optional || (answers[q.id] ?? []).length > 0);
+  const qs = realQuestions(answers);
+  return qs.length > 0 && qs.every((q) => q.optional || (answers[q.id] ?? []).length > 0);
 }
 
-export function getPickedOptions(answers, questionId) {
-  const q = visibleQuestions(answers).find((item) => item.id === questionId);
+export function getPickedOptions(answers = {}, questionId) {
+  const q = QUESTION_BY_ID[questionId];
   if (!q) return [];
   return (answers[questionId] ?? [])
     .map((optId) => q.options.find((o) => o.id === optId))
     .filter(Boolean);
 }
 
-export function formatPickedText(answers, questionId) {
+export function formatPickedText(answers = {}, questionId) {
   return getPickedOptions(answers, questionId)
     .map((o) => o.short ?? o.label)
-    .join(' และ ');
+    .join(' + ');
 }
 
-// 1 of 3 Brand Types per specification:
-// 1. blind_roas (ยิงเยอะแต่วัดไม่ได้)
-// 2. leaky_chat (แอดดีแต่แชทรั่ว: ปิดขาย < 20%)
-// 3. ready_scale (พร้อม Scale)
-export function classifyArchetype(answers) {
-  const trackTag = getPickedOptions(answers, 'knowRealRoas')[0]?.trackTag;
-  const closeTag = getPickedOptions(answers, 'chatCloseRate')[0]?.closeTag;
-  const followTag = getPickedOptions(answers, 'chatFollowUp')[0]?.followTag;
-  const pains = answers.painPoints ?? [];
+// ================= Leak Scoring Policy v1 =================
 
-  if (trackTag === 'blind' && (pains.includes('pp_roas') || closeTag !== 'low')) {
-    return 'blind_roas';
-  }
-  if (closeTag === 'low' || pains.includes('pp_chat') || (trackTag === 'real' && followTag === 'none')) {
-    return 'leaky_chat';
-  }
-  if (trackTag === 'blind') {
-    return 'blind_roas';
-  }
-  return 'ready_scale';
+export function getScoreSemanticColor(score) {
+  if (score < 50) return '#D92D20';
+  if (score < 70) return '#E9A100';
+  return '#12A150';
 }
 
-// Secret Lead Grade A / B / C / D / F strictly matching TORI Performance Marketing Plan table
-export function computeSecretGrade(answers) {
-  const roleOpt = getPickedOptions(answers, 'role')[0];
-  const budgetOpt = getPickedOptions(answers, 'adBudget')[0];
-  const timeOpt = getPickedOptions(answers, 'timeline')[0];
+export function getRiskLevel(score) {
+  if (score < 50) return { level: 'สูง', label: 'ความเสี่ยงสูง', color: '#D92D20', bg: '#FEF3F2' };
+  if (score < 70) return { level: 'กลาง', label: 'ความเสี่ยงกลาง', color: '#B57600', bg: '#FFF8E6' };
+  return { level: 'ต่ำ', label: 'หมวดนี้ทำได้ดี', color: '#12A150', bg: '#ECFDF3' };
+}
 
-  const isDecisionMaker = Boolean(roleOpt?.isDecisionMaker);
-  const isAgency = Boolean(roleOpt?.isAgency);
-  const budgetTier = budgetOpt?.budgetTier ?? 'lt50k';
-  const timeTier = timeOpt?.timeTier ?? 'unsure';
+function roundToThousand(n) {
+  return Math.round(n / 1000) * 1000;
+}
 
-  // F: ตอบว่า "แค่อยากรู้คะแนน" หรือเป็นเอเจนซี่/ฟรีแลนซ์
-  if (timeTier === 'score_only' || isAgency) {
-    return {
-      grade: 'F',
-      isPriorityAB: false,
-      followUp: 'ติด Tag ไม่ต้องโทรติดต่อ (แค่อยากรู้คะแนน / เอเจนซี่-ฟรีแลนซ์)'
-    };
+export function formatBahtRange(low, high) {
+  if (low === high) return `฿${high.toLocaleString('th-TH')}`;
+  return `฿${low.toLocaleString('th-TH')}–${high.toLocaleString('th-TH')}`;
+}
+
+export function getEffectiveMultipliers(answers = {}) {
+  const pickedIds = answers.S3 ?? [];
+  const chosen = pickedIds.map((id) => CHANNEL_MULTIPLIERS[id]).filter(Boolean);
+  if (chosen.length === 0) {
+    return { tracking: 1.0, creative: 1.0, reporting: 1.0 };
   }
-
-  // A: เจ้าของหรือผู้บริหาร + งบ 100,000 ขึ้นไป + เริ่มได้ภายใน 3 เดือน
-  if (isDecisionMaker && budgetTier === '100k_plus' && timeTier === 'ready_3m') {
-    return {
-      grade: 'A',
-      isPriorityAB: true,
-      followUp: 'โทรด่วนภายใน 24 ชม. เปิดด้วยคะแนนจุดรั่ว + ปัญหาข้อ 12 เพื่อขอนัด Ads Audit 30 นาที'
-    };
-  }
-
-  // B: งบ 100,000 ขึ้นไป แต่ยังไม่แน่ใจเรื่องเวลา หรือผู้ตอบไม่ใช่คนตัดสินใจ
-  if (budgetTier === '100k_plus') {
-    return {
-      grade: 'B',
-      isPriorityAB: true,
-      followUp: 'โทรภายใน 48 ชม. ขอนัดทำ Ads Audit 30 นาที ร่วมกับเจ้าของธุรกิจผู้มีอำนาจตัดสินใจ'
-    };
-  }
-
-  // C: งบ 50,000–100,000 + เริ่มได้เร็ว (ภายใน 3 เดือน)
-  if (budgetTier === '50_100k' && timeTier === 'ready_3m') {
-    return {
-      grade: 'C',
-      isPriorityAB: false,
-      followUp: 'ส่งเคสตัวเลขผ่าน LINE OA และใส่กลุ่ม Retarget เก็บไว้ดูแลรอขยายงบ'
-    };
-  }
-
-  // D: งบต่ำกว่า 50,000 (หรืองบ 50k–100k ที่ยังไม่แน่ใจเวลา)
   return {
-    grade: 'D',
-    isPriorityAB: false,
-    followUp: 'ไม่โทร ส่งคอนเทนต์ความรู้ Performance ผ่าน LINE OA และใส่ในกลุ่ม Retarget'
+    tracking: Math.max(...chosen.map((c) => c.tracking)),
+    creative: Math.max(...chosen.map((c) => c.creative)),
+    reporting: Math.max(...chosen.map((c) => c.reporting))
   };
 }
 
-export function buildToldLines(answers, archetypeKey) {
-  return ARCHETYPES[archetypeKey].told.map((tpl) =>
-    tpl.replace(/\{(\w+)\}/g, (_, qId) => formatPickedText(answers, qId) || 'ยังไม่ได้ระบุ')
-  );
+export function computeSingleFacetLeak(facetId, facetScore, answers = {}) {
+  const ctx = getRouteContext(answers);
+  const f = FACETS[facetId];
+  if (!f) return null;
+
+  const risk = getRiskLevel(facetScore);
+  if (ctx.routeTier === 'short' || ctx.budgetMidpoint <= 0) {
+    return { monetized: false, showBaht: false, risk };
+  }
+
+  if (!f.monetized) {
+    return { monetized: false, showBaht: false, risk };
+  }
+
+  if (facetScore >= 70) {
+    return {
+      monetized: true,
+      showBaht: false,
+      lowRate: 0,
+      highRate: 0,
+      lowBaht: 0,
+      highBaht: 0,
+      risk
+    };
+  }
+
+  const scoreFactor = facetScore < 50 ? 1.0 : 0.5;
+  const mults = getEffectiveMultipliers(answers);
+  const chMult = mults[facetId] ?? 1.0;
+
+  const lowRate = f.baseLow * scoreFactor * chMult;
+  const highRate = f.baseHigh * scoreFactor * chMult;
+  const lowBaht = roundToThousand(ctx.budgetMidpoint * lowRate);
+  const highBaht = roundToThousand(ctx.budgetMidpoint * highRate);
+
+  return {
+    monetized: true,
+    showBaht: highBaht > 0,
+    lowRate,
+    highRate,
+    lowBaht,
+    highBaht,
+    rangeText: formatBahtRange(lowBaht, highBaht),
+    reason: f.leakReason,
+    risk
+  };
 }
+
+export function computeTotalLeakPolicy(facetScores = [], answers = {}) {
+  const ctx = getRouteContext(answers);
+  if (ctx.routeTier === 'short' || ctx.budgetMidpoint <= 0) {
+    return {
+      showMoneySection: false,
+      allHealthy: false,
+      items: [],
+      riskBadges: []
+    };
+  }
+
+  const allHealthy = facetScores.every((s) => s.value >= 70);
+  const items = [];
+  const riskBadges = [];
+  let sumLowRate = 0;
+  let sumHighRate = 0;
+
+  for (const s of facetScores) {
+    const leak = computeSingleFacetLeak(s.id, s.value, answers);
+    if (!leak) continue;
+    if (FACETS[s.id].monetized) {
+      if (leak.showBaht) {
+        sumLowRate += leak.lowRate;
+        sumHighRate += leak.highRate;
+        items.push({
+          id: s.id,
+          name: s.name,
+          shortName: s.shortName,
+          score: s.value,
+          color: getScoreSemanticColor(s.value),
+          lowRate: leak.lowRate,
+          highRate: leak.highRate,
+          lowBaht: leak.lowBaht,
+          highBaht: leak.highBaht,
+          rangeText: leak.rangeText,
+          reason: leak.reason
+        });
+      }
+    } else {
+      riskBadges.push({
+        id: s.id,
+        name: s.name,
+        score: s.value,
+        ...leak.risk
+      });
+    }
+  }
+
+  // Sort monetized leak items from largest leak to smallest
+  items.sort((a, b) => b.highBaht - a.highBaht);
+
+  const hitCapLow = sumLowRate > 0.45;
+  const hitCapHigh = sumHighRate > 0.45;
+  const hitCap = hitCapLow || hitCapHigh;
+  const cappedLowRate = Math.min(sumLowRate, 0.45);
+  const cappedHighRate = Math.min(sumHighRate, 0.45);
+
+  const totalLowBaht = roundToThousand(ctx.budgetMidpoint * cappedLowRate);
+  const totalHighBaht = roundToThousand(ctx.budgetMidpoint * cappedHighRate);
+
+  return {
+    showMoneySection: true,
+    allHealthy,
+    hasMonetizedLeak: items.length > 0,
+    budgetMidpoint: ctx.budgetMidpoint,
+    sumLowRate,
+    sumHighRate,
+    cappedLowRate,
+    cappedHighRate,
+    hitCap,
+    bothHitCap: hitCapLow && hitCapHigh,
+    totalLowBaht,
+    totalHighBaht,
+    totalRangeText: items.length > 0 ? formatBahtRange(totalLowBaht, totalHighBaht) : null,
+    items,
+    riskBadges
+  };
+}
+
+// ================= Secret Lead Grading & Queue (Section 3.3 & 3.4) =================
+
+export function computeSecretGrade(answers = {}) {
+  const ctx = getRouteContext(answers);
+  const e2Opt = getPickedOptions(answers, 'E2')[0];
+
+  const isAgency = Boolean(ctx.s4Opt?.isAgency);
+  const isDecisionMaker = Boolean(ctx.s4Opt?.isDecisionMaker); // owner OR head
+  const is500kPlus = Boolean(ctx.s1Opt?.is500kPlus);
+  const is100kPlus = Boolean(ctx.s2Opt?.is100kPlus);
+  const timeTier = e2Opt?.timeTier ?? 'unsure';
+  const isTrongThang = ctx.isTrongThang;
+
+  // F: ตอบว่าแค่อยากรู้คะแนน หรือเป็นเอเจนซี่ / ฟรีแลนซ์
+  if (isAgency || timeTier === 'score_only') {
+    return {
+      grade: 'F',
+      gradeLabel: 'F',
+      isTrongThang: false,
+      isDirectPhoneEligible: false,
+      isPriorityAB: false,
+      queueRank: 6,
+      followUp: 'คิว 6 · ไม่โทร ให้ LINE OA ส่งเนื้อหาตามรอบ (แค่อยากรู้คะแนน / เอเจนซี่-ฟรีแลนซ์)'
+    };
+  }
+
+  // D: ชุดสั้น (งบต่ำกว่า 50,000 / ยังไม่ยิง / แค่กดโปรโมทโพสต์)
+  if (ctx.routeTier === 'short') {
+    return {
+      grade: 'D',
+      gradeLabel: 'D',
+      isTrongThang,
+      isDirectPhoneEligible: false,
+      isPriorityAB: false,
+      queueRank: 6,
+      followUp: 'คิว 6 · ไม่โทร ให้ LINE OA ส่งเนื้อหาความรู้ตามรอบ (งบต่ำกว่า 50,000)'
+    };
+  }
+
+  // A: ยอดขาย 500,000+ + งบแอด 100,000+ + เจ้าของ/ผู้บริหาร/หัวหน้าการตลาด + เริ่มได้ภายใน 3 เดือน
+  if (is500kPlus && is100kPlus && isDecisionMaker && timeTier === 'ready_3m') {
+    if (isTrongThang) {
+      return {
+        grade: 'A',
+        gradeLabel: 'A-ตรงทาง',
+        isTrongThang: true,
+        isDirectPhoneEligible: true,
+        isPriorityAB: true,
+        queueRank: 1,
+        followUp: 'คิว 1 · โทรภายในวันเดียวกัน (เห็นเบอร์โทรตรงในหน้าผลแล้ว ถ้าโทรมาก่อนคุยได้เลย)'
+      };
+    }
+    return {
+      grade: 'A',
+      gradeLabel: 'A',
+      isTrongThang: false,
+      isDirectPhoneEligible: false,
+      isPriorityAB: true,
+      queueRank: 2,
+      followUp: 'คิว 2 · โทรภายในวันเดียวกัน เปิดด้วยเรื่องแผนการตลาดภาพรวม และ CPAS หรือ GMV Max'
+    };
+  }
+
+  // B: ยอดขายกับงบถึงเกณฑ์ A แต่ยังไม่แน่ใจเรื่องเวลา หรือคนตอบเป็นทีมการตลาด / แอดมิน
+  if (is500kPlus && is100kPlus) {
+    if (isTrongThang) {
+      return {
+        grade: 'B',
+        gradeLabel: 'B-ตรงทาง',
+        isTrongThang: true,
+        isDirectPhoneEligible: false,
+        isPriorityAB: true,
+        queueRank: 3,
+        followUp: 'คิว 3 · โทรภายใน 1–2 วัน (ชวนประเมินข้อมูลจริงร่วมกับผู้มีอำนาจตัดสินใจ)'
+      };
+    }
+    return {
+      grade: 'B',
+      gradeLabel: 'B',
+      isTrongThang: false,
+      isDirectPhoneEligible: false,
+      isPriorityAB: true,
+      queueRank: 4,
+      followUp: 'คิว 4 · โทรเมื่อเคลียร์คิวบนแล้ว เปิดด้วยเรื่องแผนภาพรวมและช่องทางหลักของลูกค้า'
+    };
+  }
+
+  // C: งบแอด 50,000–100,000 (ชุดกลาง) หรือ งบ 100,000+ แต่ยอดขายยังไม่ถึง 500,000
+  if (isTrongThang) {
+    return {
+      grade: 'C',
+      gradeLabel: 'C-ตรงทาง',
+      isTrongThang: true,
+      isDirectPhoneEligible: false,
+      isPriorityAB: false,
+      queueRank: 5,
+      followUp: 'คิว 5 · ส่ง LINE ชวนนัดประเมินเมื่อพร้อมขยายงบ'
+    };
+  }
+
+  return {
+    grade: 'C',
+    gradeLabel: 'C',
+    isTrongThang: false,
+    isDirectPhoneEligible: false,
+    isPriorityAB: false,
+    queueRank: 6,
+    followUp: 'คิว 6 · ไม่โทร ให้ LINE OA ส่งเนื้อหาตามรอบ'
+  };
+}
+
+// ================= Full Assessment & Potential Score Computation =================
 
 export function buildAllAnswersSummary(answers = {}) {
   return realQuestions(answers).map((q, idx) => ({
     no: idx + 1,
     id: q.id,
+    code: q.code || q.id,
     question: q.title,
     answer: formatPickedText(answers, q.id) || '-'
   }));
 }
 
 export function computeAssessment(answers = {}) {
-  const buckets = {};
-  for (const q of visibleQuestions(answers)) {
-    for (const opt of getPickedOptions(answers, q.id)) {
-      if (q.facet && opt.score != null) {
-        const b = (buckets[q.facet] ??= { total: 0, n: 0 });
-        b.total += opt.score;
-        b.n += 1;
+  const ctx = getRouteContext(answers);
+  const activeFacets = getActiveFacets(answers);
+
+  // Gather answered scored questions
+  const answeredScoredItems = [];
+  const scores = activeFacets.map((f) => {
+    let sum = 0;
+    let count = 0;
+    let lowestReasonInFacet = null;
+    let lowestQScoreInFacet = 999;
+
+    for (const q of f.questions) {
+      const opt = getPickedOptions(answers, q.id)[0];
+      const maxScore = Math.max(...q.options.map((o) => o.score ?? 0));
+      const val = opt?.score ?? Math.min(...q.options.map((o) => o.score ?? 20));
+      sum += val;
+      count += 1;
+      answeredScoredItems.push({ qId: q.id, facetId: f.id, score: val, maxScore });
+      if (val < lowestQScoreInFacet) {
+        lowestQScoreInFacet = val;
+        lowestReasonInFacet = opt?.callHint || opt?.label || null;
       }
     }
-  }
 
-  const scores = Object.keys(FACETS).map((key) => ({
-    id: key,
-    ...FACETS[key],
-    value: buckets[key] ? Math.round(buckets[key].total / buckets[key].n) : 40
-  }));
+    const value = count > 0 ? Math.round(sum / count) : 0;
+    return {
+      id: f.id,
+      name: f.name,
+      shortName: f.shortName,
+      monetized: f.monetized,
+      value,
+      color: getScoreSemanticColor(value),
+      lowestReason: lowestReasonInFacet,
+      leakCard: f.leakCard
+    };
+  });
 
-  const total = Math.round(scores.reduce((sum, s) => sum + s.value, 0) / scores.length);
+  const sortedScoresAsc = [...scores].sort((a, b) => a.value - b.value);
+  const total =
+    scores.length > 0 ? Math.round(scores.reduce((acc, s) => acc + s.value, 0) / scores.length) : 0;
+
+  // Potential Score (Section 3.2): เปลี่ยน 3 ข้อที่ต่ำสุดเป็นคะแนนเต็มของข้อนั้น แล้วคิดคะแนนรวมใหม่ ไม่เกิน 94
+  const upgradedMap = new Map();
+  [...answeredScoredItems]
+    .sort((a, b) => a.score - b.score || b.maxScore - b.score - (a.maxScore - a.score))
+    .slice(0, 3)
+    .forEach((item) => upgradedMap.set(item.qId, item.maxScore));
+
+  const potentialFacetValues = activeFacets.map((f) => {
+    let sum = 0;
+    for (const q of f.questions) {
+      const opt = getPickedOptions(answers, q.id)[0];
+      const orig = opt?.score ?? Math.min(...q.options.map((o) => o.score ?? 20));
+      sum += upgradedMap.has(q.id) ? upgradedMap.get(q.id) : orig;
+    }
+    return Math.round(sum / f.questions.length);
+  });
+
+  const rawPotential =
+    potentialFacetValues.length > 0
+      ? Math.round(potentialFacetValues.reduce((a, b) => a + b, 0) / potentialFacetValues.length)
+      : total;
+  const potentialScore = Math.max(total, Math.min(94, rawPotential));
+
   const tier = SCORE_TIERS.find((t) => total >= t.min) ?? SCORE_TIERS[SCORE_TIERS.length - 1];
+  const lowestFacet = sortedScoresAsc[0] || null;
+  const secondLowestFacet = sortedScoresAsc[1] || null;
+  const leakCardsToShow = sortedScoresAsc.filter((s) => s.value < 70);
 
-  const lowestFacet = [...scores].sort((a, b) => a.value - b.value)[0];
-  const { grade, isPriorityAB, followUp } = computeSecretGrade(answers);
-  const type = classifyArchetype(answers);
-  const arch = ARCHETYPES[type];
-  const code = `TORI-${grade}${total}-${arch.code}`;
+  const leakPolicy = computeTotalLeakPolicy(scores, answers);
+  const gradeInfo = computeSecretGrade(answers);
+
+  const lowestCodeMap = {
+    planning: 'PL',
+    tracking: 'TR',
+    creative: 'CR',
+    closing: 'CL',
+    reporting: 'RP'
+  };
+  const suffix = lowestFacet ? lowestCodeMap[lowestFacet.id] || 'MK' : 'MK';
+  const code = `TORI-${gradeInfo.grade}${total}-${suffix}`;
+
+  const painPoints = formatPickedText(answers, 'E1');
+  const callNoteReason = lowestFacet?.lowestReason
+    ? `ด้าน${lowestFacet.name}ได้ ${lowestFacet.value}/100 เพราะ${lowestFacet.lowestReason}`
+    : lowestFacet
+      ? `ด้าน${lowestFacet.name}ได้ ${lowestFacet.value}/100`
+      : '';
 
   return {
+    routeTier: ctx.routeTier,
+    roleType: ctx.roleType,
     scores,
+    sortedScoresAsc,
     total,
+    potentialScore,
     tier,
     lowestFacet,
-    grade,
-    isPriorityAB,
-    followUp,
-    type,
-    archetypeName: arch.name,
-    code
+    secondLowestFacet,
+    leakCardsToShow,
+    leakPolicy,
+    ...gradeInfo,
+    code,
+    archetypeName: lowestFacet ? `จุดรั่วหลัก: ${lowestFacet.name}` : tier.name,
+    channel: formatPickedText(answers, 'S3'),
+    role: formatPickedText(answers, 'S4'),
+    whoPlans: formatPickedText(answers, 'S5'),
+    monthlyRevenue: formatPickedText(answers, 'S1'),
+    adBudget: formatPickedText(answers, 'S2'),
+    painPoints,
+    timeline: formatPickedText(answers, 'E2'),
+    callNoteReason
   };
 }
