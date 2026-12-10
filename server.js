@@ -4,7 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAllAnswersSummary, computeAssessment } from './src/quizData.js';
+import {
+  buildAllAnswersSummary,
+  buildAnswersLabelMap,
+  computeAssessment,
+  formatPickedFullLabel
+} from './src/quizData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,8 +18,8 @@ const PORT = Number(process.env.PORT || 3080);
 const ADMIN_PIN = String(process.env.ADMIN_PIN || '2027').trim();
 const PUBLIC_LINE_OA = String(process.env.PUBLIC_LINE_OA || '@torimkt').trim();
 const DIRECT_SALES_PHONE = String(process.env.DIRECT_SALES_PHONE || '065-359-9189').trim();
-const META_PIXEL_ID = String(process.env.META_PIXEL_ID || '').trim();
-const META_CAPI_TOKEN = String(process.env.META_CAPI_TOKEN || '').trim();
+const DEFAULT_GOOGLE_SHEET_ID = '11tE9y-GzTYLNo7SZdKNv8suWYdARH1lGW3IFMhklA-Y';
+const GOOGLE_SHEET_ID = String(process.env.GOOGLE_SHEET_ID || DEFAULT_GOOGLE_SHEET_ID).trim();
 const LINE_CHANNEL_SECRET = String(process.env.LINE_CHANNEL_SECRET || '').trim();
 const DEFAULT_LINE_NOTIFY_TO = 'C19eac64280908a08847d12cd269ed4c5';
 const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'true').toLowerCase() !== 'false';
@@ -22,6 +27,7 @@ const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'true').toLowe
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const LINE_NOTIFY_CONFIG_FILE = path.join(DATA_DIR, 'line_notify_config.json');
+const LOCAL_SERVICE_ACCOUNT_FILE = path.join(DATA_DIR, 'service-account.json');
 const DIST_DIR = path.join(__dirname, 'dist');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -163,10 +169,6 @@ function postJsonWebhook(targetUrl, payload, extraHeaders = {}) {
   });
 }
 
-function sha256(str) {
-  return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
-}
-
 function normalizePhoneForHash(phone) {
   const digits = String(phone || '').replace(/\D+/g, '');
   if (!digits) return '';
@@ -174,58 +176,260 @@ function normalizePhoneForHash(phone) {
   return digits;
 }
 
-// Meta Conversions API (CAPI) — sends Lead + separate QualifiedLeadAB event for Grade A/B leads
-async function sendMetaCapiEvents(lead, clientIp, userAgent) {
-  if (!META_PIXEL_ID || !META_CAPI_TOKEN) return;
-
-  const userData = {
-    client_ip_address: clientIp || undefined,
-    client_user_agent: userAgent || undefined
-  };
-  const normPhone = normalizePhoneForHash(lead.phone);
-  if (normPhone) userData.ph = [sha256(normPhone)];
-  if (lead.email) userData.em = [sha256(lead.email.trim().toLowerCase())];
-  if (lead.utm?.fbclid) {
-    userData.fbc = `fb.1.${Date.now()}.${lead.utm.fbclid}`;
+function normalizeDigitsOnlyThaiPhone(phone) {
+  const digits = String(phone || '').replace(/\D+/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('66') && digits.length === 11) {
+    return '0' + digits.slice(2);
   }
+  return digits;
+}
 
-  const nowSec = Math.floor(Date.now() / 1000);
-  const a = lead.assessment;
-  const events = [
-    {
-      event_name: 'Lead',
-      event_time: nowSec,
-      event_id: lead.eventId || lead.id,
-      action_source: 'website',
-      event_source_url: lead.sourceUrl || undefined,
-      user_data: userData,
-      custom_data: {
-        content_name: 'TORI Ads Health Score v2',
-        lead_grade: a.gradeLabel || a.grade,
-        score: a.total
+function parseCookieHeader(cookieHeader) {
+  const out = {};
+  if (!cookieHeader) return out;
+  for (const part of String(cookieHeader).split(';')) {
+    const eq = part.indexOf('=');
+    if (eq < 0) continue;
+    const k = part.slice(0, eq).trim();
+    const v = part.slice(eq + 1).trim();
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+const issuedLeadIds = new Set();
+const LEAD_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generateUniqueToriLeadId(existingLeads = []) {
+  const existingSet = new Set(existingLeads.map((item) => item?.id).filter(Boolean));
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const bytes = crypto.randomBytes(6);
+    let token = '';
+    for (let i = 0; i < 6; i += 1) {
+      token += LEAD_ID_ALPHABET[bytes[i] % LEAD_ID_ALPHABET.length];
+    }
+    const candidate = `TORI-${token}`;
+    if (!existingSet.has(candidate) && !issuedLeadIds.has(candidate)) {
+      issuedLeadIds.add(candidate);
+      return candidate;
+    }
+  }
+  const fallback = `TORI-${Date.now().toString(36).toUpperCase()}`;
+  issuedLeadIds.add(fallback);
+  return fallback;
+}
+
+// ================= Google Sheets API + Service Account (Zero Frontend Key Exposure) =================
+
+let cachedServiceAccount = undefined;
+let cachedSheetsAccessToken = '';
+let cachedSheetsTokenExpiryMs = 0;
+
+function loadGoogleServiceAccount() {
+  if (cachedServiceAccount !== undefined) return cachedServiceAccount;
+  try {
+    let rawJson = '';
+    if (process.env.GOOGLE_SERVICE_ACCOUNT_BASE64) {
+      rawJson = Buffer.from(process.env.GOOGLE_SERVICE_ACCOUNT_BASE64.trim(), 'base64').toString('utf8');
+    } else if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+      rawJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON.trim();
+    } else if (fs.existsSync(LOCAL_SERVICE_ACCOUNT_FILE)) {
+      rawJson = fs.readFileSync(LOCAL_SERVICE_ACCOUNT_FILE, 'utf8');
+    } else {
+      const fallbackPath = path.join(__dirname, 'data', 'service-account.json');
+      if (fs.existsSync(fallbackPath)) {
+        rawJson = fs.readFileSync(fallbackPath, 'utf8');
       }
     }
-  ];
+    if (!rawJson) {
+      cachedServiceAccount = null;
+      return null;
+    }
+    const parsed = JSON.parse(rawJson);
+    if (!parsed.client_email || !parsed.private_key) {
+      cachedServiceAccount = null;
+      return null;
+    }
+    parsed.private_key = String(parsed.private_key).replace(/\\n/g, '\n');
+    cachedServiceAccount = parsed;
+    return parsed;
+  } catch (err) {
+    console.error('[GoogleSheets] Failed to load service account credentials:', err?.message || err);
+    cachedServiceAccount = null;
+    return null;
+  }
+}
 
-  if (a.isPriorityAB) {
-    events.push({
-      event_name: 'QualifiedLeadAB',
-      event_time: nowSec,
-      event_id: `${lead.eventId || lead.id}_AB`,
-      action_source: 'website',
-      event_source_url: lead.sourceUrl || undefined,
-      user_data: userData,
-      custom_data: {
-        content_name: 'TORI Performance Lead 100k+',
-        lead_grade: a.gradeLabel || a.grade,
-        ad_budget: a.adBudget,
-        score: a.total
+function httpsRequestRaw(targetUrl, { method = 'GET', headers = {}, body = '' } = {}) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(targetUrl);
+    const req = https.request(
+      {
+        hostname: u.hostname,
+        port: u.port || 443,
+        path: u.pathname + u.search,
+        method,
+        headers: {
+          ...(body ? { 'Content-Length': Buffer.byteLength(body) } : {}),
+          ...headers
+        },
+        timeout: 10_000
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          resolve({
+            status: res.statusCode || 0,
+            body: Buffer.concat(chunks).toString('utf8')
+          });
+        });
       }
+    );
+    req.on('error', reject);
+    req.on('timeout', () => {
+      req.destroy(new Error('Google API request timeout'));
     });
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
+async function getGoogleSheetsAccessToken(forceRefresh = false) {
+  if (!forceRefresh && cachedSheetsAccessToken && Date.now() < cachedSheetsTokenExpiryMs - 60_000) {
+    return cachedSheetsAccessToken;
+  }
+  const sa = loadGoogleServiceAccount();
+  if (!sa) {
+    throw new Error('Google Service Account credentials not configured');
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const headerB64 = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+  const claimB64 = Buffer.from(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: nowSec,
+      exp: nowSec + 3600
+    })
+  ).toString('base64url');
+  const unsignedJwt = `${headerB64}.${claimB64}`;
+  const signatureB64 = crypto
+    .createSign('RSA-SHA256')
+    .update(unsignedJwt)
+    .sign(sa.private_key, 'base64url');
+  const assertion = `${unsignedJwt}.${signatureB64}`;
+  const formBody = `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${encodeURIComponent(assertion)}`;
+
+  const res = await httpsRequestRaw('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formBody
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`OAuth token HTTP ${res.status}: ${res.body.slice(0, 200)}`);
+  }
+  const parsed = JSON.parse(res.body);
+  if (!parsed.access_token) {
+    throw new Error('No access_token in Google OAuth response');
+  }
+  cachedSheetsAccessToken = parsed.access_token;
+  cachedSheetsTokenExpiryMs = Date.now() + Number(parsed.expires_in || 3600) * 1000;
+  return cachedSheetsAccessToken;
+}
+
+async function appendRowToLeadsSheetOnce(rowValues, forceTokenRefresh = false) {
+  if (!GOOGLE_SHEET_ID) {
+    throw new Error('GOOGLE_SHEET_ID is empty');
+  }
+  const token = await getGoogleSheetsAccessToken(forceTokenRefresh);
+  const rangeParam = encodeURIComponent("'Leads'!A:V");
+  const appendUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(GOOGLE_SHEET_ID)}/values/${rangeParam}:append?valueInputOption=RAW`;
+  const payload = JSON.stringify({
+    majorDimension: 'ROWS',
+    values: [rowValues]
+  });
+  const res = await httpsRequestRaw(appendUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=utf-8'
+    },
+    body: payload
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`Sheets append HTTP ${res.status}: ${res.body.slice(0, 240)}`);
+  }
+  return true;
+}
+
+// Non-blocking append to 'Leads'!A:V with exactly 1 automatic retry on failure
+async function appendLeadToGoogleSheetWithRetry(rowValues) {
+  try {
+    await appendRowToLeadsSheetOnce(rowValues, false);
+    return true;
+  } catch (err1) {
+    console.error('[GoogleSheets] First append attempt failed, retrying once:', err1?.message || err1);
+    await new Promise((r) => setTimeout(r, 800));
+    try {
+      await appendRowToLeadsSheetOnce(rowValues, true);
+      return true;
+    } catch (err2) {
+      console.error('[GoogleSheets] Retry append attempt failed:', err2?.message || err2);
+      return false;
+    }
+  }
+}
+
+function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers, calc, fbp, fbc, clientIp, userAgent, landingPageUrl, utm }) {
+  const isShort = calc.routeTier === 'short';
+  const quizPath = calc.routeTier === 'medium' ? 'mid' : isShort ? 'short' : 'full';
+  const answersMap = buildAnswersLabelMap(answers);
+
+  let utmCampaign = String(utm?.utm_campaign || '').trim();
+  let utmContent = String(utm?.utm_content || '').trim();
+  if ((!utmCampaign || !utmContent) && landingPageUrl) {
+    try {
+      const parsedLanding = new URL(landingPageUrl);
+      if (!utmCampaign) utmCampaign = String(parsedLanding.searchParams.get('utm_campaign') || '').trim();
+      if (!utmContent) utmContent = String(parsedLanding.searchParams.get('utm_content') || '').trim();
+    } catch {
+      // ignore invalid URL
+    }
   }
 
-  const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(META_PIXEL_ID)}/events?access_token=${encodeURIComponent(META_CAPI_TOKEN)}`;
-  await postJsonWebhook(url, { data: events });
+  // Exact Columns A–V (22 columns, never write Column W onward)
+  return [
+    leadId,                                                    // A: lead_id (TORI-XXXXXX)
+    submittedAt,                                               // B: submitted_at (YYYY-MM-DD HH:mm Thai time)
+    name,                                                      // C: name
+    normalizeDigitsOnlyThaiPhone(phone),                       // D: phone (digits only, e.g. 0812345678)
+    email || '',                                               // E: email
+    formatPickedFullLabel(answers, 'S1'),                      // F: s1_sales
+    formatPickedFullLabel(answers, 'S2'),                      // G: s2_ad_budget
+    formatPickedFullLabel(answers, 'S3', ', '),                // H: s3_channel (comma + space)
+    formatPickedFullLabel(answers, 'S4'),                      // I: s4_role
+    formatPickedFullLabel(answers, 'S5'),                      // J: s5_planner
+    isShort ? '' : formatPickedFullLabel(answers, 'E1', ', '), // K: e1_pain
+    isShort ? '' : formatPickedFullLabel(answers, 'E2'),       // L: e2_start (empty on short path)
+    quizPath,                                                  // M: quiz_path (full / mid / short)
+    Number(calc.total),                                        // N: score
+    JSON.stringify(answersMap),                                // O: answers_json
+    fbp || '',                                                 // P: fbp
+    fbc || '',                                                 // Q: fbc
+    clientIp || '',                                            // R: client_ip
+    userAgent || '',                                           // S: user_agent
+    landingPageUrl || '',                                      // T: page_url (full first landing URL incl. ?fbclid=...)
+    utmCampaign,                                               // U: utm_campaign
+    utmContent                                                 // V: utm_content
+  ];
 }
 
 // Priority Alert to LINE (มินมิน🎀) / Telegram — includes Sales, Budget, Role, Channels, 2 Lowest Facets, Pain Points & Call Opener
@@ -380,7 +584,8 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       service: 'tori-ads-health-score-v2',
-      leadsCount: leads.length
+      leadsCount: leads.length,
+      sheetsConfigured: Boolean(GOOGLE_SHEET_ID && loadGoogleServiceAccount())
     });
   }
 
@@ -388,7 +593,7 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       lineOaId: PUBLIC_LINE_OA,
-      metaPixelId: META_PIXEL_ID
+      metaPixelId: ''
     });
   }
 
@@ -487,6 +692,11 @@ const server = http.createServer(async (req, res) => {
           .split(',')[0]
           .trim() || req.socket?.remoteAddress || '';
       const userAgent = String(req.headers['user-agent'] || '');
+      const headerCookies = parseCookieHeader(req.headers.cookie);
+      const fbp = String(body.fbp || headerCookies._fbp || '').trim().slice(0, 250);
+      const fbc = String(body.fbc || headerCookies._fbc || '').trim().slice(0, 500);
+      const landingPageUrl = String(body.landingPageUrl || body.sourceUrl || '').trim().slice(0, 4000);
+      const utmObj = typeof body.utm === 'object' && body.utm ? body.utm : {};
 
       const twoLowest = [calc.lowestFacet, calc.secondLowestFacet]
         .filter(Boolean)
@@ -498,25 +708,61 @@ const server = http.createServer(async (req, res) => {
           ? calc.leakPolicy.totalRangeText
           : null;
 
+      const leads = readLeads();
+      const normIncomingPhone = normalizePhoneForHash(phone);
+      const answersSignature = JSON.stringify(answers);
+      const nowMs = Date.now();
+      const recentDup = leads.find((item) => {
+        if (!item.createdAtMs) return false;
+        return (
+          nowMs - item.createdAtMs < 45_000 &&
+          normalizePhoneForHash(item.phone) === normIncomingPhone &&
+          JSON.stringify(item.answers || {}) === answersSignature
+        );
+      });
+
+      if (recentDup) {
+        const dupPayload = {
+          ok: true,
+          deduped: true,
+          code: recentDup.id,
+          leadId: recentDup.id,
+          grade: calc.grade,
+          gradeLabel: calc.gradeLabel
+        };
+        if (calc.gradeLabel === 'A-ตรงทาง' && calc.isDirectPhoneEligible) {
+          dupPayload.directPhone = DIRECT_SALES_PHONE;
+        }
+        return sendJson(res, 200, dupPayload);
+      }
+
+      const uniqueLeadId = generateUniqueToriLeadId(leads);
+      const submittedAt = formatThaiTimestamp();
+
       const leadRecord = {
-        id: 'LEAD-' + Date.now().toString(36).toUpperCase(),
+        id: uniqueLeadId,
         eventId: body.eventId ? String(body.eventId).slice(0, 80) : undefined,
-        sourceUrl: body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : undefined,
-        createdAt: formatThaiTimestamp(),
+        sourceUrl: landingPageUrl || undefined,
+        createdAt: submittedAt,
+        createdAtMs: nowMs,
         status: calc.isPriorityAB ? 'รอโทรนัด Audit' : 'ดูแลต่อทาง LINE OA / Retarget',
         name,
-        phone,
+        phone: normalizeDigitsOnlyThaiPhone(phone),
         lineId,
         pageUrl,
         email,
+        fbp,
+        fbc,
+        clientIp,
+        userAgent,
         consent: true,
         consentText: String(body.consentText || '').slice(0, 500),
-        utm: typeof body.utm === 'object' && body.utm ? body.utm : {},
+        utm: utmObj,
         chatToken: body.chatToken ? String(body.chatToken).slice(0, 100) : null,
         answers,
         assessment: {
           version: 2,
-          code: calc.code,
+          code: uniqueLeadId,
           total: calc.total,
           potentialScore: calc.potentialScore,
           tierName: calc.tier.name,
@@ -548,48 +794,42 @@ const server = http.createServer(async (req, res) => {
         }
       };
 
-      const leads = readLeads();
-      const normIncomingPhone = normalizePhoneForHash(phone);
-      const nowMs = Date.now();
-      const recentDup = leads.find((item) => {
-        if (!item.createdAtMs) return false;
-        return (
-          nowMs - item.createdAtMs < 45_000 &&
-          normalizePhoneForHash(item.phone) === normIncomingPhone &&
-          item.assessment?.code === calc.code
-        );
+      leads.unshift(leadRecord);
+      writeLeads(leads);
+
+      const sheetRow = buildGoogleSheetRow({
+        leadId: uniqueLeadId,
+        submittedAt,
+        name,
+        phone,
+        email,
+        answers,
+        calc,
+        fbp,
+        fbc,
+        clientIp,
+        userAgent,
+        landingPageUrl,
+        utm: utmObj
       });
+
+      // Fire Google Sheets append + internal LINE/Telegram alerts asynchronously without blocking response
+      appendLeadToGoogleSheetWithRetry(sheetRow).catch(() => {});
+      notifyChannels(leadRecord).catch(() => {});
 
       // Strictly send directPhone ONLY when Grade A-ตรงทาง (never in DOM or response of other grades)
       const responsePayload = {
         ok: true,
-        code: calc.code,
+        code: uniqueLeadId,
+        leadId: uniqueLeadId,
         grade: calc.grade,
         gradeLabel: calc.gradeLabel
       };
-      if (calc.isDirectPhoneEligible) {
+      if (calc.gradeLabel === 'A-ตรงทาง' && calc.isDirectPhoneEligible) {
         responsePayload.directPhone = DIRECT_SALES_PHONE;
       }
 
-      if (recentDup) {
-        return sendJson(res, 200, {
-          ...responsePayload,
-          deduped: true,
-          leadId: recentDup.id
-        });
-      }
-
-      leadRecord.createdAtMs = nowMs;
-      leads.unshift(leadRecord);
-      writeLeads(leads);
-
-      notifyChannels(leadRecord).catch(() => {});
-      sendMetaCapiEvents(leadRecord, clientIp, userAgent).catch(() => {});
-
-      return sendJson(res, 200, {
-        ...responsePayload,
-        leadId: leadRecord.id
-      });
+      return sendJson(res, 200, responsePayload);
     } catch {
       return sendJson(res, 500, { ok: false, error: 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้งค่ะ' });
     }

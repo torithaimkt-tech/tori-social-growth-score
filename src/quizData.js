@@ -1097,7 +1097,7 @@ export function getRouteContext(answers = {}) {
   const routeTier = s2Opt?.routeTier || 'full'; // default 'full' before S2 answered
   const roleType = s4Opt?.roleType || 'owner';
   const channelModules = s3Opts.map((o) => o.module);
-  const isTrongThang = s3Opts.some((o) => o.isTrongThang);
+  const isTrongThang = s3Opts.some((o) => Boolean(o.isTrongThang || String(o.label || '').includes('แชท')));
 
   return {
     s1Opt,
@@ -1231,6 +1231,23 @@ export function formatPickedText(answers = {}, questionId) {
   return getPickedOptions(answers, questionId)
     .map((o) => o.short ?? o.label)
     .join(' + ');
+}
+
+export function formatPickedFullLabel(answers = {}, questionId, separator = ', ') {
+  return getPickedOptions(answers, questionId)
+    .map((o) => o.label)
+    .join(separator);
+}
+
+export function buildAnswersLabelMap(answers = {}) {
+  const out = {};
+  for (const q of realQuestions(answers)) {
+    const text = formatPickedFullLabel(answers, q.id, ', ');
+    if (text) {
+      out[q.code || q.id] = text;
+    }
+  }
+  return out;
 }
 
 // ================= Leak Scoring Policy v1 =================
@@ -1435,8 +1452,8 @@ export function computeSecretGrade(answers = {}) {
     };
   }
 
-  // A: ยอดขาย 500,000+ + งบแอด 100,000+ + เจ้าของ/ผู้บริหาร/หัวหน้าการตลาด + เริ่มได้ภายใน 3 เดือน
-  if (is500kPlus && is100kPlus && isDecisionMaker && timeTier === 'ready_3m') {
+  // A: งบแอด 100,000 ขึ้นไป (ไม่ดูยอดขาย) + เจ้าของ/ผู้บริหาร หรือหัวหน้าการตลาด + เริ่มได้ภายในเดือนนี้ หรือ 1–3 เดือน
+  if (is100kPlus && isDecisionMaker && timeTier === 'ready_3m') {
     if (isTrongThang) {
       return {
         grade: 'A',
@@ -1459,8 +1476,8 @@ export function computeSecretGrade(answers = {}) {
     };
   }
 
-  // B: ยอดขายกับงบถึงเกณฑ์ A แต่ยังไม่แน่ใจเรื่องเวลา หรือคนตอบเป็นทีมการตลาด / แอดมิน
-  if (is500kPlus && is100kPlus) {
+  // B: งบแอด 100,000 ขึ้นไป (ไม่ดูยอดขาย) แต่คนตอบเป็นทีมการตลาด/แอดมิน หรือตอบ "ยังไม่แน่ใจ"
+  if (is100kPlus) {
     if (isTrongThang) {
       return {
         grade: 'B',
@@ -1483,7 +1500,7 @@ export function computeSecretGrade(answers = {}) {
     };
   }
 
-  // C: งบแอด 50,000–100,000 (ชุดกลาง) หรือ งบ 100,000+ แต่ยอดขายยังไม่ถึง 500,000
+  // C: งบแอด 50,000–100,000 (ชุดกลาง)
   if (isTrongThang) {
     return {
       grade: 'C',

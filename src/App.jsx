@@ -26,6 +26,8 @@ const STORAGE_ANSWERS = 'tori-ads-answers-v3';
 const STORAGE_UNLOCKED = 'tori-ads-unlocked-v3';
 const STORAGE_CONTACT = 'tori-ads-contact-v3';
 const STORAGE_DIRECT_PHONE = 'tori-ads-dphone-v3';
+const STORAGE_LEAD_CODE = 'tori-ads-lead-code-v3';
+const STORAGE_LANDING_URL = 'tori-ads-landing-url-v3';
 const STORAGE_UTM = 'tori-ads-utm-v3';
 const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v3';
 const STORAGE_PREFILLED = 'tori-ads-prefilled-v3';
@@ -50,17 +52,34 @@ const safeStorage = {
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ref'];
 
+// Capture full initial landing URL (including ?fbclid=... and UTMs) on very first SPA entry
+const capturedLandingUrl = (() => {
+  const currentFull = window.location.origin + window.location.pathname + window.location.search;
+  const saved = safeStorage.get(STORAGE_LANDING_URL);
+  if (window.location.search) {
+    safeStorage.set(STORAGE_LANDING_URL, currentFull);
+    return currentFull;
+  }
+  if (saved) return saved;
+  safeStorage.set(STORAGE_LANDING_URL, currentFull);
+  return currentFull;
+})();
+
 const capturedUtm = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const incoming = Object.fromEntries(UTM_KEYS.filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
+  if (Object.keys(incoming).length > 0) {
+    safeStorage.set(STORAGE_UTM, JSON.stringify(incoming));
+    return incoming;
+  }
   try {
     const cached = JSON.parse(safeStorage.get(STORAGE_UTM) ?? 'null');
     if (cached && Object.keys(cached).length > 0) return cached;
   } catch {
     // ignore
   }
-  const params = new URLSearchParams(window.location.search);
-  const utm = Object.fromEntries(UTM_KEYS.filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
-  safeStorage.set(STORAGE_UTM, JSON.stringify(utm));
-  return utm;
+  safeStorage.set(STORAGE_UTM, JSON.stringify(incoming));
+  return incoming;
 })();
 
 const capturedChatToken = (() => {
@@ -98,6 +117,7 @@ if (Object.keys(initialUrlPrefill).length > 0) {
   safeStorage.set(STORAGE_PREFILLED, JSON.stringify(Object.keys(initialUrlPrefill)));
   safeStorage.set(STORAGE_UNLOCKED, null);
   safeStorage.set(STORAGE_DIRECT_PHONE, null);
+  safeStorage.set(STORAGE_LEAD_CODE, null);
 }
 
 const prefilledIds = (() => {
@@ -132,44 +152,23 @@ function loadSavedContact() {
   }
 }
 
-function initBrowserPixel(pixelId) {
-  if (!pixelId || typeof window === 'undefined' || window.fbq) return;
-  !(function (f, b, e, v, n, t, s) {
-    if (f.fbq) return;
-    n = f.fbq = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!f._fbq) f._fbq = n;
-    n.push = n;
-    n.loaded = !0;
-    n.version = '2.0';
-    n.queue = [];
-    t = b.createElement(e);
-    t.async = !0;
-    t.src = v;
-    s = b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t, s);
-  })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-  window.fbq('init', pixelId);
-  window.fbq('track', 'PageView');
-}
-
-function trackBrowserLeadEvents({ eventId, grade, isPriorityAB, totalScore }) {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  window.fbq(
-    'track',
-    'Lead',
-    { content_name: 'TORI Ads Health Score v2', status: grade, value: totalScore },
-    { eventID: eventId }
-  );
-  if (isPriorityAB) {
-    window.fbq(
-      'trackCustom',
-      'QualifiedLeadAB',
-      { grade, score: totalScore, content_name: 'TORI Performance Lead 100k+' },
-      { eventID: `${eventId}_AB` }
-    );
+function readBrowserCookie(name) {
+  if (typeof document === 'undefined' || !document.cookie) return '';
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const eq = part.indexOf('=');
+    if (eq < 0) continue;
+    const key = part.slice(0, eq).trim();
+    if (key === name) {
+      const raw = part.slice(eq + 1).trim();
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return raw;
+      }
+    }
   }
+  return '';
 }
 
 // Synchronous state + hash router (eliminates async hashchange race & double-click bounce)
@@ -816,7 +815,10 @@ function UnlockScreen({ answers, onBack, onDone }) {
           utm: capturedUtm,
           chatToken: capturedChatToken || null,
           eventId,
-          sourceUrl: window.location.href,
+          landingPageUrl: capturedLandingUrl,
+          sourceUrl: capturedLandingUrl,
+          fbp: readBrowserCookie('_fbp'),
+          fbc: readBrowserCookie('_fbc'),
           website: honeypot
         })
       });
@@ -824,14 +826,6 @@ function UnlockScreen({ answers, onBack, onDone }) {
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
       }
-
-      const calc = computeAssessment(answers);
-      trackBrowserLeadEvents({
-        eventId,
-        grade: calc.grade,
-        isPriorityAB: calc.isPriorityAB,
-        totalScore: calc.total
-      });
 
       safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanForm));
       // Keep submitting=true while unmounting & transitioning atomically to ResultScreen
@@ -1018,8 +1012,9 @@ function LeakDetailCard({ item, rank, isPrimary, expanded, onToggle, explainSale
 
 // ================= Result Screen (3-Beat Graph-First Layout & Semantic Color System) =================
 
-function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
+function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadCode }) {
   const result = computeAssessment(answers);
+  const displayCode = leadCode || result.code;
   const contact = loadSavedContact();
   const [openSecondaryIds, setOpenSecondaryIds] = useState({});
   const [showHowCalc, setShowHowCalc] = useState(false);
@@ -1030,11 +1025,13 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
   const isShortRoute = result.routeTier === 'short';
   const isStaffRole = result.roleType === 'staff';
   // Strictly show direct phone ONLY when Grade A-ตรงทาง AND server provided directPhone
-  const canShowDirectPhone = Boolean(result.isDirectPhoneEligible && directPhone);
+  const canShowDirectPhone = Boolean(
+    result.gradeLabel === 'A-ตรงทาง' && result.isDirectPhoneEligible && directPhone
+  );
 
   const lineMessage = isShortRoute
-    ? `สวัสดีค่ะ ทำแบบประเมิน Ads Health Score เสร็จแล้วค่ะ (รหัส ${result.code} | คะแนน ${result.total}/100) ขอรับความรู้และแนวทางวางระบบการตลาดค่ะ`
-    : `สวัสดีค่ะ ขอคุยกับทีมการตลาด / ขอประเมินละเอียดจากข้อมูลจริงค่ะ (รหัส ${result.code} | คะแนน ${result.total}/100)`;
+    ? `สวัสดีค่ะ ทำแบบประเมิน Ads Health Score เสร็จแล้วค่ะ (รหัส ${displayCode} | คะแนน ${result.total}/100) ขอรับความรู้และแนวทางวางระบบการตลาดค่ะ`
+    : `สวัสดีค่ะ ขอคุยกับทีมการตลาด / ขอประเมินละเอียดจากข้อมูลจริงค่ะ (รหัส ${displayCode} | คะแนน ${result.total}/100)`;
   const lineUrl = makeLineOaUrl(activeLineId, lineMessage);
 
   const toggleSecondary = (id) => {
@@ -1042,7 +1039,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
   };
 
   const copyCode = () => {
-    navigator.clipboard?.writeText(result.code);
+    navigator.clipboard?.writeText(displayCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
   };
@@ -1055,7 +1052,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
     const lowestLine = result.lowestFacet
       ? `\n• ด้านที่ควรเช็กก่อน: ${result.lowestFacet.name} (${result.lowestFacet.value}/100)`
       : '';
-    const summaryText = `สรุปผลประเมิน TORI Ads Health Score ของแบรนด์เราค่ะ\n• คะแนนรวม: ${result.total}/100 (แก้ 3 จุดขึ้นเป็น ${result.potentialScore} ได้)${lowestLine}${leakLine}\n• รหัสผลประเมิน: ${result.code}\nดูรายละเอียดหรือแอด LINE ${activeLineId} เพื่อขอประเมินจากข้อมูลจริงได้เลยค่ะ (${window.location.origin})`;
+    const summaryText = `สรุปผลประเมิน TORI Ads Health Score ของแบรนด์เราค่ะ\n• คะแนนรวม: ${result.total}/100 (แก้ 3 จุดขึ้นเป็น ${result.potentialScore} ได้)${lowestLine}${leakLine}\n• รหัสผลประเมิน: ${displayCode}\nดูรายละเอียดหรือแอด LINE ${activeLineId} เพื่อขอประเมินจากข้อมูลจริงได้เลยค่ะ (${window.location.origin})`;
 
     if (navigator.share) {
       try {
@@ -1330,13 +1327,13 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone }) {
               rel="noopener noreferrer"
             >
               <b>แอด LINE คุยกับทีมการตลาดโดยตรง</b>
-              <small>หรือขอประเมินละเอียดจากข้อมูลจริงของธุรกิจคุณ (ส่งรหัส {result.code} อัตโนมัติ)</small>
+              <small>หรือขอประเมินละเอียดจากข้อมูลจริงของธุรกิจคุณ (ส่งรหัส {displayCode} อัตโนมัติ)</small>
             </a>
           )}
 
           <div className="code-inline-bar">
             <span>
-              รหัสผลประเมินของคุณ: <b>{result.code}</b>
+              รหัสผลประเมินของคุณ: <b>{displayCode}</b>
             </span>
             <button type="button" className="copy-mini-btn" onClick={copyCode}>
               {copied ? 'คัดลอกแล้ว ✓' : 'คัดลอกรหัส'}
@@ -1624,7 +1621,7 @@ function AdminDashboard({ onExit }) {
           <b style={{ color: '#12A150' }}>{countAChat} ราย</b>
         </div>
         <div className="admin-kpi">
-          <small>เกรด A ทั้งหมด (ยอด 500k+ / งบ 100k+)</small>
+          <small>เกรด A ทั้งหมด (งบ 100k+)</small>
           <b style={{ color: '#166534' }}>{countA} ราย</b>
         </div>
         <div className="admin-kpi">
@@ -1827,6 +1824,7 @@ export default function App() {
   const [answers, setAnswers] = useState(loadSavedAnswers);
   const [unlocked, setUnlockedState] = useState(() => safeStorage.get(STORAGE_UNLOCKED) === '1');
   const [directPhone, setDirectPhone] = useState(() => safeStorage.get(STORAGE_DIRECT_PHONE) || '');
+  const [leadCode, setLeadCode] = useState(() => safeStorage.get(STORAGE_LEAD_CODE) || '');
   const [publicCfg, setPublicCfg] = useState({ lineOaId: CONTACT_INFO.lineId, metaPixelId: '' });
 
   useEffect(() => {
@@ -1835,7 +1833,6 @@ export default function App() {
       .then((cfg) => {
         if (cfg && cfg.ok) {
           setPublicCfg(cfg);
-          if (cfg.metaPixelId) initBrowserPixel(cfg.metaPixelId);
         }
       })
       .catch(() => {});
@@ -1902,8 +1899,10 @@ export default function App() {
     setAnswers({});
     safeStorage.set(STORAGE_PREFILLED, null);
     safeStorage.set(STORAGE_DIRECT_PHONE, null);
+    safeStorage.set(STORAGE_LEAD_CODE, null);
     prefilledIds.length = 0;
     setDirectPhone('');
+    setLeadCode('');
     setUnlocked(false);
     navigate('');
   };
@@ -2089,9 +2088,15 @@ export default function App() {
           answers={answers}
           onBack={() => navigate(lastStep ? `q/${lastStep.id}` : '')}
           onDone={(serverData) => {
-            const dPhone = serverData?.directPhone ? String(serverData.directPhone) : '';
+            const dPhone =
+              serverData?.gradeLabel === 'A-ตรงทาง' && serverData?.directPhone
+                ? String(serverData.directPhone)
+                : '';
+            const assignedCode = String(serverData?.leadId || serverData?.code || '').trim();
             safeStorage.set(STORAGE_DIRECT_PHONE, dPhone || null);
+            safeStorage.set(STORAGE_LEAD_CODE, assignedCode || null);
             setDirectPhone(dPhone);
+            setLeadCode(assignedCode);
             setUnlocked(true);
             navigate('result');
           }}
@@ -2110,6 +2115,7 @@ export default function App() {
           answers={answers}
           lineOaId={publicCfg.lineOaId}
           directPhone={directPhone}
+          leadCode={leadCode}
           onBack={() => navigate(lastStep ? `q/${lastStep.id}` : '')}
           onRestart={handleRestart}
         />
@@ -2165,7 +2171,9 @@ export default function App() {
             );
             setAnswers(preserved);
             safeStorage.set(STORAGE_DIRECT_PHONE, null);
+            safeStorage.set(STORAGE_LEAD_CODE, null);
             setDirectPhone('');
+            setLeadCode('');
             setUnlocked(false);
             const nextStep =
               visibleSteps(preserved).find(
