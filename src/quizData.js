@@ -297,7 +297,8 @@ export const QUESTIONS = [
     id: 'S2',
     code: 'S2',
     section: 'screening',
-    title: 'งบยิงแอดรวมทุกแพลตฟอร์มต่อเดือน',
+    title: 'งบแอดรวมทุกช่องทางต่อเดือน',
+    hint: 'นับรวมงบ Facebook, TikTok (รวม GMV Max), Shopee และทุกช่องทางรวมกันค่ะ',
     type: 'single',
     options: [
       {
@@ -811,6 +812,75 @@ export const QUESTIONS = [
     ]
   },
   {
+    id: 'T4',
+    code: 'T4',
+    facet: 'planning',
+    channelModule: 'tiktok',
+    tiktokDeepDive: true,
+    title: 'เลือกสินค้าเข้า GMV Max ยังไง',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    options: [
+      { id: 't4_1', label: 'ใส่ทุกสินค้าในร้านรวมกัน', icon: 'layers', score: 20, level: 1, callHint: 'ใส่ทุกสินค้าในร้านรวมกันใน GMV Max' },
+      { id: 't4_2', label: 'ใส่เฉพาะตัวขายดีตัวเดียว', icon: 'box', score: 50, level: 2, callHint: 'ใส่เฉพาะตัวขายดีตัวเดียวใน GMV Max' },
+      { id: 't4_3', label: 'แยกแคมเปญตามสินค้า ตั้งเป้า ROI ต่างกัน', icon: 'target', score: 75, level: 3 },
+      { id: 't4_4', label: 'แยกตามสินค้า และตัดตัวที่ไม่คุ้มออกทุกสัปดาห์', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T5',
+    code: 'T5',
+    facet: 'creative',
+    channelModule: 'tiktok',
+    tiktokDeepDive: true,
+    title: 'คลิปที่ยอดวิวดีแต่ขายไม่ได้ ทำยังไง',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    options: [
+      { id: 't5_1', label: 'ปล่อยไว้แบบเดิม', icon: 'dash', score: 20, level: 1, callHint: 'ปล่อยคลิปที่ยอดวิวดีแต่ขายไม่ได้ไว้แบบเดิม' },
+      { id: 't5_2', label: 'ลบหรือหยุดคลิป', icon: 'clock', score: 40, level: 2, callHint: 'ลบหรือหยุดคลิปที่วิวดีแต่ยังไม่ขายแทนการสลับตะกร้า' },
+      { id: 't5_3', label: 'สลับสินค้าในตะกร้าเป็นตัวที่เข้ากับคลิป', icon: 'refresh', score: 75, level: 3 },
+      { id: 't5_4', label: 'เช็กทุกสัปดาห์ สลับตะกร้า แล้วเอาคลิปที่เริ่มขายไปดันต่อ', icon: 'chart', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T6',
+    code: 'T6',
+    facet: 'creative',
+    channelModule: 'tiktok',
+    tiktokDeepDive: true,
+    title: 'เพิ่มคลิปใหม่เข้าแคมเปญ TikTok บ่อยแค่ไหน',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    options: [
+      { id: 't6_1', label: 'ไม่ได้เพิ่ม ใช้ชุดเดิม', icon: 'dash', score: 20, level: 1, callHint: 'ไม่ได้เพิ่มคลิปใหม่เข้าแคมเปญ TikTok ใช้ชุดเดิม' },
+      { id: 't6_2', label: 'นานๆ ครั้ง เมื่อยอดตก', icon: 'clock', score: 45, level: 2, callHint: 'เพิ่มคลิปใหม่เข้าแคมเปญ TikTok นานๆ ครั้งเมื่อยอดตก' },
+      { id: 't6_3', label: 'ทุกเดือน', icon: 'calendar', score: 70, level: 3 },
+      { id: 't6_4', label: 'ทุกสัปดาห์ แยกมุมขายชัดเจน', icon: 'video', score: 95, level: 4 }
+    ]
+  },
+  {
+    id: 'T7',
+    code: 'T7',
+    facet: 'planning',
+    scored: false,
+    channelModule: 'tiktok',
+    tiktokDeepDive: true,
+    title: 'ตอนนี้ใครดูแลแอด TikTok',
+    type: 'single',
+    reportIds: ['r4'],
+    reportLabel: 'Report 4 · ครีเอทีฟ',
+    options: [
+      { id: 't7_1', label: 'เจ้าของทำเอง ไม่ค่อยมีเวลา', icon: 'user', tiktokHelp: 'high' },
+      { id: 't7_2', label: 'ทีมในร้านทำ แต่ยังไม่มั่นใจ', icon: 'users', tiktokHelp: 'high' },
+      { id: 't7_3', label: 'ใช้เอเจนซีอยู่', icon: 'briefcase', tiktokHelp: 'mid' },
+      { id: 't7_4', label: 'ทำเองได้ ผลดีอยู่แล้ว', icon: 'check', tiktokHelp: 'low' }
+    ]
+  },
+  {
     id: 'SV2',
     code: 'SV2',
     facet: 'closing',
@@ -1007,6 +1077,21 @@ export const QUESTIONS = [
 
 export const QUESTION_BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
+// Report 4 — TikTok Shop Module Insights & Conditional LINE Invitation
+export const TIKTOK_REPORT_COPY = {
+  badge: 'Report 4 · ครีเอทีฟ (TikTok Shop)',
+  title: 'คำแนะนำเจาะลึกแอด TikTok Shop ของคุณ',
+  healthyNote: 'การแยกสินค้า สลับตะกร้า และเติมคลิปใหม่เข้าแคมเปญ TikTok ของคุณวางระบบไว้ดีแล้วค่ะ',
+  lowMessages: {
+    T4: 'GMV Max ที่ใส่สินค้ารวมกันทั้งร้าน มักเอางบไปลงตัวที่ขายง่ายแต่กำไรบาง แยกแคมเปญตามสินค้าจะคุมได้ว่างบไปลงตัวที่ทำกำไรจริง',
+    T5: 'คลิปที่คนดูเยอะแต่ไม่มีคนซื้อ บ่อยครั้งไม่ได้แย่ที่คลิป แต่ปักสินค้าผิดตัว ลองสลับสินค้าในตะกร้าให้ตรงกับเรื่องในคลิปก่อนจะลบทิ้ง',
+    T6: 'GMV Max ต้องมีคลิปใหม่ป้อนเข้าไปเรื่อยๆ ถ้าใช้ชุดเดิมนาน คนเห็นซ้ำจนต้นทุนต่อออเดอร์ค่อยๆ ขึ้น'
+  },
+  ctaText:
+    'อยากให้ทีม TORI ช่วยตั้ง GMV Max แยกสินค้า สลับตะกร้า และวางรอบคลิปใหม่ให้ไหมคะ ทักทีมทาง LINE ได้เลยค่ะ',
+  ctaBtnLabel: 'ทักทีมทาง LINE ให้ช่วยตั้งแอด TikTok'
+};
+
 // Single Case Study on Result Page (tailored by lowest facet, zero client names / zero exact private metrics / zero "นับเกิน")
 export const CASE_STUDIES = {
   tracking: {
@@ -1098,6 +1183,9 @@ export function getRouteContext(answers = {}) {
   const roleType = s4Opt?.roleType || 'owner';
   const channelModules = s3Opts.map((o) => o.module);
   const isTrongThang = s3Opts.some((o) => Boolean(o.isTrongThang || String(o.label || '').includes('แชท')));
+  const hasTiktok = channelModules.includes('tiktok');
+  const t1PickedId = (answers.T1 ?? [])[0] || '';
+  const usesGmvMax = t1PickedId === 't1_3' || t1PickedId === 't1_4';
 
   return {
     s1Opt,
@@ -1108,21 +1196,44 @@ export function getRouteContext(answers = {}) {
     roleType,
     channelModules,
     isTrongThang,
+    hasTiktok,
+    usesGmvMax,
     budgetMidpoint: s2Opt?.midpoint ?? 0
   };
 }
 
 export function getActiveQuestionsForFacet(facetId, ctx) {
-  const { routeTier, roleType, channelModules } = ctx;
+  const { routeTier, roleType, channelModules, hasTiktok, usesGmvMax } = ctx;
 
   if (routeTier === 'short') {
-    if (facetId === 'tracking') return [QUESTION_BY_ID.C3];
-    if (facetId === 'creative') return [QUESTION_BY_ID.C4];
+    if (facetId === 'planning') {
+      if (!hasTiktok) return [];
+      const list = [];
+      if (usesGmvMax) list.push(QUESTION_BY_ID.T4);
+      list.push(QUESTION_BY_ID.T7);
+      return list;
+    }
+    if (facetId === 'tracking') {
+      const list = [QUESTION_BY_ID.C3];
+      if (hasTiktok) list.push(QUESTION_BY_ID.T1, QUESTION_BY_ID.T2);
+      return list;
+    }
+    if (facetId === 'creative') {
+      const list = [QUESTION_BY_ID.C4];
+      if (hasTiktok) list.push(QUESTION_BY_ID.T5, QUESTION_BY_ID.T6);
+      return list;
+    }
+    if (facetId === 'closing') {
+      return hasTiktok ? [QUESTION_BY_ID.T3] : [];
+    }
     return [];
   }
 
   if (facetId === 'planning') {
-    return [QUESTION_BY_ID.C1, QUESTION_BY_ID.C2, QUESTION_BY_ID.C6];
+    const list = [QUESTION_BY_ID.C1, QUESTION_BY_ID.C2, QUESTION_BY_ID.C6];
+    if (hasTiktok && usesGmvMax) list.push(QUESTION_BY_ID.T4);
+    if (hasTiktok) list.push(QUESTION_BY_ID.T7);
+    return list;
   }
 
   if (facetId === 'tracking') {
@@ -1130,14 +1241,18 @@ export function getActiveQuestionsForFacet(facetId, ctx) {
     if (routeTier === 'full') {
       if (channelModules.includes('chat')) list.push(QUESTION_BY_ID.M1, QUESTION_BY_ID.M2);
       if (channelModules.includes('shopee')) list.push(QUESTION_BY_ID.SH1, QUESTION_BY_ID.SH2);
-      if (channelModules.includes('tiktok')) list.push(QUESTION_BY_ID.T1, QUESTION_BY_ID.T2);
-      if (channelModules.includes('service')) list.push(QUESTION_BY_ID.SV1);
+    }
+    if (hasTiktok) list.push(QUESTION_BY_ID.T1, QUESTION_BY_ID.T2);
+    if (routeTier === 'full' && channelModules.includes('service')) {
+      list.push(QUESTION_BY_ID.SV1);
     }
     return list;
   }
 
   if (facetId === 'creative') {
-    return [QUESTION_BY_ID.C4, QUESTION_BY_ID.C5];
+    const list = [QUESTION_BY_ID.C4, QUESTION_BY_ID.C5];
+    if (hasTiktok) list.push(QUESTION_BY_ID.T5, QUESTION_BY_ID.T6);
+    return list;
   }
 
   if (facetId === 'closing') {
@@ -1145,8 +1260,10 @@ export function getActiveQuestionsForFacet(facetId, ctx) {
     if (routeTier === 'full') {
       if (channelModules.includes('chat')) list.push(QUESTION_BY_ID.M3, QUESTION_BY_ID.M4);
       if (channelModules.includes('shopee')) list.push(QUESTION_BY_ID.SH3);
-      if (channelModules.includes('tiktok')) list.push(QUESTION_BY_ID.T3);
-      if (channelModules.includes('service')) list.push(QUESTION_BY_ID.SV2, QUESTION_BY_ID.SV3);
+    }
+    if (hasTiktok) list.push(QUESTION_BY_ID.T3);
+    if (routeTier === 'full' && channelModules.includes('service')) {
+      list.push(QUESTION_BY_ID.SV2, QUESTION_BY_ID.SV3);
     }
     return list;
   }
@@ -1167,10 +1284,10 @@ export function getActiveFacets(answers = {}) {
     id: fid,
     ...FACETS[fid],
     questions: getActiveQuestionsForFacet(fid, ctx)
-  })).filter((f) => f.questions.length > 0);
+  })).filter((f) => f.questions.some((q) => q.scored !== false));
 }
 
-// Builds full ordered flow including Category Interstitial steps (`interstitial:<facetId>`) for medium & full routes
+// Builds full ordered flow including Category Interstitial steps (`done_<facetId>`) and T4–T7 right after T3
 export function visibleSteps(answers = {}) {
   const ctx = getRouteContext(answers);
   const steps = [
@@ -1183,7 +1300,17 @@ export function visibleSteps(answers = {}) {
 
   const activeFacets = getActiveFacets(answers);
   activeFacets.forEach((f, idx) => {
-    steps.push(...f.questions);
+    const regularQuestions = f.questions.filter((q) => !q.tiktokDeepDive);
+    steps.push(...regularQuestions);
+
+    // Place T4 (when T1 = GMV Max), T5, T6, T7 immediately after T3 in the closing block
+    if (f.id === 'closing' && ctx.hasTiktok) {
+      if (ctx.usesGmvMax) {
+        steps.push(QUESTION_BY_ID.T4);
+      }
+      steps.push(QUESTION_BY_ID.T5, QUESTION_BY_ID.T6, QUESTION_BY_ID.T7);
+    }
+
     if (ctx.routeTier !== 'short') {
       const nextFacet = activeFacets[idx + 1] || null;
       const remainingFacets = activeFacets.length - idx - 1;
@@ -1539,8 +1666,9 @@ export function buildAllAnswersSummary(answers = {}) {
 export function computeAssessment(answers = {}) {
   const ctx = getRouteContext(answers);
   const activeFacets = getActiveFacets(answers);
+  const allCompleteNow = isAllAnswered(answers);
 
-  // Gather answered scored questions
+  // Gather answered scored questions (exclude unscored items such as T7)
   const answeredScoredItems = [];
   const scores = activeFacets.map((f) => {
     let sum = 0;
@@ -1549,9 +1677,15 @@ export function computeAssessment(answers = {}) {
     let lowestQScoreInFacet = 999;
 
     for (const q of f.questions) {
+      if (q.scored === false) continue;
       const opt = getPickedOptions(answers, q.id)[0];
-      const maxScore = Math.max(...q.options.map((o) => o.score ?? 0));
-      const val = opt?.score ?? Math.min(...q.options.map((o) => o.score ?? 20));
+      if (!opt && q.tiktokDeepDive && !allCompleteNow) {
+        continue;
+      }
+      const scoredOpts = q.options.filter((o) => typeof o.score === 'number');
+      const maxScore = scoredOpts.length > 0 ? Math.max(...scoredOpts.map((o) => o.score)) : 100;
+      const minScore = scoredOpts.length > 0 ? Math.min(...scoredOpts.map((o) => o.score)) : 20;
+      const val = opt?.score ?? minScore;
       sum += val;
       count += 1;
       answeredScoredItems.push({ qId: q.id, facetId: f.id, score: val, maxScore });
@@ -1587,12 +1721,18 @@ export function computeAssessment(answers = {}) {
 
   const potentialFacetValues = activeFacets.map((f) => {
     let sum = 0;
+    let count = 0;
     for (const q of f.questions) {
+      if (q.scored === false) continue;
       const opt = getPickedOptions(answers, q.id)[0];
-      const orig = opt?.score ?? Math.min(...q.options.map((o) => o.score ?? 20));
+      if (!opt && q.tiktokDeepDive && !allCompleteNow) continue;
+      const scoredOpts = q.options.filter((o) => typeof o.score === 'number');
+      const minScore = scoredOpts.length > 0 ? Math.min(...scoredOpts.map((o) => o.score)) : 20;
+      const orig = opt?.score ?? minScore;
       sum += upgradedMap.has(q.id) ? upgradedMap.get(q.id) : orig;
+      count += 1;
     }
-    return Math.round(sum / f.questions.length);
+    return count > 0 ? Math.round(sum / count) : 0;
   });
 
   const rawPotential =
@@ -1626,6 +1766,36 @@ export function computeAssessment(answers = {}) {
       ? `ด้าน${lowestFacet.name}ได้ ${lowestFacet.value}/100`
       : '';
 
+  let tiktokReport = null;
+  if (ctx.hasTiktok) {
+    const checkIds = ctx.usesGmvMax ? ['T4', 'T5', 'T6'] : ['T5', 'T6'];
+    const lowItems = [];
+    for (const qId of checkIds) {
+      const pickedOpt = getPickedOptions(answers, qId)[0];
+      if (pickedOpt && Number(pickedOpt.level) <= 2) {
+        lowItems.push({
+          id: qId,
+          questionTitle: QUESTION_BY_ID[qId]?.title || qId,
+          pickedLabel: pickedOpt.label,
+          level: pickedOpt.level,
+          message: TIKTOK_REPORT_COPY.lowMessages[qId]
+        });
+      }
+    }
+    const t7Opt = getPickedOptions(answers, 'T7')[0] || null;
+    const tiktokHelp = t7Opt?.tiktokHelp || null;
+    const ctaOnTop = t7Opt?.id === 't7_1' || t7Opt?.id === 't7_2';
+    tiktokReport = {
+      enabled: true,
+      usesGmvMax: ctx.usesGmvMax,
+      lowItems,
+      t7Id: t7Opt?.id || null,
+      t7Label: t7Opt?.label || '',
+      tiktokHelp,
+      ctaOnTop
+    };
+  }
+
   return {
     routeTier: ctx.routeTier,
     roleType: ctx.roleType,
@@ -1638,6 +1808,8 @@ export function computeAssessment(answers = {}) {
     secondLowestFacet,
     leakCardsToShow,
     leakPolicy,
+    tiktokReport,
+    tiktokHelp: tiktokReport?.tiktokHelp || null,
     ...gradeInfo,
     code,
     archetypeName: lowestFacet ? `จุดรั่วหลัก: ${lowestFacet.name}` : tier.name,

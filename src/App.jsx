@@ -11,6 +11,7 @@ import {
   QUESTION_BY_ID,
   REPORTS,
   SIX_REPORT_LIST,
+  TIKTOK_REPORT_COPY,
   UNLOCK_COPY,
   computeAssessment,
   computeSingleFacetLeak,
@@ -1010,6 +1011,53 @@ function LeakDetailCard({ item, rank, isPrimary, expanded, onToggle, explainSale
   );
 }
 
+function TiktokReportCard({ tiktokReport, lineUrl }) {
+  if (!tiktokReport?.enabled) return null;
+
+  const ctaBlock = (isProminentTop) => (
+    <div
+      className={isProminentTop ? 'tiktok-cta-box prominent-top' : 'tiktok-cta-box standard-bottom'}
+      data-tiktok-cta-position={isProminentTop ? 'top' : 'bottom'}
+    >
+      <p className="tiktok-cta-text">{TIKTOK_REPORT_COPY.ctaText}</p>
+      <a
+        className={isProminentTop ? 'btn btn-blue btn-full tiktok-cta-btn' : 'line-outline-cta tiktok-cta-outline'}
+        href={lineUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <b>{TIKTOK_REPORT_COPY.ctaBtnLabel}</b>
+      </a>
+    </div>
+  );
+
+  return (
+    <section className="result-card tiktok-report-card" data-tiktok-section="report-4">
+      <div className="tiktok-report-head">
+        <ReportBadgeRow reportIds={['r4']} label={TIKTOK_REPORT_COPY.badge} />
+        <h3 className="tiktok-report-title">{TIKTOK_REPORT_COPY.title}</h3>
+      </div>
+
+      {tiktokReport.ctaOnTop && ctaBlock(true)}
+
+      {tiktokReport.lowItems.length > 0 ? (
+        <ul className="tiktok-low-list">
+          {tiktokReport.lowItems.map((item) => (
+            <li key={item.id} className="tiktok-low-item" data-tiktok-low-id={item.id}>
+              <span className="tiktok-low-code">{item.id}</span>
+              <p className="tiktok-low-msg">{item.message}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="tiktok-healthy-note">{TIKTOK_REPORT_COPY.healthyNote}</p>
+      )}
+
+      {!tiktokReport.ctaOnTop && ctaBlock(false)}
+    </section>
+  );
+}
+
 // ================= Result Screen (3-Beat Graph-First Layout & Semantic Color System) =================
 
 function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadCode }) {
@@ -1166,6 +1214,11 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
             </div>
           )}
         </div>
+
+        {/* ================= Report 4: ส่วนเจาะลึกแอด TikTok Shop (เฉพาะผู้ที่เลือก TikTok Shop) ================= */}
+        {result.tiktokReport?.enabled && (
+          <TiktokReportCard tiktokReport={result.tiktokReport} lineUrl={lineUrl} />
+        )}
 
         {/* ================= จังหวะ 3: เงินที่อาจรั่ว + 6 รายงาน + ปุ่มติดต่อ ================= */}
         {lp.showMoneySection && (
@@ -1935,7 +1988,7 @@ export default function App() {
     const q = currentStep;
     const picked = answers[q.id] ?? [];
     const multiLocked = q.type === 'multi' && q.max != null && picked.length >= q.max;
-    const isScoredQuestion = Boolean(q.facet);
+    const isScoredQuestion = Boolean(q.facet) && q.scored !== false;
 
     // Compute segmented progress bar & category eyebrow
     const activeFacets = getActiveFacets(answers);
@@ -1948,6 +2001,11 @@ export default function App() {
       segCurrent = sNum;
       segTotal = 5;
       eyebrowText = `ข้อมูลธุรกิจเบื้องต้น · ข้อ ${sNum} จาก 5`;
+    } else if (q.tiktokDeepDive) {
+      const closingIdx = activeFacets.findIndex((f) => f.id === 'closing');
+      segCurrent = Math.max(1, (closingIdx >= 0 ? closingIdx : 0) + 1);
+      segTotal = Math.max(1, activeFacets.length);
+      eyebrowText = `ชุดคำถาม TikTok Shop · ${FACETS[q.facet].name}`;
     } else if (q.facet) {
       const fIdx = activeFacets.findIndex((f) => f.id === q.facet);
       segCurrent = Math.max(1, fIdx + 1);

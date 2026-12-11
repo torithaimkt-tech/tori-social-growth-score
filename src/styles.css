@@ -1212,6 +1212,106 @@ summary {
   font-size: 13.5px;
 }
 
+/* ================= Report 4: TikTok Shop Deep-Dive Card ================= */
+.tiktok-report-card {
+  text-align: left;
+  border-color: rgba(31, 111, 208, 0.26);
+  display: grid;
+  gap: 14px;
+}
+
+.tiktok-report-head {
+  display: grid;
+  gap: 6px;
+}
+
+.tiktok-report-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--tori-navy);
+}
+
+.tiktok-low-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.tiktok-low-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-left: 4px solid var(--sem-amber);
+}
+
+.tiktok-low-code {
+  font-family: 'Kanit', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tori-blue);
+  background: var(--soft-blue);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.tiktok-low-msg {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tori-navy);
+}
+
+.tiktok-healthy-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ECFDF3;
+  color: var(--sem-green);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tiktok-cta-box {
+  display: grid;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.tiktok-cta-box.prominent-top {
+  background: linear-gradient(135deg, #EEF6FF 0%, #E0EEFF 100%);
+  border: 2px solid var(--tori-blue);
+  box-shadow: 0 10px 26px -12px rgba(31, 111, 208, 0.32);
+}
+
+.tiktok-cta-box.standard-bottom {
+  background: var(--soft-blue);
+  border: 1px solid rgba(31, 111, 208, 0.22);
+}
+
+.tiktok-cta-text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--tori-navy);
+}
+
+.tiktok-cta-outline {
+  padding: 12px 16px;
+  border-radius: 999px;
+}
+
 /* ================= Beat 3: Money Leak Card + 6 Reports Grid ================= */
 .money-leak-card {
   text-align: center;
