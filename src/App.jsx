@@ -1445,7 +1445,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
   );
 }
 
-// ================= Internal Admin CRM Dashboard (/#/admin, PIN 2027) =================
+// ================= Internal Admin CRM Dashboard (/#/admin) =================
 
 function AdminDashboard({ onExit }) {
   const [pin, setPin] = useState(() => sessionStorage.getItem('tori-admin-pin') || '');
@@ -1557,7 +1557,7 @@ function AdminDashboard({ onExit }) {
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="กรอกรหัส PIN (2027)"
+                placeholder="กรอกรหัส PIN"
               />
             </label>
             {err && <p className="form-error">{err}</p>}
