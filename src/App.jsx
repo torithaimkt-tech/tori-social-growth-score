@@ -830,8 +830,9 @@ function UnlockScreen({ answers, onBack, onDone }) {
         throw new Error(data.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
       }
 
-      // data.leadId is absent for honeypot replies; deduped means this lead was already counted
-      if (data.leadId && !data.deduped) trackLead(eventId, capturedUtm);
+      // eventID = sheet lead_id, the same id the TORI Lead Hub script sends as event_id, so Meta counts one Lead.
+      // leadId is absent for honeypot replies; a deduped reply repeats the first id, so resending it is safe.
+      if (data.leadId) trackLead(data.leadId, capturedUtm);
       resetQuizRound();
 
       safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanForm));
