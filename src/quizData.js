@@ -31,7 +31,9 @@ export const BRAND_META = {
   prefilled: (n) => `ระบบกรอกคำตอบเบื้องต้นให้แล้ว ${n} ข้อ ตอบต่ออีกไม่กี่ข้อก็ดูผลวิเคราะห์ได้เลยค่ะ`,
   resultTitle: 'ผลวิเคราะห์การตลาดของ ',
   disclaimer: 'นี่คือการวิเคราะห์เบื้องต้นจากคำตอบของคุณ ต้องดูข้อมูลจริงของธุรกิจจึงจะแม่นยำ',
-  footer: '© 2027 TORI Marketing (บริษัท ดิจิสท์ ฮับ จำกัด) · TORI Performance Marketing & Ads Automation'
+  cookieNotice:
+    'เว็บไซต์นี้ใช้คุกกี้และ Meta Pixel เพื่อวัดผลและปรับโฆษณาบน Facebook และ Instagram',
+  footer: '© 2026 TORI Marketing (บริษัท ดิจิสท์ ฮับ จำกัด) · TORI Performance Marketing & Ads Automation'
 };
 
 export const CONTACT_INFO = {

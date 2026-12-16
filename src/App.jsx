@@ -22,6 +22,7 @@ import {
   realQuestions,
   visibleSteps
 } from './quizData';
+import { initMetaPixel, resetQuizRound, trackLead, trackStartQuiz } from './metaPixel';
 
 const STORAGE_ANSWERS = 'tori-ads-answers-v3';
 const STORAGE_UNLOCKED = 'tori-ads-unlocked-v3';
@@ -32,6 +33,7 @@ const STORAGE_LANDING_URL = 'tori-ads-landing-url-v3';
 const STORAGE_UTM = 'tori-ads-utm-v3';
 const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v3';
 const STORAGE_PREFILLED = 'tori-ads-prefilled-v3';
+const STORAGE_COOKIE_NOTICE = 'tori-ads-cookie-notice';
 
 const safeStorage = {
   get(key) {
@@ -827,6 +829,10 @@ function UnlockScreen({ answers, onBack, onDone }) {
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งนะคะ');
       }
+
+      // data.leadId is absent for honeypot replies; deduped means this lead was already counted
+      if (data.leadId && !data.deduped) trackLead(eventId, capturedUtm);
+      resetQuizRound();
 
       safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanForm));
       // Keep submitting=true while unmounting & transitioning atomically to ResultScreen
@@ -1872,6 +1878,25 @@ function AdminDashboard({ onExit }) {
 
 // ================= Main Application Root =================
 
+function CookieNotice() {
+  const [hidden, setHidden] = useState(() => safeStorage.get(STORAGE_COOKIE_NOTICE) === '1');
+  if (hidden) return null;
+  return (
+    <div className="cookie-notice" role="region" aria-label="การใช้คุกกี้">
+      <p>{BRAND_META.cookieNotice}</p>
+      <button
+        type="button"
+        onClick={() => {
+          safeStorage.set(STORAGE_COOKIE_NOTICE, '1');
+          setHidden(true);
+        }}
+      >
+        รับทราบ
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const [route, navigate] = useHashRoute();
   const [answers, setAnswers] = useState(loadSavedAnswers);
@@ -1890,6 +1915,11 @@ export default function App() {
       })
       .catch(() => {});
   }, []);
+
+  const isAdminRoute = route.startsWith('admin');
+  useEffect(() => {
+    if (!isAdminRoute) initMetaPixel(publicCfg.metaPixelId);
+  }, [publicCfg.metaPixelId, isAdminRoute]);
 
   useEffect(() => {
     safeStorage.set(STORAGE_ANSWERS, JSON.stringify(answers));
@@ -1949,6 +1979,7 @@ export default function App() {
   };
 
   const handleRestart = () => {
+    resetQuizRound();
     setAnswers({});
     safeStorage.set(STORAGE_PREFILLED, null);
     safeStorage.set(STORAGE_DIRECT_PHONE, null);
@@ -2224,6 +2255,7 @@ export default function App() {
           className="btn btn-blue rise"
           style={delayVar(3)}
           onClick={() => {
+            trackStartQuiz();
             const preserved = Object.fromEntries(
               Object.entries(answers).filter(([k]) => prefilledIds.includes(k))
             );
@@ -2261,6 +2293,7 @@ export default function App() {
         </div>
 
         <footer className="footer">{BRAND_META.footer}</footer>
+        <CookieNotice />
       </main>
     </>
   );

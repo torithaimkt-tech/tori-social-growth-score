@@ -17,6 +17,9 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3080);
 const ADMIN_PIN = String(process.env.ADMIN_PIN || '2027').trim();
 const PUBLIC_LINE_OA = String(process.env.PUBLIC_LINE_OA || '@torimkt').trim();
+const META_PIXEL_ID = /^\d{10,20}$/.test(String(process.env.META_PIXEL_ID || '').trim())
+  ? String(process.env.META_PIXEL_ID).trim()
+  : '';
 const DIRECT_SALES_PHONE = String(process.env.DIRECT_SALES_PHONE || '065-359-9189').trim();
 const DEFAULT_GOOGLE_SHEET_ID = '11tE9y-GzTYLNo7SZdKNv8suWYdARH1lGW3IFMhklA-Y';
 const GOOGLE_SHEET_ID = String(process.env.GOOGLE_SHEET_ID || DEFAULT_GOOGLE_SHEET_ID).trim();
@@ -350,7 +353,7 @@ async function appendRowToLeadsSheetOnce(rowValues, forceTokenRefresh = false) {
     throw new Error('GOOGLE_SHEET_ID is empty');
   }
   const token = await getGoogleSheetsAccessToken(forceTokenRefresh);
-  const rangeParam = encodeURIComponent("'Leads'!A:V");
+  const rangeParam = encodeURIComponent("'Leads'!A:W");
   const appendUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(GOOGLE_SHEET_ID)}/values/${rangeParam}:append?valueInputOption=RAW`;
   const payload = JSON.stringify({
     majorDimension: 'ROWS',
@@ -370,7 +373,7 @@ async function appendRowToLeadsSheetOnce(rowValues, forceTokenRefresh = false) {
   return true;
 }
 
-// Non-blocking append to 'Leads'!A:V with exactly 1 automatic retry on failure
+// Non-blocking append to 'Leads'!A:W with exactly 1 automatic retry on failure
 async function appendLeadToGoogleSheetWithRetry(rowValues) {
   try {
     await appendRowToLeadsSheetOnce(rowValues, false);
@@ -386,6 +389,20 @@ async function appendLeadToGoogleSheetWithRetry(rowValues) {
       return false;
     }
   }
+}
+
+// Sheet "Field Guide" column W. utm_source wins; fbclid means Facebook; anything else is 'other',
+// so visitors without an ad marker are never signalled to Meta.
+function leadSource(utm, landingPageUrl) {
+  let params = new URLSearchParams();
+  try {
+    params = new URL(landingPageUrl).searchParams;
+  } catch {
+    // no landing URL
+  }
+  const source = String(utm?.utm_source || params.get('utm_source') || '').trim().toLowerCase();
+  if (source) return source === 'fb' ? 'facebook' : source === 'ig' ? 'instagram' : source.slice(0, 40);
+  return utm?.fbclid || params.get('fbclid') ? 'facebook' : 'other';
 }
 
 function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers, calc, fbp, fbc, clientIp, userAgent, landingPageUrl, utm }) {
@@ -405,7 +422,7 @@ function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers,
     }
   }
 
-  // Exact Columns A–V (22 columns, never write Column W onward)
+  // Exact Columns A–W (23 columns, never write Column X onward: sheet formulas and sales fields)
   return [
     leadId,                                                    // A: lead_id (TORI-XXXXXX)
     submittedAt,                                               // B: submitted_at (YYYY-MM-DD HH:mm Thai time)
@@ -428,7 +445,8 @@ function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers,
     userAgent || '',                                           // S: user_agent
     landingPageUrl || '',                                      // T: page_url (full first landing URL incl. ?fbclid=...)
     utmCampaign,                                               // U: utm_campaign
-    utmContent                                                 // V: utm_content
+    utmContent,                                                // V: utm_content
+    leadSource(utm, landingPageUrl)                            // W: lead_source (sheet signals Meta only for facebook/instagram)
   ];
 }
 
@@ -594,7 +612,7 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       lineOaId: PUBLIC_LINE_OA,
-      metaPixelId: ''
+      metaPixelId: META_PIXEL_ID
     });
   }
 
