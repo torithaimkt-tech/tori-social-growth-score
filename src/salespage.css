@@ -1,0 +1,926 @@
+:root {
+  --sp-bg: #EEF6FB;
+  --sp-white: #FFFFFF;
+  --sp-navy: #102B52;
+  --sp-navy-soft: #2B456B;
+  --sp-blue: #1F6FD0;
+  --sp-blue-dark: #1659AC;
+  --sp-orange-graph-only: #EA580C;
+  --sp-border: rgba(16, 43, 82, 0.12);
+  --sp-border-strong: rgba(31, 111, 208, 0.34);
+  --sp-shadow: 0 10px 28px -14px rgba(16, 43, 82, 0.12);
+  --sp-shadow-btn: 0 10px 24px -8px rgba(22, 89, 172, 0.38);
+  --sp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--sp-bg);
+  color: var(--sp-navy);
+  font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+li,
+summary {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+.sp-heading-font {
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  color: var(--sp-navy);
+}
+
+a,
+button,
+input,
+summary {
+  touch-action: manipulation;
+  font-family: inherit;
+}
+
+.sp-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EEF6FB 260px, #EEF6FB 100%);
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
+
+.sp-page.has-cookie-space {
+  padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+}
+
+.sp-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ================= Section 1: Hero (First Screen) ================= */
+.sp-hero {
+  padding: 16px 0 22px;
+}
+
+.sp-brand-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-border);
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.sp-brand-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.sp-brand-label {
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-navy);
+  letter-spacing: -0.01em;
+}
+
+.sp-hero-title {
+  margin: 0 0 10px;
+  font-size: clamp(23px, 5.8vw, 34px);
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sp-hero-subtext {
+  margin: 0 0 16px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--sp-navy);
+}
+
+/* Primary Capsule Button (#1F6FD0 -> #1659AC, strictly NO orange on buttons) */
+.sp-cta-wrap {
+  margin: 0 0 18px;
+}
+
+.sp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--sp-blue) 0%, var(--sp-blue-dark) 100%);
+  color: var(--sp-white);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: var(--sp-shadow-btn);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sp-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.sp-btn-primary:active {
+  transform: translateY(0);
+}
+
+.sp-under-cta {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--sp-navy-soft);
+  text-align: center;
+}
+
+/* Hero Graph / Video Box */
+.sp-hero-media-card {
+  background: var(--sp-white);
+  border: 1px solid var(--sp-border);
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-graph-title {
+  margin: 0 0 8px;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-navy);
+}
+
+.sp-svg-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.sp-graph-disclaimer {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--sp-navy-soft);
+  text-align: right;
+}
+
+/* Hero 2-Line Divergence Animation (0.95s play-once) */
+.sp-line-draw {
+  stroke-dasharray: 380;
+  stroke-dashoffset: 380;
+}
+
+.sp-anim-ready .sp-line-draw {
+  transition: stroke-dashoffset 0.95s var(--sp-ease);
+  stroke-dashoffset: 0;
+}
+
+.sp-gap-fade {
+  opacity: 0;
+}
+
+.sp-anim-ready .sp-gap-fade {
+  transition: opacity 0.45s ease 0.55s;
+  opacity: 1;
+}
+
+/* Hero Video Player (VSL Top Prompt Bar + Floating Unmute Overlay Inside Video) */
+.sp-vsl-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--sp-navy);
+  color: var(--sp-white);
+  border-radius: 12px 12px 0 0;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.sp-video-box {
+  position: relative;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  background: #E3EEF8;
+  cursor: pointer;
+}
+
+.sp-video-el {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.sp-video-floating-unmute {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(16, 43, 82, 0.84);
+  backdrop-filter: blur(6px);
+  color: var(--sp-white);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(16, 43, 82, 0.24);
+}
+
+.sp-video-sub {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: var(--sp-bg);
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--sp-navy);
+  min-height: 54px;
+}
+
+/* ================= Single Scroll-Connected Spine (Stories 1..4 -> Closing) ================= */
+.sp-spine-stream {
+  position: relative;
+  padding-left: 20px;
+  margin-top: 6px;
+}
+
+.sp-spine-track {
+  position: absolute;
+  left: 5px;
+  top: 18px;
+  bottom: 24px;
+  width: 2px;
+  background: rgba(31, 111, 208, 0.16);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sp-spine-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--sp-blue);
+  transform-origin: top;
+  transform: scaleY(var(--spine-progress, 0.25));
+  transition: transform 0.75s var(--sp-ease);
+}
+
+/* ================= Story Card (Exact Order: Question > Small Photo > Graph > Teach > Check > TORI Does) ================= */
+.sp-story-section {
+  position: relative;
+  margin-bottom: 22px;
+}
+
+.sp-story-dot {
+  position: absolute;
+  left: -20px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sp-white);
+  border: 2.5px solid var(--sp-blue);
+  z-index: 2;
+}
+
+.sp-story-dot.is-reached {
+  background: var(--sp-blue);
+}
+
+.sp-story-card {
+  background: var(--sp-white);
+  border: 1px solid var(--sp-border);
+  border-radius: 18px;
+  padding: 18px 16px;
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-story-eyebrow {
+  margin: 0 0 4px;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-blue);
+}
+
+.sp-story-question {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 5.2vw, 26px);
+  line-height: 1.34;
+  font-weight: 700;
+}
+
+/* Compact Realistic Photo (Graph remains primary visual) */
+.sp-story-photo-wrap {
+  margin: 0 0 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--sp-border);
+  background: var(--sp-bg);
+  height: 138px;
+}
+
+.sp-story-photo-pending {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--sp-navy-soft);
+  background: linear-gradient(135deg, #EEF6FB 0%, #E3EFF9 100%);
+}
+
+.sp-story-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Story Graph Container */
+.sp-story-graph-box {
+  margin: 0 0 14px;
+  padding: 12px 12px 10px;
+  background: #F7FBFE;
+  border: 1px solid rgba(31, 111, 208, 0.16);
+  border-radius: 14px;
+}
+
+.sp-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--sp-navy);
+}
+
+.sp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Story 1: Order Dots Traveling Right -> Left (0.9s play-once) */
+.sp-order-dot-counted {
+  transform: translateX(0);
+}
+
+.sp-anim-ready .sp-order-dot-counted {
+  transition: transform 0.92s var(--sp-ease);
+  transform: translateX(-164px);
+}
+
+.sp-order-dot-missed {
+  transform: translateX(0);
+}
+
+.sp-anim-ready .sp-order-dot-missed {
+  transition: transform 0.78s var(--sp-ease);
+  transform: translateX(-82px);
+}
+
+.sp-missed-marker {
+  opacity: 0;
+}
+
+.sp-anim-ready .sp-missed-marker {
+  transition: opacity 0.35s ease 0.65s;
+  opacity: 1;
+}
+
+/* Story 2: Rank Swap Animation (0.85s play-once) */
+.sp-rank-row {
+  transition: transform 0.85s var(--sp-ease);
+}
+
+/* Story 3: Chat Funnel Bars (0.9s play-once) */
+.sp-funnel-bar-fill {
+  transform-origin: left center;
+  transform: scaleX(0.18);
+}
+
+.sp-anim-ready .sp-funnel-bar-fill {
+  transition: transform 0.9s var(--sp-ease);
+  transform: scaleX(1);
+}
+
+/* Teach (<= 3 lines) + Subtle Ice-Blue Marker Highlight */
+.sp-teach-text {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.58;
+  color: var(--sp-navy);
+}
+
+.sp-blue-mark {
+  background: linear-gradient(transparent 56%, #D7EAFA 56%);
+  color: var(--sp-navy);
+  font-weight: 600;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.sp-calc-micro-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--sp-blue);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Prominent "ลองเช็ก" Callout (2nd most prominent element after headline per brief) */
+.sp-check-callout {
+  margin: 0 0 14px;
+  padding: 14px 14px 14px 15px;
+  background: var(--sp-bg);
+  border: 1.5px solid var(--sp-border-strong);
+  border-left: 5px solid var(--sp-blue);
+  border-radius: 14px;
+}
+
+.sp-check-heading {
+  margin: 0 0 4px;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sp-blue);
+}
+
+.sp-check-prompt {
+  margin: 0;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 18px;
+  line-height: 1.42;
+  font-weight: 600;
+  color: var(--sp-navy);
+}
+
+/* Interactive Local Calculator */
+.sp-calc-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(16, 43, 82, 0.18);
+}
+
+.sp-calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sp-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-calc-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-navy);
+  line-height: 1.35;
+}
+
+.sp-calc-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(16, 43, 82, 0.22);
+  background: var(--sp-white);
+  color: var(--sp-navy);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sp-calc-input:focus {
+  outline: none;
+  border-color: var(--sp-blue);
+  box-shadow: 0 0 0 3px rgba(31, 111, 208, 0.14);
+}
+
+.sp-calc-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sp-white);
+  border: 1px solid rgba(31, 111, 208, 0.28);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sp-navy);
+}
+
+.sp-calc-result strong {
+  color: var(--sp-blue);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 20px;
+}
+
+.sp-calc-note {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--sp-navy-soft);
+}
+
+/* ที่ TORI ทำ */
+.sp-tori-does {
+  padding: 12px 14px;
+  background: #F8FAFC;
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.58;
+  color: var(--sp-navy);
+}
+
+.sp-tori-does-label {
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-weight: 700;
+  color: var(--sp-navy);
+  margin-right: 6px;
+}
+
+.sp-term-explain {
+  color: var(--sp-navy-soft);
+}
+
+.sp-story-cta-gap {
+  margin-top: 16px;
+}
+
+/* ================= Section 5.5: Result Preview ================= */
+.sp-section-card {
+  background: var(--sp-white);
+  border: 1px solid var(--sp-border);
+  border-radius: 18px;
+  padding: 20px 16px;
+  margin-bottom: 22px;
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-section-title {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 5vw, 26px);
+  line-height: 1.34;
+  font-weight: 700;
+}
+
+.sp-clean-bullets {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.sp-clean-bullets li {
+  margin-bottom: 6px;
+}
+
+.sp-phone-mockup {
+  position: relative;
+  max-width: 340px;
+  margin: 0 auto 14px;
+  padding: 16px 14px;
+  background: var(--sp-bg);
+  border: 2px solid rgba(16, 43, 82, 0.16);
+  border-radius: 24px;
+}
+
+.sp-sample-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sp-navy);
+  color: var(--sp-white);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sp-phone-inner {
+  background: var(--sp-white);
+  border-radius: 16px;
+  padding: 14px 12px;
+  border: 1px solid var(--sp-border);
+}
+
+.sp-mapping-note {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--sp-navy-soft);
+}
+
+/* ================= Section 6: 2-Column Line-Icon Scope ================= */
+.sp-scope-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sp-scope-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px;
+  background: var(--sp-bg);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.sp-scope-icon {
+  color: var(--sp-blue);
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.sp-budget-note {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--sp-bg);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-navy);
+}
+
+/* ================= Section 8: Closing, FAQ & Legal Footer ================= */
+.sp-line-secondary-link {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  color: var(--sp-blue);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sp-faq-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp-faq-item {
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  background: var(--sp-bg);
+  padding: 12px 14px;
+}
+
+.sp-faq-item summary {
+  cursor: pointer;
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--sp-navy);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.sp-faq-item summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--sp-blue);
+  font-weight: 700;
+}
+
+.sp-faq-item[open] summary::after {
+  content: '−';
+}
+
+.sp-faq-answer {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--sp-navy);
+}
+
+.sp-footer {
+  margin-top: 20px;
+  padding: 16px 0 12px;
+  border-top: 1px solid var(--sp-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--sp-navy-soft);
+}
+
+.sp-footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+.sp-footer-links a {
+  color: var(--sp-navy);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ================= Mobile Sticky Bottom CTA Bar (Never covers content) ================= */
+.sp-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--sp-border);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 24px rgba(16, 43, 82, 0.08);
+}
+
+.sp-sticky-inner {
+  max-width: 648px;
+  margin: 0 auto;
+}
+
+/* Cookie Notice (Identical dark-navy pill style as score.digisthub.com) */
+.sp-cookie-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 45;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--sp-navy);
+  color: var(--sp-white);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(16, 43, 82, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sp-cookie-bar.above-sticky {
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+.sp-cookie-bar p {
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--sp-white);
+}
+
+.sp-cookie-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--sp-white);
+  color: var(--sp-navy);
+  font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Responsive Desktop / Tablet Adjustments (768px & 1440px) */
+@media (min-width: 768px) {
+  .sp-container {
+    max-width: 720px;
+    padding: 0 24px;
+  }
+
+  .sp-hero {
+    padding: 28px 0 28px;
+  }
+
+  .sp-story-card,
+  .sp-section-card {
+    padding: 24px 24px;
+  }
+
+  .sp-story-photo-wrap {
+    height: 184px;
+  }
+
+  .sp-sticky-bar {
+    display: none;
+  }
+
+  .sp-page {
+    padding-bottom: 40px;
+  }
+
+  .sp-page.has-cookie-space {
+    padding-bottom: 96px;
+  }
+
+  .sp-cookie-bar.above-sticky {
+    bottom: 16px;
+  }
+}
+
+/* Respect Reduced Motion Preference: Instant final state, no animations */
+@media (prefers-reduced-motion: reduce) {
+  .sp-line-draw {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .sp-gap-fade,
+  .sp-missed-marker {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .sp-order-dot-counted {
+    transform: translateX(-182px) !important;
+    transition: none !important;
+  }
+
+  .sp-order-dot-missed {
+    transform: translateX(-92px) !important;
+    transition: none !important;
+  }
+
+  .sp-funnel-bar-fill {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+
+  .sp-spine-fill,
+  .sp-rank-row {
+    transition: none !important;
+  }
+}

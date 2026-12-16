@@ -29,6 +29,7 @@ const NOTIFY_ALL_GRADES = String(process.env.NOTIFY_ALL_GRADES || 'true').toLowe
 
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
+const FUNNEL_STATS_FILE = path.join(DATA_DIR, 'funnel_stats.json');
 const LINE_NOTIFY_CONFIG_FILE = path.join(DATA_DIR, 'line_notify_config.json');
 const LOCAL_SERVICE_ACCOUNT_FILE = path.join(DATA_DIR, 'service-account.json');
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -36,6 +37,47 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+const VALID_FUNNEL_STEPS = ['visit', 'start', 'midway', 'unlock_view', 'lead', 'click_contact'];
+const recentFunnelKeys = new Set();
+
+function emptyFunnelBucket() {
+  return { visit: 0, start: 0, midway: 0, unlock_view: 0, lead: 0, click_contact: 0 };
+}
+
+function readFunnelStats() {
+  try {
+    if (!fs.existsSync(FUNNEL_STATS_FILE)) {
+      return { all: emptyFunnelBucket(), salespage: emptyFunnelBucket() };
+    }
+    const parsed = JSON.parse(fs.readFileSync(FUNNEL_STATS_FILE, 'utf8'));
+    return {
+      all: { ...emptyFunnelBucket(), ...(parsed?.all || {}) },
+      salespage: { ...emptyFunnelBucket(), ...(parsed?.salespage || {}) }
+    };
+  } catch {
+    return { all: emptyFunnelBucket(), salespage: emptyFunnelBucket() };
+  }
+}
+
+function recordFunnelStep({ sid, step, fromSalespage }) {
+  if (!VALID_FUNNEL_STEPS.includes(step)) return;
+  const cleanSid = String(sid || '').replace(/[^\w-]/g, '').slice(0, 64);
+  if (!cleanSid) return;
+  const dedupeKey = `${cleanSid}:${step}`;
+  if (recentFunnelKeys.has(dedupeKey)) return;
+  if (recentFunnelKeys.size > 8000) {
+    recentFunnelKeys.clear();
+  }
+  recentFunnelKeys.add(dedupeKey);
+
+  const stats = readFunnelStats();
+  stats.all[step] = Number(stats.all[step] || 0) + 1;
+  if (fromSalespage) {
+    stats.salespage[step] = Number(stats.salespage[step] || 0) + 1;
+  }
+  fs.writeFileSync(FUNNEL_STATS_FILE, JSON.stringify(stats, null, 2), 'utf8');
 }
 
 function readLineNotifyConfig() {
@@ -375,6 +417,9 @@ async function appendRowToLeadsSheetOnce(rowValues, forceTokenRefresh = false) {
 
 // Non-blocking append to 'Leads'!A:W with exactly 1 automatic retry on failure
 async function appendLeadToGoogleSheetWithRetry(rowValues) {
+  if (String(process.env.DISABLE_SHEETS_SYNC || '').toLowerCase() === 'true') {
+    return false;
+  }
   try {
     await appendRowToLeadsSheetOnce(rowValues, false);
     return true;
@@ -575,7 +620,8 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4'
 };
 
 function serveStaticFile(res, filePath) {
@@ -614,6 +660,21 @@ const server = http.createServer(async (req, res) => {
       lineOaId: PUBLIC_LINE_OA,
       metaPixelId: META_PIXEL_ID
     });
+  }
+
+  // Anonymous non-PII micro-funnel event endpoint (before PDPA consent)
+  if (pathname === '/api/funnel-event' && req.method === 'POST') {
+    try {
+      const body = await parseJsonBody(req, 16_000);
+      recordFunnelStep({
+        sid: body.sid,
+        step: String(body.step || '').trim(),
+        fromSalespage: Boolean(body.fromSalespage)
+      });
+    } catch {
+      // ignore malformed pings
+    }
+    return sendJson(res, 200, { ok: true });
   }
 
   // LINE Webhook for มินมิน🎀 (@599fgktd)
@@ -866,6 +927,10 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, leads: readLeads() });
     }
 
+    if (pathname === '/api/admin/funnel-stats' && req.method === 'GET') {
+      return sendJson(res, 200, { ok: true, stats: readFunnelStats() });
+    }
+
     if (pathname === '/api/admin/import-leads' && req.method === 'POST') {
       const body = await parseJsonBody(req, 2_000_000);
       const incoming = Array.isArray(body.leads) ? body.leads : [];
@@ -984,9 +1049,13 @@ const server = http.createServer(async (req, res) => {
         'โน้ตเปิดสายโทร',
         'สิ่งที่ต้องทำต่อ',
         'สถานะติดตาม',
+        'Ref',
         'UTM_Source',
+        'UTM_Medium',
         'UTM_Campaign',
         'UTM_Content',
+        'UTM_Term',
+        'UTM_ID',
         'fbclid'
       ];
       const rows = leads.map((l) => {
@@ -1021,9 +1090,13 @@ const server = http.createServer(async (req, res) => {
           a.callNoteReason || '',
           a.followUp,
           l.status,
+          l.utm?.ref || '',
           l.utm?.utm_source || '',
+          l.utm?.utm_medium || '',
           l.utm?.utm_campaign || '',
           l.utm?.utm_content || '',
+          l.utm?.utm_term || '',
+          l.utm?.utm_id || '',
           l.utm?.fbclid || ''
         ]
           .map(csvEscape)
@@ -1038,6 +1111,93 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (pathname === '/privacy' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(`<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>นโยบายความเป็นส่วนตัว | บริษัท ดิจิสท์ ฮับ จำกัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body{margin:0;background:#EEF6FB;color:#102B52;font-family:'Noto Sans Thai',sans-serif;font-size:16px;line-height:1.65;padding:24px 16px}
+    main{max-width:680px;margin:0 auto;background:#FFFFFF;border-radius:18px;padding:24px 20px;border:1px solid rgba(16,43,82,.12)}
+    h1,h2{font-family:'Prompt','Noto Sans Thai',sans-serif;color:#102B52}
+    h1{font-size:24px;margin:0 0 8px}
+    h2{font-size:18px;margin:20px 0 6px}
+    a{color:#1F6FD0}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>นโยบายความเป็นส่วนตัว</h1>
+    <p>ใช้กับเว็บไซต์ check.digisthub.com, score.digisthub.com และบริการของ บริษัท ดิจิสท์ ฮับ จำกัด (แบรนด์ TORI)</p>
+    <h2>1. ข้อมูลที่เราเก็บ</h2>
+    <p>หน้าข้อมูลความรู้ (check.digisthub.com) ใช้คุกกี้และ Meta Pixel เพื่อวัดผลการเข้าชมและปรับปรุงโฆษณา ส่วนช่องคำนวณตัวเลขบนหน้าเว็บทำงานในอุปกรณ์ของคุณโดยไม่ส่งและไม่บันทึกข้อมูลเข้าเซิร์ฟเวอร์ เมื่อคุณทำแบบประเมินต่อที่ score.digisthub.com และกดยินยอมส่งข้อมูล ระบบจะเก็บชื่อ เบอร์โทรศัพท์ LINE ID ลิงก์เพจ/ชื่อแบรนด์ และคำตอบของคุณ</p>
+    <h2>2. วัตถุประสงค์การใช้ข้อมูล</h2>
+    <p>เพื่อแสดงผลวิเคราะห์คะแนนระบบแอด ประเมินจุดที่ควรแก้ไข และให้ทีมที่ปรึกษาของบริษัทติดต่อให้คำแนะนำตามความยินยอมของคุณ เราไม่ขาย ไม่ให้เช่า และไม่เปิดเผยข้อมูลส่วนบุคคลของคุณให้บุคคลภายนอกเพื่อการโฆษณาของธุรกิจอื่น</p>
+    <h2>3. การเก็บรักษาและสิทธิ์ตามกฎหมาย PDPA</h2>
+    <p>ข้อมูลถูกเก็บรักษาบนระบบที่มีการจำกัดสิทธิ์เข้าถึงไม่เกิน 24 เดือน คุณสามารถขอเข้าถึง แก้ไข ลบข้อมูล หรือถอนความยินยอมได้ทุกเมื่อตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</p>
+    <h2>4. ช่องทางติดต่อผู้ควบคุมข้อมูล</h2>
+    <p>บริษัท ดิจิสท์ ฮับ จำกัด (เลขทะเบียนนิติบุคคล 0125559023620)<br/>999/71 หมู่ที่ 2 ตำบลศีรษะจรเข้น้อย อำเภอบางเสาธง จังหวัดสมุทรปราการ 10570<br/>อีเมล: <a href="mailto:contact@digisthub.com">contact@digisthub.com</a> · LINE: @torimkt</p>
+    <p style="margin-top:24px"><a href="/">← กลับหน้าหลัก</a> · <a href="/terms">ข้อกำหนดการใช้งาน</a></p>
+  </main>
+</body>
+</html>`);
+  }
+
+  if (pathname === '/terms' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(`<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>ข้อกำหนดการใช้งาน | บริษัท ดิจิสท์ ฮับ จำกัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body{margin:0;background:#EEF6FB;color:#102B52;font-family:'Noto Sans Thai',sans-serif;font-size:16px;line-height:1.65;padding:24px 16px}
+    main{max-width:680px;margin:0 auto;background:#FFFFFF;border-radius:18px;padding:24px 20px;border:1px solid rgba(16,43,82,.12)}
+    h1,h2{font-family:'Prompt','Noto Sans Thai',sans-serif;color:#102B52}
+    h1{font-size:24px;margin:0 0 8px}
+    h2{font-size:18px;margin:20px 0 6px}
+    a{color:#1F6FD0}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ข้อกำหนดการใช้งาน</h1>
+    <p>ใช้กับเว็บไซต์ check.digisthub.com และ score.digisthub.com ของ บริษัท ดิจิสท์ ฮับ จำกัด</p>
+    <h2>1. ขอบเขตข้อมูลและผลประเมิน</h2>
+    <p>เนื้อหา กราฟตัวอย่าง ช่องคำนวณเบื้องต้น และผลคะแนนแบบประเมินจัดทำขึ้นเพื่อให้ความรู้และใช้ประเมินระบบโฆษณาเบื้องต้นจากข้อมูลที่ผู้ใช้นำเข้าเท่านั้น ไม่ใช่การรับประกันยอดขายหรือผลลัพธ์ทางการเงิน การวิเคราะห์ที่แม่นยำต้องตรวจสอบจากข้อมูลจริงของธุรกิจ</p>
+    <h2>2. การใช้งานอย่างเหมาะสม</h2>
+    <p>ผู้ใช้ตกลงใช้เว็บไซต์ตามกฎหมายที่เกี่ยวข้องและข้อกำหนดของแพลตฟอร์มโฆษณา ห้ามคัดลอก ดัดแปลง หรือใช้ระบบอัตโนมัติรบกวนการทำงานของเว็บไซต์</p>
+    <h2>3. การปรับปรุงข้อกำหนดและช่องทางติดต่อ</h2>
+    <p>บริษัท ดิจิสท์ ฮับ จำกัด อาจปรับปรุงเนื้อหาหรือข้อกำหนดการใช้งานตามความเหมาะสม ติดต่อสอบถามได้ที่ <a href="mailto:contact@digisthub.com">contact@digisthub.com</a> หรือ LINE @torimkt</p>
+    <p style="margin-top:24px"><a href="/">← กลับหน้าหลัก</a> · <a href="/privacy">นโยบายความเป็นส่วนตัว</a></p>
+  </main>
+</body>
+</html>`);
+  }
+
+  const hostHeader = String(req.headers.host || '').toLowerCase();
+  const isCheckSubdomain = hostHeader.startsWith('check.');
+  const isSalespagePreviewPath = pathname === '/salespage' || pathname === '/salespage/';
+
+  if (isSalespagePreviewPath || (isCheckSubdomain && (pathname === '/' || pathname === ''))) {
+    const distSalespage = path.join(DIST_DIR, 'salespage.html');
+    if (fs.existsSync(distSalespage)) {
+      return serveStaticFile(res, distSalespage);
+    }
+  }
+
   const cleanRel = decodeURIComponent(pathname).replace(/^\/+/, '');
   const candidateDist = path.join(DIST_DIR, cleanRel || 'index.html');
   if (cleanRel && candidateDist.startsWith(DIST_DIR) && fs.existsSync(candidateDist) && fs.statSync(candidateDist).isFile()) {
@@ -1047,6 +1207,13 @@ const server = http.createServer(async (req, res) => {
   const candidatePub = path.join(PUBLIC_DIR, cleanRel);
   if (cleanRel && candidatePub.startsWith(PUBLIC_DIR) && fs.existsSync(candidatePub) && fs.statSync(candidatePub).isFile()) {
     return serveStaticFile(res, candidatePub);
+  }
+
+  if (isCheckSubdomain) {
+    const distSalespage = path.join(DIST_DIR, 'salespage.html');
+    if (fs.existsSync(distSalespage)) {
+      return serveStaticFile(res, distSalespage);
+    }
   }
 
   const distIndex = path.join(DIST_DIR, 'index.html');

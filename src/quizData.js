@@ -1289,6 +1289,9 @@ export function getActiveFacets(answers = {}) {
   })).filter((f) => f.questions.some((q) => q.scored !== false));
 }
 
+// Interstitial pacing mode: 'midway_only' keeps 1 high-impact summary after Facet 2 and uses inline guide banners elsewhere
+export const INTERSTITIAL_MODE = 'midway_only';
+
 // Builds full ordered flow including Category Interstitial steps (`done_<facetId>`) and T4–T7 right after T3
 export function visibleSteps(answers = {}) {
   const ctx = getRouteContext(answers);
@@ -1313,7 +1316,12 @@ export function visibleSteps(answers = {}) {
       steps.push(QUESTION_BY_ID.T5, QUESTION_BY_ID.T6, QUESTION_BY_ID.T7);
     }
 
-    if (ctx.routeTier !== 'short') {
+    const shouldInsertInterstitial =
+      ctx.routeTier !== 'short' &&
+      (INTERSTITIAL_MODE === 'every_facet' ||
+        (INTERSTITIAL_MODE === 'midway_only' && idx === 1));
+
+    if (shouldInsertInterstitial) {
       const nextFacet = activeFacets[idx + 1] || null;
       const remainingFacets = activeFacets.length - idx - 1;
       steps.push({
@@ -1333,6 +1341,38 @@ export function visibleSteps(answers = {}) {
   }
 
   return steps;
+}
+
+// Inline 1-line consultant guide banner shown only at natural section transitions & final question
+export function getQuestionGuideNote(question, answers = {}) {
+  if (!question || question.type === 'interstitial') return null;
+  const qs = realQuestions(answers);
+  const idx = qs.findIndex((item) => item.id === question.id);
+  if (idx < 0) return null;
+
+  if (idx === qs.length - 1) {
+    return 'ข้อสุดท้ายแล้วค่ะ ตอบข้อนี้แล้วดูกราฟผลวิเคราะห์ได้เลย';
+  }
+
+  if (question.id === 'S1') {
+    return 'เริ่มจากข้อมูลพื้นฐาน 5 ข้อสั้นๆ เพื่อปรับชุดคำถามให้ตรงกับธุรกิจของคุณค่ะ';
+  }
+
+  if (question.facet) {
+    const prevQ = idx > 0 ? qs[idx - 1] : null;
+    if (!prevQ || prevQ.facet !== question.facet) {
+      const guideByFacet = {
+        planning: 'เริ่มหมวดแผนการตลาด · ดูวิธีแปลงเป้ายอดขายเป็นงบและคอนเทนต์ค่ะ',
+        tracking: 'หมวดการวัดผล · เช็กว่าตัวเลขบนจอแอดตรงกับยอดขายจริงแค่ไหนค่ะ',
+        creative: 'เกินครึ่งทางแล้วค่ะ ต่อด้วยหมวดครีเอทีฟและรอบหมุนคลิปที่ขายได้',
+        closing: 'หมวดปิดการขาย · เช็กจุดที่ลูกค้าทักแล้วอาจหลุดกลางทางค่ะ',
+        reporting: 'หมวดสุดท้าย · ระบบรายงานและแจ้งเตือนตัวเลขสำคัญรายวันค่ะ'
+      };
+      return guideByFacet[question.facet] || null;
+    }
+  }
+
+  return null;
 }
 
 export function visibleQuestions(answers = {}) {
@@ -1677,6 +1717,8 @@ export function computeAssessment(answers = {}) {
     let count = 0;
     let lowestReasonInFacet = null;
     let lowestQScoreInFacet = 999;
+    const lowAnswers = [];
+    const strongAnswers = [];
 
     for (const q of f.questions) {
       if (q.scored === false) continue;
@@ -1691,11 +1733,32 @@ export function computeAssessment(answers = {}) {
       sum += val;
       count += 1;
       answeredScoredItems.push({ qId: q.id, facetId: f.id, score: val, maxScore });
+
+      if (opt) {
+        if (val < 70) {
+          lowAnswers.push({
+            qId: q.id,
+            questionTitle: q.title,
+            pickedLabel: opt.label,
+            reason: opt.callHint || null,
+            score: val
+          });
+        } else if (val >= 95) {
+          strongAnswers.push({
+            qId: q.id,
+            questionTitle: q.title,
+            pickedLabel: opt.label
+          });
+        }
+      }
+
       if (val < lowestQScoreInFacet) {
         lowestQScoreInFacet = val;
         lowestReasonInFacet = opt?.callHint || opt?.label || null;
       }
     }
+
+    lowAnswers.sort((a, b) => a.score - b.score);
 
     const value = count > 0 ? Math.round(sum / count) : 0;
     return {
@@ -1706,6 +1769,8 @@ export function computeAssessment(answers = {}) {
       value,
       color: getScoreSemanticColor(value),
       lowestReason: lowestReasonInFacet,
+      lowAnswers,
+      strongAnswers,
       leakCard: f.leakCard
     };
   });

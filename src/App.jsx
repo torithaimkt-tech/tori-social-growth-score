@@ -17,12 +17,14 @@ import {
   computeSingleFacetLeak,
   getActiveFacets,
   getPickedOptions,
+  getQuestionGuideNote,
   getScoreSemanticColor,
   isAllAnswered,
   realQuestions,
   visibleSteps
 } from './quizData';
 import { initMetaPixel, resetQuizRound, trackLead, trackStartQuiz } from './metaPixel';
+import { formatThaiPretty } from './thaiTypography';
 
 const STORAGE_ANSWERS = 'tori-ads-answers-v3';
 const STORAGE_UNLOCKED = 'tori-ads-unlocked-v3';
@@ -34,6 +36,8 @@ const STORAGE_UTM = 'tori-ads-utm-v3';
 const STORAGE_CHAT_TOKEN = 'tori-ads-ct-v3';
 const STORAGE_PREFILLED = 'tori-ads-prefilled-v3';
 const STORAGE_COOKIE_NOTICE = 'tori-ads-cookie-notice';
+const STORAGE_FUNNEL_SID = 'tori-ads-funnel-sid-v1';
+const STORAGE_FUNNEL_SENT = 'tori-ads-funnel-sent-v1';
 
 const safeStorage = {
   get(key) {
@@ -53,7 +57,7 @@ const safeStorage = {
   }
 };
 
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ref'];
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ref'];
 
 // Capture full initial landing URL (including ?fbclid=... and UTMs) on very first SPA entry
 const capturedLandingUrl = (() => {
@@ -92,6 +96,44 @@ const capturedChatToken = (() => {
   }
   return safeStorage.get(STORAGE_CHAT_TOKEN) ?? '';
 })();
+
+// Anonymous non-PII micro-funnel tracker (visit -> start -> midway -> unlock_view -> lead -> click_contact)
+function getOrCreateFunnelSid() {
+  let sid = safeStorage.get(STORAGE_FUNNEL_SID);
+  if (!sid) {
+    sid = 'fs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    safeStorage.set(STORAGE_FUNNEL_SID, sid);
+  }
+  return sid;
+}
+
+function trackFunnelStep(step) {
+  try {
+    if (window.location.hash.replace(/^#\/?/, '').startsWith('admin')) return;
+    const sentMap = JSON.parse(safeStorage.get(STORAGE_FUNNEL_SENT) || '{}');
+    if (sentMap[step]) return;
+    sentMap[step] = 1;
+    safeStorage.set(STORAGE_FUNNEL_SENT, JSON.stringify(sentMap));
+
+    const payload = JSON.stringify({
+      sid: getOrCreateFunnelSid(),
+      step,
+      fromSalespage: capturedUtm?.ref === 'salespage'
+    });
+    if (navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'application/json' });
+      if (navigator.sendBeacon('/api/funnel-event', blob)) return;
+    }
+    fetch('/api/funnel-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true
+    }).catch(() => {});
+  } catch {
+    // ignore analytics errors
+  }
+}
 
 function parsePrefilledFromSearch(search) {
   const params = new URLSearchParams(search);
@@ -759,6 +801,10 @@ function UnlockScreen({ answers, onBack, onDone }) {
   const submittingLockRef = useRef(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    trackFunnelStep('unlock_view');
+  }, []);
+
   const bind = (field) => ({
     value: form[field],
     onChange: (e) => {
@@ -833,6 +879,7 @@ function UnlockScreen({ answers, onBack, onDone }) {
       // eventID = sheet lead_id, the same id the TORI Lead Hub script sends as event_id, so Meta counts one Lead.
       // leadId is absent for honeypot replies; a deduped reply repeats the first id, so resending it is safe.
       if (data.leadId) trackLead(data.leadId, capturedUtm);
+      trackFunnelStep('lead');
       resetQuizRound();
 
       safeStorage.set(STORAGE_CONTACT, JSON.stringify(cleanForm));
@@ -940,7 +987,56 @@ function UnlockScreen({ answers, onBack, onDone }) {
             {submitting ? 'กำลังสร้างกราฟผลวิเคราะห์...' : `${UNLOCK_COPY.submit} →`}
           </button>
           <p className="privacy">{UNLOCK_COPY.privacy}</p>
+          <div className="unlock-back-wrap">
+            <button type="button" className="link-btn" onClick={onBack}>
+              ← กลับไปแก้คำตอบข้อล่าสุด
+            </button>
+          </div>
         </form>
+      </section>
+    </main>
+  );
+}
+
+// ================= Brief Personalized Analyzing Transition (1.35s) =================
+
+function AnalyzingScreen({ answers, onFinish }) {
+  const activeFacets = getActiveFacets(answers);
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => {
+      onFinish();
+    }, reduced ? 40 : 1350);
+    return () => clearTimeout(timer);
+  }, [onFinish]);
+
+  return (
+    <main className="screen">
+      <section className="analyzing-shell" role="status" aria-live="polite">
+        <div className="analyzing-pulse-box" aria-hidden="true">
+          <span className="analyzing-ring r1" />
+          <span className="analyzing-ring r2" />
+          <span className="analyzing-core">
+            <LineIcon name="chart" size={28} />
+          </span>
+        </div>
+        <h1 className="q-title" style={{ fontSize: 22, marginBottom: 6 }}>
+          กำลังประมวลผลคะแนนการตลาดของคุณ...
+        </h1>
+        <p className="hint" style={{ margin: 0 }}>
+          เทียบคำตอบรายด้านกับเกณฑ์รายงานที่ทีมมืออาชีพใช้ตัดสินใจค่ะ
+        </p>
+        <div className="analyzing-facets">
+          {activeFacets.map((f) => (
+            <span key={f.id} className="analyzing-chip">
+              ✓ {f.shortName || f.name}
+            </span>
+          ))}
+        </div>
       </section>
     </main>
   );
@@ -988,22 +1084,33 @@ function LeakDetailCard({ item, rank, isPrimary, expanded, onToggle, explainSale
         )}
       </div>
 
-      <h3 className="leak-title">{card.title}</h3>
+      <h3 className="leak-title">{formatThaiPretty(card.title)}</h3>
 
       <p className="leak-what">
-        {card.whatPre}
-        <mark className="tori-mark">{card.whatHighlight}</mark>
-        {card.whatPost}
+        {formatThaiPretty(card.whatPre)}
+        <mark className="tori-mark">{formatThaiPretty(card.whatHighlight)}</mark>
+        {formatThaiPretty(card.whatPost)}
       </p>
 
+      {Array.isArray(item.lowAnswers) && item.lowAnswers.length > 0 && (
+        <div className="leak-picked-answers">
+          <span className="leak-picked-head">จากคำตอบของคุณในหมวดนี้:</span>
+          {item.lowAnswers.slice(0, 2).map((la) => (
+            <p key={la.qId} className="leak-picked-item">
+              • {formatThaiPretty(la.questionTitle)} — <b>“{formatThaiPretty(la.pickedLabel)}”</b>
+            </p>
+          ))}
+        </div>
+      )}
+
       <div className="leak-pro-box">
-        <b>มืออาชีพทำยังไง:</b> {card.proDoes}
+        <b>มืออาชีพทำยังไง:</b> {formatThaiPretty(card.proDoes)}
       </div>
 
       <div className="leak-meta-list">
         <div className="leak-meta-row">
           <span className="leak-meta-key">ลองเช็กเองวันนี้:</span>
-          <span>{card.checkToday}</span>
+          <span>{formatThaiPretty(card.checkToday)}</span>
         </div>
         <div className="leak-meta-row">
           <span className="leak-meta-key">เราดูจากรายงาน:</span>
@@ -1011,9 +1118,16 @@ function LeakDetailCard({ item, rank, isPrimary, expanded, onToggle, explainSale
         </div>
         <div className="leak-meta-row">
           <span className="leak-meta-key tori-key">TORI ช่วยตรงนี้:</span>
-          <span className="tori-help-val">{card.toriHelps}</span>
+          <span className="tori-help-val">{formatThaiPretty(card.toriHelps)}</span>
         </div>
       </div>
+
+      {Array.isArray(item.strongAnswers) && item.strongAnswers.length > 0 && (
+        <div className="leak-good-note">
+          ✓ จุดที่คุณทำได้ดีแล้วในหมวดนี้:{' '}
+          {formatThaiPretty(item.strongAnswers.map((sa) => sa.pickedLabel).join(' · '))}
+        </div>
+      )}
     </article>
   );
 }
@@ -1200,6 +1314,11 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
             </div>
           ) : (
             <div className="leak-cards-stack">
+              <p className="empathy-consultant-note">
+                {formatThaiPretty(
+                  'ผลคะแนนด้านที่ต่ำไม่ได้เกิดจากทีมไม่ตั้งใจค่ะ แต่เกิดจากสัญญาณยอดขายจริงและรายงานตัวเลขยังส่งกลับเข้าระบบไม่ครบ'
+                )}
+              </p>
               {result.leakCardsToShow.map((item, idx) => {
                 const needsExplain =
                   !salesSignalExplained && item.leakCard.reportIds.includes('sales_signal');
@@ -1354,7 +1473,11 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
             <div className="direct-phone-card">
               <p className="direct-phone-eyebrow">ธุรกิจของคุณอยู่ในกลุ่มที่เราดูแลโดยตรง</p>
               <div className="direct-phone-num">{directPhone}</div>
-              <a className="direct-phone-btn" href={`tel:${String(directPhone).replace(/\D+/g, '')}`}>
+              <a
+                className="direct-phone-btn"
+                href={`tel:${String(directPhone).replace(/\D+/g, '')}`}
+                onClick={() => trackFunnelStep('click_contact')}
+              >
                 <LineIcon name="phone" size={18} />
                 โทรคุยเลย
               </a>
@@ -1376,6 +1499,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
               href={lineUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackFunnelStep('click_contact')}
             >
               เพิ่มเพื่อน LINE {activeLineId} รับแนวทางวางระบบการตลาด
             </a>
@@ -1385,6 +1509,7 @@ function ResultScreen({ answers, onBack, onRestart, lineOaId, directPhone, leadC
               href={lineUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackFunnelStep('click_contact')}
             >
               <b>แอด LINE คุยกับทีมการตลาดโดยตรง</b>
               <small>หรือขอประเมินละเอียดจากข้อมูลจริงของธุรกิจคุณ (ส่งรหัส {displayCode} อัตโนมัติ)</small>
@@ -1463,6 +1588,20 @@ function AdminDashboard({ onExit }) {
   const [err, setErr] = useState('');
   const [lineStatus, setLineStatus] = useState(null);
   const [lineMsg, setLineMsg] = useState('');
+  const [funnelStats, setFunnelStats] = useState(null);
+  const [funnelScope, setFunnelScope] = useState('all');
+
+  const fetchFunnelStats = async (usePin) => {
+    try {
+      const res = await fetch('/api/admin/funnel-stats', {
+        headers: { 'x-admin-pin': usePin }
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) setFunnelStats(data.stats || null);
+    } catch {
+      // ignore
+    }
+  };
 
   const fetchLineStatus = async (usePin) => {
     try {
@@ -1490,6 +1629,7 @@ function AdminDashboard({ onExit }) {
       setLeads(data.leads || []);
       setAuthed(true);
       fetchLineStatus(usePin);
+      fetchFunnelStats(usePin);
     } catch (e) {
       setAuthed(false);
       setErr(e.message);
@@ -1675,6 +1815,68 @@ function AdminDashboard({ onExit }) {
         </div>
       </div>
 
+      {funnelStats && (
+        <div className="admin-table-box admin-funnel-box">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 10
+            }}
+          >
+            <div>
+              <b style={{ color: 'var(--tori-navy)' }}>
+                📊 สถิติคนทำแบบประเมินและจุดหลุดรายขั้น (Micro-Funnel ไม่เก็บข้อมูลส่วนตัวก่อนยินยอม)
+              </b>
+            </div>
+            <select
+              value={funnelScope}
+              onChange={(e) => setFunnelScope(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: 9,
+                border: '1px solid var(--line-strong)',
+                fontFamily: 'inherit',
+                fontSize: 13
+              }}
+            >
+              <option value="all">ผู้เข้าชมทั้งหมด</option>
+              <option value="salespage">เฉพาะมาจากเซลเพจ (ref=salespage)</option>
+            </select>
+          </div>
+
+          {(() => {
+            const bucket = funnelStats[funnelScope] || {};
+            const base = Math.max(bucket.visit || 0, 1);
+            const stepsMeta = [
+              { key: 'visit', label: '1. เปิดหน้าแรก' },
+              { key: 'start', label: '2. กดเริ่มทำ' },
+              { key: 'midway', label: '3. ถึงครึ่งทาง' },
+              { key: 'unlock_view', label: '4. ตอบครบถึงฟอร์ม' },
+              { key: 'lead', label: '5. กรอกลีดดูผล' },
+              { key: 'click_contact', label: '6. กด LINE / โทร' }
+            ];
+            return (
+              <div className="admin-funnel-steps">
+                {stepsMeta.map((st) => {
+                  const val = bucket[st.key] || 0;
+                  const pct = (bucket.visit || 0) > 0 ? Math.round((val / base) * 100) : 0;
+                  return (
+                    <div key={st.key} className="admin-funnel-step">
+                      <small>{st.label}</small>
+                      <b>{val} คน</b>
+                      <span>{pct}% ของคนเปิดหน้า</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
       <div className="admin-kpis">
         <div className="admin-kpi">
           <small>คิว 1 · เกรด A-ตรงทาง (โทรวันนี้)</small>
@@ -1755,9 +1957,52 @@ function AdminDashboard({ onExit }) {
                   <tr key={lead.id}>
                     <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>
                       <div>{lead.createdAt}</div>
+                      {lead.utm?.ref && (
+                        <small
+                          style={{
+                            display: 'inline-block',
+                            marginTop: 3,
+                            padding: '1px 7px',
+                            borderRadius: 999,
+                            background: '#EEF6FB',
+                            border: '1px solid rgba(31,111,208,0.28)',
+                            color: '#1F6FD0',
+                            fontWeight: 700
+                          }}
+                        >
+                          ref: {lead.utm.ref}
+                        </small>
+                      )}
+                      {lead.utm?.utm_source && (
+                        <small style={{ color: 'var(--tori-navy)', display: 'block', marginTop: 2 }}>
+                          ที่มา: {lead.utm.utm_source}
+                          {lead.utm.utm_medium ? ` / ${lead.utm.utm_medium}` : ''}
+                        </small>
+                      )}
                       {lead.utm?.utm_campaign && (
                         <small style={{ color: 'var(--tori-azure)', display: 'block' }}>
                           แคมเปญ: {lead.utm.utm_campaign}
+                        </small>
+                      )}
+                      {lead.utm?.utm_content && (
+                        <small style={{ color: 'var(--muted)', display: 'block' }}>
+                          ชิ้นแอด: {lead.utm.utm_content}
+                        </small>
+                      )}
+                      {(lead.utm?.utm_term || lead.utm?.utm_id) && (
+                        <small style={{ color: 'var(--muted)', display: 'block' }}>
+                          {[
+                            lead.utm.utm_term ? `term:${lead.utm.utm_term}` : null,
+                            lead.utm.utm_id ? `id:${lead.utm.utm_id}` : null
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                      )}
+                      {lead.utm?.fbclid && (
+                        <small style={{ color: 'var(--muted)', display: 'block' }} title={lead.utm.fbclid}>
+                          fbclid: {String(lead.utm.fbclid).slice(0, 14)}
+                          {String(lead.utm.fbclid).length > 14 ? '…' : ''}
                         </small>
                       )}
                     </td>
@@ -1919,7 +2164,10 @@ export default function App() {
 
   const isAdminRoute = route.startsWith('admin');
   useEffect(() => {
-    if (!isAdminRoute) initMetaPixel(publicCfg.metaPixelId);
+    if (!isAdminRoute) {
+      initMetaPixel(publicCfg.metaPixelId);
+      trackFunnelStep('visit');
+    }
   }, [publicCfg.metaPixelId, isAdminRoute]);
 
   useEffect(() => {
@@ -1952,7 +2200,7 @@ export default function App() {
       return;
     }
 
-    if (route === 'result') {
+    if (route === 'result' || route === 'analyzing') {
       if (!allComplete) {
         navigate('');
       } else if (!effectiveUnlocked) {
@@ -2004,6 +2252,7 @@ export default function App() {
       .find((item) => !isPrefilledDone(item.id));
 
     if (currentStep.type === 'interstitial') {
+      trackFunnelStep('midway');
       return (
         <>
           <BackgroundCanvas />
@@ -2051,7 +2300,11 @@ export default function App() {
     }
 
     const answeredCount = realList.filter((item) => (answers[item.id] ?? []).length > 0).length;
+    if (answeredCount >= Math.ceil(realList.length / 2)) {
+      trackFunnelStep('midway');
+    }
     const pct = Math.min(answeredCount / Math.max(realList.length, 1), 0.95) * 100;
+    const guideNote = getQuestionGuideNote(q, answers);
 
     return (
       <>
@@ -2075,8 +2328,14 @@ export default function App() {
           <section className="card-col quiz-card-shell" key={q.id}>
             <SegmentedBar current={segCurrent} total={segTotal} />
             <p className="cat-eyebrow">{eyebrowText}</p>
-            <h1 className="quiz-q-title">{q.title}</h1>
-            {q.hint && <p className="hint">{q.hint}</p>}
+            {guideNote && (
+              <div className="quiz-guide-banner">
+                <span className="quiz-guide-dot" aria-hidden="true" />
+                <span>{formatThaiPretty(guideNote)}</span>
+              </div>
+            )}
+            <h1 className="quiz-q-title">{formatThaiPretty(q.title)}</h1>
+            {q.hint && <p className="hint">{formatThaiPretty(q.hint)}</p>}
 
             <div className="icon-options" role={q.type === 'single' ? 'radiogroup' : 'group'}>
               {q.options.map((opt, idx) => {
@@ -2113,12 +2372,8 @@ export default function App() {
                     <span className="opt-icon-tile">
                       <LineIcon name={opt.icon || 'dot'} size={20} />
                     </span>
-                    <span className="opt-label-text">{opt.label}</span>
-                    {isScoredQuestion && opt.level ? (
-                      <StaircaseBars level={opt.level} />
-                    ) : (
-                      <span className={q.type === 'single' ? 'dot' : 'box'} />
-                    )}
+                    <span className="opt-label-text">{formatThaiPretty(opt.label)}</span>
+                    <span className={q.type === 'single' ? 'dot' : 'box'} />
                   </button>
                 );
               })}
@@ -2188,9 +2443,19 @@ export default function App() {
             setDirectPhone(dPhone);
             setLeadCode(assignedCode);
             setUnlocked(true);
-            navigate('result');
+            navigate('analyzing');
           }}
         />
+      </>
+    );
+  }
+
+  if (route === 'analyzing') {
+    if (!allComplete || !effectiveUnlocked) return null;
+    return (
+      <>
+        <BackgroundCanvas />
+        <AnalyzingScreen answers={answers} onFinish={() => navigate('result')} />
       </>
     );
   }
@@ -2257,6 +2522,7 @@ export default function App() {
           style={delayVar(3)}
           onClick={() => {
             trackStartQuiz();
+            trackFunnelStep('start');
             const preserved = Object.fromEntries(
               Object.entries(answers).filter(([k]) => prefilledIds.includes(k))
             );

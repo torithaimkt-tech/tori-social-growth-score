@@ -2,8 +2,36 @@
 // Never pass name / phone / answers to fbq from here.
 
 const AD_SOURCES = ['facebook', 'instagram', 'fb', 'ig'];
-const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
+const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ref'];
 const STORAGE_START_SENT = 'tori-ads-startquiz-sent';
+
+function promoteFbCookiesToRootDomain() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const host = window.location.hostname.toLowerCase();
+  const useRoot = host === 'digisthub.com' || host.endsWith('.digisthub.com');
+  const domainAttr = useRoot ? '; Domain=.digisthub.com' : '';
+  const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+
+  const params = new URLSearchParams(window.location.search);
+  const fbclid = params.get('fbclid');
+  const cookieMap = {};
+  for (const part of (document.cookie || '').split(';')) {
+    const eq = part.indexOf('=');
+    if (eq > 0) cookieMap[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+  }
+
+  if (fbclid) {
+    const curFbc = cookieMap._fbc ? decodeURIComponent(cookieMap._fbc) : '';
+    const nextFbc = curFbc && curFbc.endsWith(`.${fbclid}`) ? curFbc : `fb.1.${Date.now()}.${fbclid}`;
+    document.cookie = `_fbc=${encodeURIComponent(nextFbc)}; Path=/; Max-Age=7776000; SameSite=Lax${domainAttr}${secureAttr}`;
+  } else if (cookieMap._fbc) {
+    document.cookie = `_fbc=${cookieMap._fbc}; Path=/; Max-Age=7776000; SameSite=Lax${domainAttr}${secureAttr}`;
+  }
+
+  if (cookieMap._fbp) {
+    document.cookie = `_fbp=${cookieMap._fbp}; Path=/; Max-Age=7776000; SameSite=Lax${domainAttr}${secureAttr}`;
+  }
+}
 
 let pixelReady = false;
 let pending = [];
@@ -31,6 +59,7 @@ function send(...args) {
 }
 
 export function initMetaPixel(pixelId) {
+  promoteFbCookiesToRootDomain();
   if (pixelReady || !/^\d{10,20}$/.test(String(pixelId || ''))) return;
   scrubUrl();
 
@@ -61,6 +90,7 @@ export function initMetaPixel(pixelId) {
 
   pending.forEach((args) => window.fbq(...args));
   pending = [];
+  setTimeout(promoteFbCookiesToRootDomain, 1200);
 }
 
 export function trackStartQuiz() {
