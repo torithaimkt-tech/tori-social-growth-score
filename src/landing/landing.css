@@ -18,3 +18,43 @@ a:hover { color: #B34700; }
   flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px;
   background: #0B1F3F; color: #FFFFFF; font: 600 16px 'Sarabun', sans-serif; cursor: pointer;
 }
+
+/* Team tools: the box in front hops up and its picture acts out the job. At rest every picture is complete. */
+.t-box { box-shadow: 0 0 0 0 #FFD24A; transition: box-shadow .3s ease; }
+.t-box.on { box-shadow: 0 0 0 4px #FFD24A, 0 14px 30px #0006; position: relative; z-index: 1; animation: t-step 1.8s cubic-bezier(.3, .8, .3, 1); }
+.t-box svg { overflow: visible; }
+.t-box svg * { transform-box: fill-box; transform-origin: center; }
+.t-box .d0 { --d: 0s; } .t-box .d1 { --d: .12s; } .t-box .d2 { --d: .3s; } .t-box .d3 { --d: .48s; } .t-box .d4 { --d: .7s; }
+.t-box.on .t-look { animation: t-look 1.7s ease-in-out; }
+.t-box.on .t-bar { transform-origin: bottom; animation: t-grow .6s var(--d) cubic-bezier(.2, .8, .3, 1.2) backwards; }
+.t-box .t-draw { stroke-dasharray: 1; }
+.t-box.on .t-draw { animation: t-draw 1s .2s ease-out backwards; }
+.t-box.on .t-pop { animation: t-pop .45s calc(var(--d) + .2s) cubic-bezier(.2, .8, .3, 1.5) backwards; }
+.t-box.on .t-hop { animation: t-hop .6s .3s ease-in-out 2; }
+.t-box.on .t-spin { animation: t-spin 1.2s .15s cubic-bezier(.3, .8, .3, 1); }
+.t-box.on .t-wave { animation: t-wave .45s var(--d) ease-in-out 3 alternate; }
+.t-box.on .t-slide { animation: t-slide .7s .25s ease-in-out backwards; }
+.t-box.on .t-slideoff { animation: t-slideoff .7s .25s ease-in-out backwards; }
+.t-box.on .t-up { animation: t-up .6s .7s ease-out 2 backwards; }
+.t-box.on .t-flow { animation: t-flow 1.7s linear; }
+.t-box.on .t-coin { animation: t-coin 1s .35s cubic-bezier(.3, .8, .3, 1.2) backwards; }
+.t-box.on .t-blink { animation: t-blink .8s .2s 2; }
+.t-box.on .t-type { animation: t-type .55s calc(var(--d, 0s)) ease-in-out 3; }
+@keyframes t-step { 0% { transform: none; } 16% { transform: translateY(-12px) scale(1.04) rotate(-1deg); } 32% { transform: translateY(0) scale(1.02, .98); } 46% { transform: translateY(-5px) scale(1.03) rotate(.6deg); } 60%, 86% { transform: translateY(-3px) scale(1.02); } 100% { transform: none; } }
+@keyframes t-look { 0%, 100% { transform: none; } 30% { transform: translate(-24px, -22px); } 60% { transform: translate(-4px, -24px); } }
+@keyframes t-grow { from { transform: scaleY(0); } }
+@keyframes t-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes t-pop { from { transform: scale(0); } }
+@keyframes t-hop { 50% { transform: translateY(-6px); } }
+@keyframes t-spin { 0% { transform: none; } 50% { transform: scale(1.3) rotate(190deg); } 100% { transform: rotate(360deg); } }
+@keyframes t-wave { to { transform: scaleY(1.9); } }
+@keyframes t-slide { from { transform: translateX(-21px); } }
+@keyframes t-slideoff { from { transform: translateX(21px); } }
+@keyframes t-up { from { transform: translateY(8px); opacity: 0; } }
+@keyframes t-flow { to { stroke-dashoffset: -42; } }
+@keyframes t-coin { 0% { transform: translate(-26px, -30px) scale(.2); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+@keyframes t-blink { 45%, 55% { transform: scaleY(.1); } }
+@keyframes t-type { 50% { transform: translateY(-3.5px); } }
+/* reduced motion: a small lift instead of the hop */
+@media (prefers-reduced-motion: reduce) { .t-box.on { animation-name: t-step-soft; } }
+@keyframes t-step-soft { 20%, 80% { transform: translateY(-4px); } }

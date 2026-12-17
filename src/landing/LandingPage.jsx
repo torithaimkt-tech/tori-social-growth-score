@@ -253,35 +253,7 @@ export default class LandingPage extends React.Component {
             </p>
           </div>
         </section>
-        <section style={{ background: "#FBFAF6", padding: "72px 0" }}>
-          <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "32px", alignItems: "center" }}>
-            <h2 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(28px,4.2vw,42px)", lineHeight: "1.35", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>
-              {"แบบนี้เกิดกับคุณอยู่ไหม"}
-            </h2>
-            <ul style={{ listStyle: "none", margin: "0", padding: "0", width: "100%", maxWidth: "680px", display: "flex", flexDirection: "column" }}>
-              <li style={{ fontSize: "21px", lineHeight: "1.5", color: "#14233B", padding: "16px 4px", borderBottom: "1px solid #DAD8CF" }}>
-                {"คนทักเยอะ แต่โอนจริงไม่กี่คน"}
-              </li>
-              <li style={{ fontSize: "21px", lineHeight: "1.5", color: "#14233B", padding: "16px 4px", borderBottom: "1px solid #DAD8CF" }}>
-                {"ยอดบนจอแอดไม่ตรงกับเงินที่เข้าบัญชี"}
-              </li>
-              <li style={{ fontSize: "21px", lineHeight: "1.5", color: "#14233B", padding: "16px 4px", borderBottom: "1px solid #DAD8CF" }}>
-                {"คลิปเคยขายดี อยู่ ๆ ก็เงียบ"}
-              </li>
-              <li style={{ fontSize: "21px", lineHeight: "1.5", color: "#14233B", padding: "16px 4px", borderBottom: "1px solid #DAD8CF" }}>
-                {"เพิ่มงบแล้ว แต่กำไรไม่เพิ่มตาม"}
-              </li>
-              <li style={{ fontSize: "21px", lineHeight: "1.5", color: "#14233B", padding: "16px 4px", borderBottom: "1px solid #DAD8CF" }}>
-                {"ไม่รู้ว่าควรปิดแอดตัวไหน เก็บตัวไหน"}
-              </li>
-            </ul>
-            <p style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(24px,3.4vw,34px)", lineHeight: "1.45", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>
-              {"แอดของคุณอาจไม่ได้แย่"}
-              <br />
-              {"คุณอาจกำลังดูตัวเลขไม่ครบ"}
-            </p>
-          </div>
-        </section>
+        <TeamTools />
         <section style={{ background: "#FBFAF6", padding: "72px 0" }}>
           <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "32px", alignItems: "center" }}>
             <h2 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(28px,4.2vw,42px)", lineHeight: "1.35", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>
@@ -1049,7 +1021,6 @@ export default class LandingPage extends React.Component {
             </div>
           </div>
         </section>
-        <TeamTools />
         <section id="offer" style={{ background: "#FBFAF6", padding: "72px 0" }}>
           <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "32px", alignItems: "center" }}>
             <h2 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(28px,4.2vw,42px)", lineHeight: "1.35", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>

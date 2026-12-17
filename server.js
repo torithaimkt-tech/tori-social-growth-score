@@ -1,5 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
+import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -697,13 +698,35 @@ const MIME_TYPES = {
   '.mp4': 'video/mp4'
 };
 
-function serveStaticFile(res, filePath) {
+// Text files go out gzipped (about a third of the size), kept in memory until the file changes.
+const gzipCache = new Map();
+function gzipped(filePath) {
+  const { mtimeMs, size } = fs.statSync(filePath);
+  const hit = gzipCache.get(filePath);
+  if (hit && hit.mtimeMs === mtimeMs && hit.size === size) return hit.body;
+  const body = zlib.gzipSync(fs.readFileSync(filePath));
+  gzipCache.set(filePath, { mtimeMs, size, body });
+  return body;
+}
+
+function serveStaticFile(req, res, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   const headers = {
     'Content-Type': MIME_TYPES[ext] || 'application/octet-stream'
   };
   if (ext !== '.html') {
     headers['Cache-Control'] = 'public, max-age=604800';
+  }
+  if (['.html', '.js', '.css', '.svg', '.json'].includes(ext)) {
+    headers.Vary = 'Accept-Encoding';
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      const body = gzipped(filePath);
+      headers['Content-Encoding'] = 'gzip';
+      headers['Content-Length'] = body.length;
+      res.writeHead(200, headers);
+      res.end(body);
+      return;
+    }
   }
   res.writeHead(200, headers);
   fs.createReadStream(filePath).pipe(res);
@@ -1345,31 +1368,31 @@ const server = http.createServer(async (req, res) => {
   if (isSalespagePreviewPath || isLandingPath) {
     const distPage = path.join(DIST_DIR, isLandingPath ? 'landing.html' : 'salespage.html');
     if (fs.existsSync(distPage)) {
-      return serveStaticFile(res, distPage);
+      return serveStaticFile(req, res, distPage);
     }
   }
 
   const cleanRel = decodeURIComponent(pathname).replace(/^\/+/, '');
   const candidateDist = path.join(DIST_DIR, cleanRel || 'index.html');
   if (cleanRel && candidateDist.startsWith(DIST_DIR) && fs.existsSync(candidateDist) && fs.statSync(candidateDist).isFile()) {
-    return serveStaticFile(res, candidateDist);
+    return serveStaticFile(req, res, candidateDist);
   }
 
   const candidatePub = path.join(PUBLIC_DIR, cleanRel);
   if (cleanRel && candidatePub.startsWith(PUBLIC_DIR) && fs.existsSync(candidatePub) && fs.statSync(candidatePub).isFile()) {
-    return serveStaticFile(res, candidatePub);
+    return serveStaticFile(req, res, candidatePub);
   }
 
   if (isLandingHost) {
     const distLanding = path.join(DIST_DIR, 'landing.html');
     if (fs.existsSync(distLanding)) {
-      return serveStaticFile(res, distLanding);
+      return serveStaticFile(req, res, distLanding);
     }
   }
 
   const distIndex = path.join(DIST_DIR, 'index.html');
   if (fs.existsSync(distIndex)) {
-    return serveStaticFile(res, distIndex);
+    return serveStaticFile(req, res, distIndex);
   }
 
   res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });

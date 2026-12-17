@@ -16,6 +16,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // the landing clip's opening pictures go inside the script; everything else keeps Vite's default
+    assetsInlineLimit: (file) => (/landing[\\/]open[\\/]/.test(file) ? true : undefined),
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
