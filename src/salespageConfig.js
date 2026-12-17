@@ -55,7 +55,7 @@ export const SALESPAGE_CONFIG = {
     metaPixelId: '29305279219130150',
     cookieDomain: '.digisthub.com',
     cookieNoticeText:
-      'เว็บไซต์นี้ใช้คุกกี้และ Meta Pixel เพื่อวัดผลและปรับโฆษณาบน Facebook และ Instagram',
+      'เว็บไซต์นี้ใช้คุกกี้ของ Meta และ Google เพื่อวัดผลและปรับโฆษณา',
     cookieAcceptLabel: 'รับทราบ'
   },
 

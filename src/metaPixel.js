@@ -2,7 +2,7 @@
 // Never pass name / phone / answers to fbq from here.
 
 const AD_SOURCES = ['facebook', 'instagram', 'fb', 'ig'];
-const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ref'];
+const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'ref'];
 const STORAGE_START_SENT = 'tori-ads-startquiz-sent';
 
 function promoteFbCookiesToRootDomain() {
@@ -44,7 +44,7 @@ export function isFromMetaAd(utm) {
 }
 
 // The pixel reports the page URL, so drop quiz-answer prefill and chat token params before it loads.
-function scrubUrl() {
+export function scrubUrl() {
   const url = new URL(window.location.href);
   const extra = [...url.searchParams.keys()].filter((k) => !KEEP_PARAMS.includes(k));
   if (extra.length === 0) return;

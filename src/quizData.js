@@ -32,7 +32,7 @@ export const BRAND_META = {
   resultTitle: 'ผลวิเคราะห์การตลาดของ ',
   disclaimer: 'นี่คือการวิเคราะห์เบื้องต้นจากคำตอบของคุณ ต้องดูข้อมูลจริงของธุรกิจจึงจะแม่นยำ',
   cookieNotice:
-    'เว็บไซต์นี้ใช้คุกกี้และ Meta Pixel เพื่อวัดผลและปรับโฆษณาบน Facebook และ Instagram',
+    'เว็บไซต์นี้ใช้คุกกี้ของ Meta และ Google เพื่อวัดผลและปรับโฆษณา',
   footer: '© 2026 TORI Marketing (บริษัท ดิจิสท์ ฮับ จำกัด) · TORI Performance Marketing & Ads Automation'
 };
 

@@ -24,6 +24,7 @@ import {
   visibleSteps
 } from './quizData';
 import { initMetaPixel, resetQuizRound, trackLead, trackStartQuiz } from './metaPixel';
+import { initGoogleAds } from './googleAds';
 import { formatThaiPretty } from './thaiTypography';
 
 const STORAGE_ANSWERS = 'tori-ads-answers-v3';
@@ -2175,6 +2176,7 @@ export default function App() {
   useEffect(() => {
     if (!isAdminRoute) {
       initMetaPixel(publicCfg.metaPixelId);
+      initGoogleAds();
       trackFunnelStep('visit');
     }
   }, [publicCfg.metaPixelId, isAdminRoute]);

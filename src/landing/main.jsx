@@ -10,6 +10,7 @@ import {
   isCookieNoticeDismissed,
   trackClickToLine
 } from '../salespageTracking';
+import { initGoogleAds, trackContactSent } from '../googleAds';
 import './landing.css';
 
 // gclid, gbraid and wbraid identify the Google Ads click a lead came from.
@@ -29,6 +30,7 @@ async function sendContact(form) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.ok) throw new Error('contact ' + res.status);
+  if (!form.website) trackContactSent(); // the hidden field is only ever filled by bots
 }
 
 function App() {
@@ -43,6 +45,7 @@ function App() {
     []
   );
   useEffect(() => initSalespagePixel(cfg.tracking.metaPixelId, cfg.tracking.cookieDomain), []);
+  useEffect(() => initGoogleAds(), []);
 
   return (
     <>
