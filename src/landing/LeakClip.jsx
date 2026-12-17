@@ -4,7 +4,8 @@ export default class LeakClip extends React.Component {
   constructor(props) {
     super(props);
     this.total = 61.9; // seconds of voiceover
-    this.state = { a: 0, on: false, calm: false, sound: false };
+    this.state = { a: 0, on: false, calm: false, sound: false, muted: false };
+    this.box = React.createRef();
   }
   componentDidMount() {
     this.file = fetch('/img/landing/voice.mp4').then((x) => { if (!x.ok) throw new Error('voice ' + x.status); return x.arrayBuffer(); });
@@ -15,19 +16,66 @@ export default class LeakClip extends React.Component {
     // the first run waits for the pictures (6 s at most), so no scene shows half loaded
     const pics = ['/img/landing/admin.webp', '/img/landing/bad.webp', '/img/landing/bot.webp', '/img/landing/bundle.webp', '/img/landing/good.webp', '/img/landing/logo-white.webp', '/img/landing/meta.webp', '/img/landing/off.webp', '/img/landing/rival.webp', '/img/landing/tiktok.webp', '/img/landing/win.webp'].map((p) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => (i.decode ? i.decode().then(ok, ok) : ok()); i.src = p; }));
     this.ready = Promise.race([Promise.all(pics), new Promise((ok) => setTimeout(ok, 6000))]);
-    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.onMq = () => {
-      if (this.mq.matches) { this.stop(); this.setState({ a: 1.95, calm: true }); }
-      else { this.setState({ a: 0, calm: false }); this.ready.then(() => { if (!this.gone && !this.state.on && !this.state.a && !this.mq.matches) this.run(false); }); }
+    // Sound starts by itself wherever the browser allows it. Where it does not, the first tap
+    // or key press anywhere on the page turns it on; a scroll does not count as a press.
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play with the ring switch off
+    this.ctx = new AC();
+    this.gain = this.ctx.createGain();
+    this.gain.connect(this.ctx.destination);
+    this.ctx.onstatechange = () => this.soundReady();
+    this.onPress = () => {
+      if (this.ctx.state === 'running') return;
+      this.pressedAt = Date.now();
+      this.ctx.resume().catch(() => {});
     };
+    window.addEventListener('click', this.onPress, true);
+    // iPhone sends no click for a tap on plain page area, only touchend
+    window.addEventListener('touchend', this.onPress, true);
+    window.addEventListener('keydown', this.onPress, true);
+
+    // the clip plays only while it can be seen
+    this.seen = false;
+    this.onSeen = () => {
+      const show = this.seen && !document.hidden;
+      if (!show) { if (this.state.on) { this.away = true; this.stop(); } return; }
+      if (this.away) { this.away = false; this.run(this.ctx.state === 'running'); }
+      else this.begin();
+    };
+    this.io = new IntersectionObserver(([e]) => { this.seen = e.intersectionRatio >= 0.35; this.onSeen(); }, { threshold: [0, 0.35] });
+    this.io.observe(this.box.current);
+    document.addEventListener('visibilitychange', this.onSeen);
+
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // reduced motion still plays, as plain cuts between scenes instead of moving ones
+    this.onMq = () => this.setState({ calm: this.mq.matches });
     this.mq.addEventListener('change', this.onMq);
     this.onMq();
+    this.begin();
+  }
+  // first automatic run
+  begin() {
+    if (this.begun) return;
+    this.ready.then(() => {
+      if (this.gone || this.begun || !this.seen || document.hidden) return;
+      this.begun = true;
+      this.run(this.ctx.state === 'running', 0);
+    });
+  }
+  // sound has just been allowed: a silent run starts over, so the story is heard from the top
+  soundReady() {
+    if (this.ctx.state === 'running' && this.state.on && !this.state.sound && !this.state.muted) this.run(true, 0);
   }
   componentWillUnmount() {
     this.gone = true;
     clearInterval(this.timer);
     this.hush();
-    if (this.ctx) this.ctx.close();
+    window.removeEventListener('click', this.onPress, true);
+    window.removeEventListener('touchend', this.onPress, true);
+    window.removeEventListener('keydown', this.onPress, true);
+    document.removeEventListener('visibilitychange', this.onSeen);
+    if (this.io) this.io.disconnect();
+    if (this.ctx) { this.ctx.onstatechange = null; this.ctx.close(); }
     if (this.mq) this.mq.removeEventListener('change', this.onMq);
   }
   hush() {
@@ -36,20 +84,20 @@ export default class LeakClip extends React.Component {
     try { this.src.stop(); } catch (e) {}
     this.src = null;
   }
-  // browsers only allow sound after a press, so the first automatic run is silent
   run(sound, from) {
     clearInterval(this.timer);
     this.hush();
     const id = this.runId = (this.runId || 0) + 1;
     let a = from === undefined ? this.state.a : from, last = Date.now(), talking = false, zero = 0;
     if (sound && a < 60.65) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ctx = this.ctx = this.ctx || new AC();
-      Promise.all([this.voice, ctx.resume(), this.ready]).then(([buf]) => {
-        if (id !== this.runId || !this.state.on) return;
+      const ctx = this.ctx;
+      // a refused resume never settles, so give up after a moment and go on without sound
+      const allowed = Promise.race([ctx.resume(), new Promise((ok, no) => setTimeout(() => no(new Error('sound blocked')), 1500))]);
+      Promise.all([this.voice, allowed, this.ready]).then(([buf]) => {
+        if (id !== this.runId) return;
         const src = this.src = ctx.createBufferSource();
         src.buffer = buf;
-        src.connect(ctx.destination);
+        src.connect(this.gain);
         src.onended = () => { talking = false; last = Date.now(); sound = null; };
         const lag = Math.min(0.4, ctx.outputLatency || ctx.baseLatency || 0); // speaker delay, longer on bluetooth
         zero = ctx.currentTime + lag - a;
@@ -72,9 +120,10 @@ export default class LeakClip extends React.Component {
       if (a >= this.total) this.stop();
     }, 80);
   }
-  stop() { clearInterval(this.timer); this.hush(); this.setState({ on: false }); }
+  stop() { this.runId = (this.runId || 0) + 1; clearInterval(this.timer); this.hush(); this.setState({ on: false }); }
   renderVals() {
-    const { a, on, calm, sound } = this.state;
+    const { a, on, calm, sound, muted } = this.state;
+    const ended = a >= this.total, quiet = muted || !sound;
     const t = a;
     // at: [second, value] pairs, the last one reached wins
     const at = (list) => list.reduce((a, b) => (t >= b[0] ? b : a))[1];
@@ -108,7 +157,7 @@ export default class LeakClip extends React.Component {
     S.forEach((x) => { is['is' + x[0]] = { position: 'absolute', inset: 0, visibility: x[0] === now ? 'visible' : 'hidden' }; });
     const SRC = { Open: ['หน้าจอจริง', 'ข้อมูลจริง'], Good: ['ยอดจริงจากระบบของเรา', 'เฉพาะ 3 พ.ย. 2026'], Bad: ['รีพอร์ตจริง ธุรกิจตัวอย่าง', '2 – 8 พ.ย. 2026'], Win: ['โฆษณาจริง', '6 – 19 พ.ย. 2026'], Tik: ['รีพอร์ตจริง ธุรกิจตัวอย่าง', '21 พ.ย. – 4 ธ.ค. 2026'], Rule: ['หน้าจอจริงจาก Meta', '1 ม.ค. – 16 ธ.ค. 2026'], Auto: ['ข้อมูลจริง ธุรกิจตัวอย่าง', '22 ต.ค. – 16 ธ.ค. 2026'], Gone: ['ตัวเลขจริง ธุรกิจตัวอย่าง', '30 ต.ค. – 16 ธ.ค. 2026'], Strat: ['โฆษณาจริง ธุรกิจตัวอย่าง', 'เซ็ต 2 กก. แถม 60 ก.'], Adm: ['รีพอร์ตแอดมินจริง', '9 – 15 พ.ย. 2026'], Bot: ['Botcake ของ Pancake', 'เช็ก 17 ธ.ค. 2026'], Riv: ['จาก Ad Library', '7 ธ.ค. 2026'], Mkt: t < C.cpm ? ['ตลาดข้าวบุก Ad Library', '7 ธ.ค. 2026'] : ['คลิปโฆษณาเดียวกัน', '2 – 8 พ.ย. เทียบ 7 – 13 ธ.ค.'], Aud: ['ขั้นตอนของเรา', 'ทำก่อนเริ่มงาน'], End: ['TORI', 'by Digist Hub'] }[now];
     const cd = (n, s) => { const hot = t >= s && t < (n === 1 ? C.r2 : n === 2 ? C.r3 : C.rep) || n === 1 && t >= C.rep; return { flex: '1 1 0', minWidth: 0, background: '#fff', borderRadius: u(18), overflow: 'hidden', boxSizing: 'border-box', border: u(6) + ' solid ' + (hot ? '#FF7A1A' : '#ffffff'), transform: hot ? 'translateY(' + u(-6) + ') scale(1.04)' : 'none', transition: calm ? 'none' : 'transform .2s ease-out, border-color .2s ease' }; };
-    return {
+    const v = {
       ...words, ...is, src1: SRC[0], src2: SRC[1],
       cd1: cd(1, C.r1), cd2: cd(2, C.r2), cd3: cd(3, C.r3),
       s49: t >= C.n49, s1: t >= C.one1, both: t >= C.both, nz: t >= C.num,
@@ -133,25 +182,36 @@ export default class LeakClip extends React.Component {
       cur: { position: 'absolute', left: u(mx), top: u(my), display: t < C.good ? 'block' : 'none',
         transform: click ? 'scale(.8)' : 'scale(1)', transformOrigin: '0 0',
         transition: calm ? 'none' : 'left .6s ease, top .6s ease, transform .15s ease' },
-      showPlay: !on && a > 0 && a < this.total,
-      showSound: on && !sound,
-      withSound: () => { this.setState({ calm: false }); this.run(true, 0); },
-      btn: on ? 'หยุด' : (a >= this.total ? 'ดูอีกครั้ง' : 'เล่น'),
+      showPlay: !on && a > 0 && !ended,
+      ended, quiet,
       barStyle: { width: (a / this.total * 100) + '%', height: '100%', background: '#FF7A1A' },
+      // pressing play is a choice to watch it move, so motion is on from here
+      replay: () => { this.begun = true; this.setState({ calm: false }); this.run(true, 0); },
+      // a press on the picture pauses or plays, unless that press has just turned the sound on
       toggle: () => {
+        if (Date.now() - (this.pressedAt || 0) < 600 && on) return;
         if (on) return this.stop();
-        // pressing play is a choice to watch it move, so motion is on from here
+        if (ended) return v.replay();
         this.setState({ calm: false });
-        this.run(true, a >= this.total || calm || !sound ? 0 : a);
+        this.run(true);
+      },
+      mute: () => {
+        // on a phone the touch turns the sound on before the click arrives: that press means "on"
+        const justOn = Date.now() - (this.pressedAt || 0) < 600;
+        const next = justOn ? false : !quiet;
+        this.gain.gain.value = next ? 0 : 1;
+        this.setState({ muted: next });
+        if (!next && !sound && on && !justOn) this.run(true, 0);
       }
     };
+    return v;
   }
   render() {
     const v = this.renderVals();
     return (
       <>
-      <div style={{ containerType: "inline-size", width: "100%", background: "#0B1F3F", color: "#fff", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
-        <div style={{ "--u": ".1cqw", position: "relative", width: "100%", height: "calc(572*var(--u))", overflow: "hidden", background: "#F4F6F9" }}>
+      <div ref={this.box} style={{ containerType: "inline-size", width: "100%", background: "#0B1F3F", color: "#fff", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+        <div onClick={v.toggle} style={{ "--u": ".1cqw", cursor: "pointer", position: "relative", width: "100%", height: "calc(572*var(--u))", overflow: "hidden", background: "#F4F6F9" }}>
           <div style={v.cam}>
             <div style={v.isOpen}>
               <div style={{ width: "100%", height: "100%", boxSizing: "border-box", background: "linear-gradient(160deg,#16305A,#0B1F3F)", padding: "calc(26*var(--u)) calc(30*var(--u)) 0" }}>
@@ -757,7 +817,7 @@ export default class LeakClip extends React.Component {
             </div>
           </div>
           {v.showPlay && (<>
-            <button type="button" aria-label="เล่นคลิป" onClick={v.toggle} style={{ position: "absolute", inset: "0", width: "100%", border: "0", padding: "0", background: "#0B1F3F73", cursor: "pointer", display: "grid", placeItems: "center" }}>
+            <button type="button" aria-label="เล่นคลิป" style={{ position: "absolute", inset: "0", width: "100%", border: "0", padding: "0", background: "#0B1F3F73", cursor: "pointer", display: "grid", placeItems: "center" }}>
               <span style={{ width: "clamp(68px,13cqw,92px)", aspectRatio: "1", borderRadius: "50%", background: "#FF7A1A", display: "grid", placeItems: "center", boxShadow: "0 6px 24px #00000059" }}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" style={{ width: "52%", height: "52%" }}>
                   <path d="M8 4.5l12 7.5-12 7.5z" fill="#0B1F3F" />
@@ -785,17 +845,14 @@ export default class LeakClip extends React.Component {
             </span>
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <button type="button" onClick={v.toggle} style={{ flex: "none", minHeight: "44px", minWidth: "60px", padding: "0 10px", border: "1px solid #8FA6C8", borderRadius: "10px", background: "#16305A", color: "#fff", fontFamily: "inherit", fontWeight: "600", fontSize: "15px", cursor: "pointer" }}>
-              {v.btn}
-            </button>
-            {v.showSound && (<>
-              <button type="button" onClick={v.withSound} style={{ flex: "none", minHeight: "44px", padding: "0 10px", border: "0", borderRadius: "22px", background: "#FF7A1A", color: "#0B1F3F", fontFamily: "inherit", fontWeight: "700", fontSize: "16px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px", whiteSpace: "nowrap" }}>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#0B1F3F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ width: "19px", height: "19px" }}>
-                  <path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+            <button type="button" onClick={v.ended ? v.replay : v.mute} style={{ flex: "none", minHeight: "44px", padding: "0 12px", border: v.quiet && !v.ended ? "0" : "1px solid #8FA6C8", borderRadius: "22px", background: v.quiet && !v.ended ? "#FF7A1A" : "#16305A", color: v.quiet && !v.ended ? "#0B1F3F" : "#fff", fontFamily: "inherit", fontWeight: "700", fontSize: "16px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap" }}>
+              {!v.ended && (
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ width: "19px", height: "19px" }}>
+                  <path d={v.quiet ? "M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" : "M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"} />
                 </svg>
-                {"ฟังเสียง"}
-              </button>
-            </>)}
+              )}
+              {v.ended ? "ดูอีกครั้ง" : v.quiet ? "เปิดเสียง" : "ปิดเสียง"}
+            </button>
             <div aria-hidden="true" style={{ flex: "1 1 0", height: "5px", borderRadius: "3px", background: "#35507C", overflow: "hidden" }}>
               <div style={v.barStyle}>
               </div>

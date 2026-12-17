@@ -128,8 +128,11 @@ export default class LandingPage extends React.Component {
                 <a href="#contact" style={{ fontFamily: "'Prompt',sans-serif", background: "#FF7A1A", color: "#0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                   {"นัดคุยกับทีม"}
                 </a>
-                <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
-                  {"ทำแบบประเมิน ไม่มีค่าใช้จ่าย"}
+                <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
+                  {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
+                  <span style={{ fontSize: "15px", fontWeight: "500" }}>
+                    {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                  </span>
                 </a>
               </div>
               <p style={{ margin: "0", fontSize: "16px", color: "#C9D6EA", textAlign: "center" }}>
@@ -426,8 +429,11 @@ export default class LandingPage extends React.Component {
                 <a href="#contact" style={{ fontFamily: "'Prompt',sans-serif", background: "#FF7A1A", color: "#0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                   {"นัดคุยกับทีม"}
                 </a>
-                <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
-                  {"ทำแบบประเมิน ไม่มีค่าใช้จ่าย"}
+                <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
+                  {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
+                  <span style={{ fontSize: "15px", fontWeight: "500" }}>
+                    {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                  </span>
                 </a>
               </div>
               <p style={{ margin: "0", fontSize: "16px", color: "#C9D6EA", textAlign: "center" }}>
@@ -1231,8 +1237,11 @@ export default class LandingPage extends React.Component {
                   <a href="#contact" style={{ fontFamily: "'Prompt',sans-serif", background: "#FF7A1A", color: "#0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                     {"นัดคุยกับทีม"}
                   </a>
-                  <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "#FFFFFF", color: "#0B1F3F", border: "2px solid #0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
-                    {"ทำแบบประเมิน ไม่มีค่าใช้จ่าย"}
+                  <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "#FFFFFF", color: "#0B1F3F", border: "2px solid #0B1F3F", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
+                    {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
+                    <span style={{ fontSize: "15px", fontWeight: "500" }}>
+                      {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                    </span>
                   </a>
                 </div>
                 <p style={{ margin: "0", fontSize: "16px", color: "#4A5A73", textAlign: "center" }}>
@@ -1462,7 +1471,7 @@ export default class LandingPage extends React.Component {
                 {"ไม่อยากกรอก ทัก LINE @torimkt"}
               </a>
               <a href={v.quiz} target="_blank" rel="noopener" style={{ color: "#FFFFFF", fontSize: "18px", lineHeight: "1.6", padding: "8px 0" }}>
-                {"ทำแบบประเมินก่อน"}
+                {"ทำแบบประเมิน เช็กว่าโฆษณารั่วตรงไหน"}
               </a>
             </div>
           </div>
