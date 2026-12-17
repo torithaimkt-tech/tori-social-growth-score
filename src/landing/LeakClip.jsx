@@ -141,6 +141,7 @@ export default class LeakClip extends React.Component {
         zero = ctx.currentTime + lag - a;
         src.start(0, a);
         talking = true;
+        if (!this.heardAt) this.heardAt = Date.now();
       }).catch((e) => {
         console.warn('TORI voice play', e);
         if (id !== this.runId) return;
@@ -163,6 +164,9 @@ export default class LeakClip extends React.Component {
     const { on, calm, sound, muted, coming } = this.state;
     const a = this.begun ? this.state.a : 1.95; // before the first run: a still with the whole opening line
     const ended = a >= this.total, quiet = muted || !sound;
+    // Just after the sound first starts, a second press still means "sound on": the button
+    // has only now changed under the finger, so it must not mute or pause the story.
+    const fresh = () => !!this.heardAt && Date.now() - this.heardAt < 3000;
     const t = a;
     // at: [second, value] pairs, the last one reached wins
     const at = (list) => list.reduce((a, b) => (t >= b[0] ? b : a))[1];
@@ -225,9 +229,11 @@ export default class LeakClip extends React.Component {
       ended, quiet, coming,
       barStyle: { width: (this.begun ? a / this.total * 100 : 0) + '%', height: '100%', background: '#FF7A1A' },
       // pressing play is a choice to watch it move, so motion is on from here
+      fresh: on && !quiet && fresh(),
       replay: () => { this.setState({ calm: false }); this.play(0); },
       // a press on the picture pauses or plays, unless that press has just turned the sound on
       toggle: () => {
+        if (on && fresh()) return;
         if (Date.now() - (this.pressedAt || 0) < 600 && on) return;
         if (on) return this.stop();
         if (ended) return v.replay();
@@ -235,6 +241,7 @@ export default class LeakClip extends React.Component {
         this.play(this.begun ? undefined : 0);
       },
       mute: () => {
+        if (on && fresh()) return;
         // on a phone the touch turns the sound on before the click arrives: that press means "on"
         const justOn = Date.now() - (this.pressedAt || 0) < 600;
         const next = justOn ? false : !quiet;
@@ -887,10 +894,10 @@ export default class LeakClip extends React.Component {
             <button type="button" onClick={v.ended ? v.replay : v.mute} style={{ flex: "none", minHeight: "44px", padding: "0 12px", border: v.quiet && !v.ended ? "0" : "1px solid #8FA6C8", borderRadius: "22px", background: v.quiet && !v.ended ? "#FF7A1A" : "#16305A", color: v.quiet && !v.ended ? "#0B1F3F" : "#fff", fontFamily: "inherit", fontWeight: "700", fontSize: "16px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap" }}>
               {!v.ended && (
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ width: "19px", height: "19px" }}>
-                  <path d={v.quiet ? "M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" : "M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"} />
+                  <path d={v.quiet || v.fresh ? "M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" : "M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"} />
                 </svg>
               )}
-              {v.ended ? "ดูอีกครั้ง" : v.coming && v.quiet ? "เสียงกำลังมา" : v.quiet ? "เปิดเสียง" : "ปิดเสียง"}
+              {v.ended ? "ดูอีกครั้ง" : v.coming && v.quiet ? "เสียงกำลังมา" : v.quiet ? "เปิดเสียง" : v.fresh ? "เสียงเปิดแล้ว" : "ปิดเสียง"}
             </button>
             <div aria-hidden="true" style={{ flex: "1 1 0", height: "5px", borderRadius: "3px", background: "#35507C", overflow: "hidden" }}>
               <div style={v.barStyle}>
