@@ -199,8 +199,8 @@ export function createAdReport({ dataDir, readLeads, fetchImpl = fetch, now = ()
       if (code && text.startsWith('ผูกรีพอร์ต') && safeEqual(text.replace('ผูกรีพอร์ต', '').trim(), code)) {
         d.line.group = group;
         write(d);
-        await line('reply', { replyToken: ev.replyToken, messages: [{ type: 'text', text: 'เชื่อมกลุ่มนี้แล้วค่ะ รีพอร์ตแอดของ TORI จะมาทุกเช้า หรือพิมพ์ "รีพอร์ต" เพื่อดูได้ทันที' }] });
-      } else if (text === 'รีพอร์ต' && d.line.group === group) {
+        await line('reply', { replyToken: ev.replyToken, messages: [{ type: 'text', text: 'เชื่อมกลุ่มนี้แล้วค่ะ รีพอร์ตแอดของ TORI จะมาทุกเช้า หรือพิมพ์ "Report Ads" เพื่อดูได้ทันที' }] });
+      } else if ((text === 'รีพอร์ต' || /^report\s+ads$/i.test(text)) && d.line.group === group) {
         await line('reply', { replyToken: ev.replyToken, messages: [buildReportMessage(await collect())] });
       }
     }
