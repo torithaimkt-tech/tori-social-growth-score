@@ -105,23 +105,29 @@ const ART = {
   )
 };
 
+// The four steps of the work. Each tool sits in the step where the team uses it.
 const GROUPS = [
-  ['รู้ตลาดก่อนยิง', [
+  ['วางแผน', 'รู้ตลาดก่อนยิง', [
     ['rival', 'รีพอร์ตโฆษณาคู่แข่ง', 'ใครยิงอะไร ใช้โปรไหน เพิ่งลงเพิ่มกี่ตัว'],
     ['market', 'AI เช็กตลาด', 'คู่แข่งเพิ่มไหม ค่าโฆษณาแพงขึ้นหรือเปล่า'],
     ['people', 'AI อ่านกลุ่มลูกค้า', 'อ่านจากแชตจริง ว่าเขาถามอะไร ซื้อเพราะอะไร']
   ]],
-  ['หาคลิปที่ขายได้', [
+  ['สร้าง', 'หาคลิปที่ขายได้', [
     ['creator', 'AI คัดครีเอเตอร์', 'หาคนที่เหมาะกับสินค้าใน TikTok และ Shopee'],
-    ['clip', 'AI วิเคราะห์คลิป', 'ดูภาพ ฟังเสียง หาว่าตัวที่ขายดีต่างตรงไหน'],
-    ['report', 'รีพอร์ตโฆษณาของคุณ', 'ตัวไหนทำต่อ ตัวไหนพัก ดูจากยอดขาย']
+    ['clip', 'AI วิเคราะห์คลิป', 'ดูภาพ ฟังเสียง หาว่าตัวที่ขายดีต่างตรงไหน']
   ]],
-  ['คุมงบและตามยอด', [
-    ['rule', 'ระบบปิดเปิดโฆษณาอัตโนมัติ', 'ปิดตัวที่เสียเงินเปล่า เพิ่มงบให้ตัวที่ขายดี'],
+  ['ลงมือ', 'คุมงบและตามแชต', [
+    ['rule', 'ระบบปิดเปิด|โฆษณาอัตโนมัติ', 'ปิดตัวที่เสียเงินเปล่า เพิ่มงบให้ตัวที่ขายดี'],
+    ['bot', 'บอตตามแชต|อัตโนมัติ', 'ทักกลับลูกค้าที่เคยสนใจ แล้วเงียบไป']
+  ]],
+  ['วัดผล', 'ดูถึงยอดโอน', [
     ['signal', 'Sales Signal Tagging', 'รู้ว่ายอดโอนมาจากโฆษณาตัวไหน'],
-    ['bot', 'บอตตามแชตอัตโนมัติ', 'ทักกลับลูกค้าที่เคยสนใจ แล้วเงียบไป']
+    ['report', 'รีพอร์ตโฆษณาของคุณ', 'ตัวไหนทำต่อ ตัวไหนพัก ดูจากยอดขาย']
   ]]
 ];
+
+// Thai lines break only at a space or at "|", never inside a phrase.
+const phrases = (text) => text.split(/([ |])/).map((p, i) => (p === ' ' ? ' ' : p === '|' ? <wbr key={i} /> : <span key={i} style={{ display: 'inline-block' }}>{p}</span>));
 
 const head = { fontFamily: "'Prompt',sans-serif", margin: 0 };
 
@@ -135,7 +141,7 @@ export default function TeamTools() {
   useEffect(() => {
     if (!window.IntersectionObserver) return undefined;
     const seen = new Set();
-    const order = GROUPS.flatMap(([, tools]) => tools.map(([art]) => art));
+    const order = GROUPS.flatMap(([, , tools]) => tools.map(([art]) => art));
     let timer, now = '';
     const next = () => {
       const from = order.indexOf(now);
@@ -163,31 +169,34 @@ export default function TeamTools() {
             เครื่องมือที่ทีมใช้ทำงานจริง คุณไม่ต้องเรียนรู้ระบบเอง
           </p>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', width: '100%' }}>
-          {GROUPS.map(([title, tools], g) => (
-            <div key={title} style={{ flex: '1 1 310px', minWidth: 0, background: '#16305A', borderRadius: '18px', padding: '18px 14px 14px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <h3 style={{ ...head, display: 'flex', alignItems: 'center', gap: '10px', padding: '0 4px', fontSize: '22px', fontWeight: 700, lineHeight: 1.4, color: '#fff' }}>
-                <span style={{ flex: 'none', width: '34px', height: '34px', borderRadius: '50%', background: O, color: N, display: 'grid', placeItems: 'center', fontSize: '19px', fontWeight: 800 }}>{g + 1}</span>
-                {title}
+        <ol style={{ margin: 0, padding: 0, listStyle: 'none', width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {GROUPS.map(([title, sub, tools], g) => (
+            <li key={title} className="t-row">
+              <h3 style={{ ...head, display: 'flex', alignItems: 'center', gap: '12px', color: '#fff', lineHeight: 1.35 }}>
+                <span style={{ flex: 'none', width: '40px', height: '40px', borderRadius: '50%', background: O, color: N, display: 'grid', placeItems: 'center', fontSize: '22px', fontWeight: 800 }}>{g + 1}</span>
+                <span>
+                  <span style={{ display: 'block', fontSize: '25px', fontWeight: 800 }}>{title}</span>
+                  <span style={{ display: 'block', fontFamily: "'Sarabun',sans-serif", fontSize: '17px', fontWeight: 600, color: '#DCE6F5' }}>{sub}</span>
+                </span>
               </h3>
-              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
+              <ul className="t-list">
                 {tools.map(([art, name, what]) => (
-                  <li key={art} data-k={art} className={'t-box' + (on === art ? ' on' : '')} style={{ flex: 1, background: '#fff', borderRadius: '14px', padding: '12px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <li key={art} data-k={art} className={'t-box' + (on === art ? ' on' : '')} style={{ background: '#fff', borderRadius: '14px', padding: '12px', display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <span style={{ flex: 'none', width: '84px', height: '84px', borderRadius: '12px', background: '#EAF1FB', display: 'grid', placeItems: 'center' }}>
                       <svg aria-hidden="true" viewBox="0 0 72 72" style={{ width: '66px', height: '66px', display: 'block' }}>{ART[art]}</svg>
                     </span>
                     <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                      <b style={{ ...head, fontSize: '18px', fontWeight: 700, lineHeight: 1.4, color: N, textWrap: 'balance' }}>{name}</b>
-                      <span style={{ fontSize: '16px', lineHeight: 1.5, color: '#4A5A73', textWrap: 'balance' }}>{what}</span>
+                      <b style={{ ...head, fontSize: '18px', fontWeight: 700, lineHeight: 1.4, color: N, textWrap: 'balance' }}>{phrases(name)}</b>
+                      <span style={{ fontSize: '16px', lineHeight: 1.5, color: '#4A5A73', textWrap: 'balance' }}>{phrases(what)}</span>
                     </span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
         <p style={{ ...head, fontSize: 'clamp(19px,2.6vw,24px)', fontWeight: 700, lineHeight: 1.5, color: '#fff', textAlign: 'center', textWrap: 'balance' }}>
-          เครื่องมือหาให้เร็ว คนในทีมเช็กซ้ำให้ชัวร์
+          {phrases('วัดผลแล้ววนกลับไปวางแผนรอบใหม่ คนในทีมเช็กซ้ำทุกขั้น')}
         </p>
       </div>
     </section>

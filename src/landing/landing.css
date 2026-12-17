@@ -19,6 +19,13 @@ a:hover { color: #B34700; }
   background: #0B1F3F; color: #FFFFFF; font: 600 16px 'Sarabun', sans-serif; cursor: pointer;
 }
 
+/* Team tools: four steps, title beside the boxes on wide screens and above them on narrow ones */
+.t-row { background: #16305A; border-radius: 18px; padding: 16px 14px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.t-list { margin: 0; padding: 0; list-style: none; flex: 1; min-width: 0; display: grid; gap: 10px; }
+@media (min-width: 700px) { .t-list { grid-auto-flow: column; grid-auto-columns: 1fr; } }
+@media (min-width: 700px) and (max-width: 999px) { .t-list .t-box { flex-direction: column; text-align: center; } }
+@media (min-width: 1000px) { .t-row { flex-direction: row; align-items: center; gap: 16px; padding: 14px 14px 14px 18px; } .t-row h3 { flex: 0 0 186px; } }
+
 /* Team tools: the box in front hops up and its picture acts out the job. At rest every picture is complete. */
 .t-box { box-shadow: 0 0 0 0 #FFD24A; transition: box-shadow .3s ease; }
 .t-box.on { box-shadow: 0 0 0 4px #FFD24A, 0 14px 30px #0006; position: relative; z-index: 1; animation: t-step 1.8s cubic-bezier(.3, .8, .3, 1); }

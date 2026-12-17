@@ -110,15 +110,15 @@ export default class LandingPage extends React.Component {
         <section style={{ background: "#0B1F3F", padding: "20px 0 64px" }}>
           <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "22px", alignItems: "center" }}>
             <p style={{ margin: "0", fontSize: "18px", lineHeight: "1.5", fontWeight: "600", color: "#DCE6F5", textAlign: "center", textWrap: "balance" }}>
-              {"ทีมรับดูแลแอดและวางแผนการตลาด สำหรับแบรนด์ที่ปิดการขายในแชต"}
+              <span style={{ display: "inline-block" }}>{"ทีมวางกลยุทธ์และดูแลแอด"}</span>{" "}<span style={{ display: "inline-block" }}>{"สำหรับแบรนด์ที่ปิดการขายในแชต"}</span>
             </p>
             <h1 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(33px,5.2vw,58px)", lineHeight: "1.3", fontWeight: "800", color: "#FFFFFF", textAlign: "center", textWrap: "balance" }}>
               <span style={{ display: "inline-block" }}>
-                {"เราดูแลแอดให้คุณ"}
+                {"วางแผนก่อนยิง"}
               </span>
               {" "}
               <span style={{ display: "inline-block", color: "#FFD24A" }} data-nudge="">
-                {"จนถึงยอดโอนจริง"}
+                {"วัดผลถึงยอดโอน"}
               </span>
             </h1>
             <p style={{ margin: "0", fontSize: "20px", lineHeight: "1.65", color: "#DCE6F5", textAlign: "center", textWrap: "pretty" }}>
