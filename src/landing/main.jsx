@@ -11,6 +11,7 @@ import {
   trackClickToLine
 } from '../salespageTracking';
 import { initGoogleAds, trackContactSent } from '../googleAds';
+import { startVisitCounter } from './visitCounter';
 import './landing.css';
 
 // gclid, gbraid and wbraid identify the Google Ads click a lead came from.
@@ -46,6 +47,7 @@ function App() {
   );
   useEffect(() => initSalespagePixel(cfg.tracking.metaPixelId, cfg.tracking.cookieDomain), []);
   useEffect(() => initGoogleAds(), []);
+  useEffect(() => startVisitCounter(captureIncomingTrackingParams(TRACKED_PARAMS)), []);
 
   return (
     <>

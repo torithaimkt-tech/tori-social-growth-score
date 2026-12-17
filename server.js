@@ -11,6 +11,7 @@ import {
   computeAssessment,
   formatPickedFullLabel
 } from './src/quizData.js';
+import { buildReportMessage, createAdReport } from './adReport.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -139,6 +140,8 @@ function writeLeads(leads) {
     // optional local sync
   }
 }
+
+const adReport = createAdReport({ dataDir: DATA_DIR, readLeads });
 
 function parseRawBody(req, maxBytes = 300_000) {
   return new Promise((resolve, reject) => {
@@ -767,10 +770,25 @@ const server = http.createServer(async (req, res) => {
         step: String(body.step || '').trim(),
         fromSalespage: Boolean(body.fromSalespage)
       });
+      adReport.count({ sid: body.sid, step: body.step, source: body.source, userAgent: req.headers['user-agent'] });
     } catch {
       // ignore malformed pings
     }
     return sendJson(res, 200, { ok: true });
+  }
+
+  // Google Ads script posts yesterday's spend here (google-ads-script.js)
+  if (pathname === '/api/report/google' && req.method === 'POST') {
+    const ok = adReport.saveGoogle(String(req.headers['x-report-key'] || ''), await parseJsonBody(req, 2_000_000).catch(() => ({})));
+    return sendJson(res, ok ? 200 : 401, { ok });
+  }
+
+  // LINE webhook for the ad-report account, separate from มินมิน so leads' names never reach a report group
+  if (pathname === '/api/report/line-webhook' && req.method === 'POST') {
+    const ok = await parseRawBody(req)
+      .then((raw) => adReport.webhook(raw, String(req.headers['x-line-signature'] || '')))
+      .catch((err) => (console.error('[report] webhook:', err.message), true));
+    return sendJson(res, ok ? 200 : 401, { ok });
   }
 
   // LINE Webhook for มินมิน🎀 (@599fgktd)
@@ -1101,6 +1119,12 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, stats: readFunnelStats() });
     }
 
+    // Shows the card that would be sent, without sending it
+    if (pathname === '/api/admin/report-preview' && req.method === 'GET') {
+      const report = await adReport.collect();
+      return sendJson(res, 200, { ok: true, report, message: buildReportMessage(report) });
+    }
+
     if (pathname === '/api/admin/import-leads' && req.method === 'POST') {
       const body = await parseJsonBody(req, 2_000_000);
       const incoming = Array.isArray(body.leads) ? body.leads : [];
@@ -1400,6 +1424,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
+  adReport.start();
   console.log(`🚀 TORI Ads Health Score v2 พร้อมใช้งานที่ http://localhost:${PORT}`);
   console.log(`📊 หน้า CRM คัดเกรดลีด A-F: http://localhost:${PORT}/#/admin (PIN: ${ADMIN_PIN})`);
 });

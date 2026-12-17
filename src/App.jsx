@@ -25,6 +25,7 @@ import {
 } from './quizData';
 import { initMetaPixel, resetQuizRound, trackLead, trackStartQuiz } from './metaPixel';
 import { initGoogleAds } from './googleAds';
+import { adSource } from './adSource';
 import { formatThaiPretty } from './thaiTypography';
 
 const STORAGE_ANSWERS = 'tori-ads-answers-v3';
@@ -58,7 +59,7 @@ const safeStorage = {
   }
 };
 
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'ref'];
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'ref'];
 
 // Capture full initial landing URL (including ?fbclid=... and UTMs) on very first SPA entry
 const capturedLandingUrl = (() => {
@@ -119,7 +120,8 @@ function trackFunnelStep(step) {
     const payload = JSON.stringify({
       sid: getOrCreateFunnelSid(),
       step,
-      fromSalespage: capturedUtm?.ref === 'salespage'
+      fromSalespage: capturedUtm?.ref === 'salespage',
+      source: adSource(capturedUtm)
     });
     if (navigator.sendBeacon) {
       const blob = new Blob([payload], { type: 'application/json' });
