@@ -495,7 +495,7 @@ function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers,
   ];
 }
 
-// ================= Call-back requests from the landing page (check.digisthub.com) =================
+// ================= Call-back requests from the landing page (tori-ads.digisthub.com) =================
 
 const recentContactsByIp = new Map();
 
@@ -534,7 +534,7 @@ async function notifyContact(lead) {
   const a = lead.assessment;
   const from = Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(' | ') || 'ไม่มีข้อมูลที่มา';
   const text = [
-    '📩 มีลูกค้าขอให้ติดต่อกลับ (หน้าขาย check.digisthub.com)',
+    '📩 มีลูกค้าขอให้ติดต่อกลับ (หน้าขาย tori-ads.digisthub.com)',
     `🆔 ${lead.id}`,
     `👤 ชื่อ: ${lead.name}`,
     lead.phone ? `📞 เบอร์: ${lead.phone}` : `💬 LINE ID: ${lead.lineId}`,
@@ -1282,9 +1282,9 @@ const server = http.createServer(async (req, res) => {
 <body>
   <main>
     <h1>นโยบายความเป็นส่วนตัว</h1>
-    <p>ใช้กับเว็บไซต์ check.digisthub.com, score.digisthub.com และบริการของ บริษัท ดิจิสท์ ฮับ จำกัด (แบรนด์ TORI)</p>
+    <p>ใช้กับเว็บไซต์ tori-ads.digisthub.com, score.digisthub.com และบริการของ บริษัท ดิจิสท์ ฮับ จำกัด (แบรนด์ TORI)</p>
     <h2>1. ข้อมูลที่เราเก็บ</h2>
-    <p>หน้าข้อมูลความรู้ (check.digisthub.com) ใช้คุกกี้และ Meta Pixel เพื่อวัดผลการเข้าชมและปรับปรุงโฆษณา ส่วนช่องคำนวณตัวเลขบนหน้าเว็บทำงานในอุปกรณ์ของคุณโดยไม่ส่งและไม่บันทึกข้อมูลเข้าเซิร์ฟเวอร์ เมื่อคุณกดส่งแบบฟอร์มให้ทีมติดต่อกลับ ระบบจะเก็บชื่อ LINE ID หรือเบอร์โทรศัพท์ งบโฆษณา ช่องทางขาย และบริการที่คุณสนใจ เมื่อคุณทำแบบประเมินต่อที่ score.digisthub.com และกดยินยอมส่งข้อมูล ระบบจะเก็บชื่อ เบอร์โทรศัพท์ LINE ID ลิงก์เพจ/ชื่อแบรนด์ และคำตอบของคุณ</p>
+    <p>หน้าข้อมูลความรู้ (tori-ads.digisthub.com) ใช้คุกกี้และ Meta Pixel เพื่อวัดผลการเข้าชมและปรับปรุงโฆษณา ส่วนช่องคำนวณตัวเลขบนหน้าเว็บทำงานในอุปกรณ์ของคุณโดยไม่ส่งและไม่บันทึกข้อมูลเข้าเซิร์ฟเวอร์ เมื่อคุณกดส่งแบบฟอร์มให้ทีมติดต่อกลับ ระบบจะเก็บชื่อ LINE ID หรือเบอร์โทรศัพท์ งบโฆษณา ช่องทางขาย และบริการที่คุณสนใจ เมื่อคุณทำแบบประเมินต่อที่ score.digisthub.com และกดยินยอมส่งข้อมูล ระบบจะเก็บชื่อ เบอร์โทรศัพท์ LINE ID ลิงก์เพจ/ชื่อแบรนด์ และคำตอบของคุณ</p>
     <h2>2. วัตถุประสงค์การใช้ข้อมูล</h2>
     <p>เพื่อแสดงผลวิเคราะห์คะแนนระบบแอด ประเมินจุดที่ควรแก้ไข และให้ทีมที่ปรึกษาของบริษัทติดต่อให้คำแนะนำตามความยินยอมของคุณ เราไม่ขาย ไม่ให้เช่า และไม่เปิดเผยข้อมูลส่วนบุคคลของคุณให้บุคคลภายนอกเพื่อการโฆษณาของธุรกิจอื่น</p>
     <h2>3. การเก็บรักษาและสิทธิ์ตามกฎหมาย PDPA</h2>
@@ -1321,7 +1321,7 @@ const server = http.createServer(async (req, res) => {
 <body>
   <main>
     <h1>ข้อกำหนดการใช้งาน</h1>
-    <p>ใช้กับเว็บไซต์ check.digisthub.com และ score.digisthub.com ของ บริษัท ดิจิสท์ ฮับ จำกัด</p>
+    <p>ใช้กับเว็บไซต์ tori-ads.digisthub.com และ score.digisthub.com ของ บริษัท ดิจิสท์ ฮับ จำกัด</p>
     <h2>1. ขอบเขตข้อมูลและผลประเมิน</h2>
     <p>เนื้อหา กราฟตัวอย่าง ช่องคำนวณเบื้องต้น และผลคะแนนแบบประเมินจัดทำขึ้นเพื่อให้ความรู้และใช้ประเมินระบบโฆษณาเบื้องต้นจากข้อมูลที่ผู้ใช้นำเข้าเท่านั้น ไม่ใช่การรับประกันยอดขายหรือผลลัพธ์ทางการเงิน การวิเคราะห์ที่แม่นยำต้องตรวจสอบจากข้อมูลจริงของธุรกิจ</p>
     <h2>2. การใช้งานอย่างเหมาะสม</h2>
@@ -1335,13 +1335,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   const hostHeader = String(req.headers.host || '').toLowerCase();
-  const isCheckSubdomain = hostHeader.startsWith('check.');
+  const isLandingHost = hostHeader.startsWith('tori-ads.') || hostHeader.startsWith('check.');
   const isSalespagePreviewPath = pathname === '/salespage' || pathname === '/salespage/';
 
-  // check.digisthub.com shows the landing page; /landing previews it on any host.
+  // tori-ads.digisthub.com (and the older check. address) shows the landing page; /landing previews it on any host.
   // The December 2026 salespage it replaced stays reachable at /salespage.
   const isLandingPath =
-    pathname === '/landing' || pathname === '/landing/' || (isCheckSubdomain && (pathname === '/' || pathname === ''));
+    pathname === '/landing' || pathname === '/landing/' || (isLandingHost && (pathname === '/' || pathname === ''));
   if (isSalespagePreviewPath || isLandingPath) {
     const distPage = path.join(DIST_DIR, isLandingPath ? 'landing.html' : 'salespage.html');
     if (fs.existsSync(distPage)) {
@@ -1360,7 +1360,7 @@ const server = http.createServer(async (req, res) => {
     return serveStaticFile(res, candidatePub);
   }
 
-  if (isCheckSubdomain) {
+  if (isLandingHost) {
     const distLanding = path.join(DIST_DIR, 'landing.html');
     if (fs.existsSync(distLanding)) {
       return serveStaticFile(res, distLanding);
