@@ -495,6 +495,79 @@ function buildGoogleSheetRow({ leadId, submittedAt, name, phone, email, answers,
   ];
 }
 
+// ================= Call-back requests from the landing page (check.digisthub.com) =================
+
+const recentContactsByIp = new Map();
+
+// At most 5 requests per visitor address every 10 minutes
+function contactAllowed(ip) {
+  const now = Date.now();
+  if (recentContactsByIp.size > 2000) recentContactsByIp.clear();
+  const times = (recentContactsByIp.get(ip) || []).filter((t) => now - t < 600_000);
+  if (times.length >= 5) return false;
+  recentContactsByIp.set(ip, [...times, now]);
+  return true;
+}
+
+function cleanText(value, max) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function cleanList(value) {
+  return (Array.isArray(value) ? value : []).slice(0, 20).map((x) => cleanText(x, 60)).filter(Boolean).join(', ');
+}
+
+// Same columns A–W as buildGoogleSheetRow; quiz-only columns stay empty
+function buildContactSheetRow(lead) {
+  const a = lead.assessment;
+  return [
+    lead.id, lead.createdAt, lead.name, lead.phone, '', '', a.adBudget, a.channel, '', '', '', '',
+    'contact', '',
+    JSON.stringify({ line_id: lead.lineId, services: a.services }),
+    lead.fbp, lead.fbc, lead.clientIp, lead.userAgent, lead.sourceUrl || '',
+    String(lead.utm.utm_campaign || ''), String(lead.utm.utm_content || ''),
+    leadSource(lead.utm, lead.sourceUrl)
+  ];
+}
+
+async function notifyContact(lead) {
+  const a = lead.assessment;
+  const from = Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(' | ') || 'ไม่มีข้อมูลที่มา';
+  const text = [
+    '📩 มีลูกค้าขอให้ติดต่อกลับ (หน้าขาย check.digisthub.com)',
+    `🆔 ${lead.id}`,
+    `👤 ชื่อ: ${lead.name}`,
+    lead.phone ? `📞 เบอร์: ${lead.phone}` : `💬 LINE ID: ${lead.lineId}`,
+    `💰 งบแอดต่อเดือน: ${a.adBudget}`,
+    `🛍 ช่องทางที่ขาย: ${a.channel || '-'}`,
+    `✅ บริการที่สนใจ: ${a.services || 'อยากให้ทีมแนะนำ'}`,
+    `📣 ที่มา: ${from}`
+  ].join('\n').slice(0, 4900);
+
+  const tasks = [];
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    tasks.push(
+      postJsonWebhook(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
+        chat_id: process.env.TELEGRAM_CHAT_ID.trim(),
+        text
+      })
+    );
+  }
+  const lineTarget = readLineNotifyConfig().notifyTo;
+  if (process.env.LINE_CHANNEL_ACCESS_TOKEN && lineTarget) {
+    tasks.push(
+      postJsonWebhook(
+        'https://api.line.me/v2/bot/message/push',
+        { to: lineTarget, messages: [{ type: 'text', text }] },
+        { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN.trim()}` }
+      ).then((sent) => {
+        if (!sent) console.error('[Contact] LINE alert failed for', lead.id);
+      })
+    );
+  }
+  await Promise.allSettled(tasks);
+}
+
 // Priority Alert to LINE (มินมิน🎀) / Telegram — includes Sales, Budget, Role, Channels, 2 Lowest Facets, Pain Points & Call Opener
 async function notifyChannels(lead) {
   const a = lead.assessment;
@@ -917,6 +990,80 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (pathname === '/api/contact' && req.method === 'POST') {
+    try {
+      const body = await parseJsonBody(req, 20_000);
+      if (cleanText(body.website, 10)) return sendJson(res, 200, { ok: true }); // hidden field: only bots fill it
+
+      const name = cleanText(body.name, 120);
+      const contact = cleanText(body.contact, 60);
+      const adBudget = cleanText(body.budget, 60);
+      if (!name || contact.length < 4 || !adBudget || !body.consent) {
+        return sendJson(res, 400, { ok: false, error: 'กรุณากรอกชื่อ ช่องทางติดต่อกลับ และงบแอดให้ครบค่ะ' });
+      }
+      const clientIp =
+        String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
+
+      const leads = readLeads();
+      const nowMs = Date.now();
+      const dup = leads.find((l) => l.kind === 'contact' && nowMs - l.createdAtMs < 300_000 && l.contact === contact);
+      if (dup) return sendJson(res, 200, { ok: true });
+      if (!contactAllowed(clientIp)) {
+        return sendJson(res, 429, { ok: false, error: 'ส่งหลายครั้งเกินไป กรุณารอสักครู่ค่ะ' });
+      }
+
+      const isPhone = /^[+\d][\d\s().-]+$/.test(contact) && contact.replace(/\D/g, '').length >= 9;
+      const cookies = parseCookieHeader(req.headers.cookie);
+      const utm = {};
+      for (const [k, v] of Object.entries(body.utm && typeof body.utm === 'object' ? body.utm : {}).slice(0, 12)) {
+        utm[cleanText(k, 30)] = cleanText(v, 300);
+      }
+      const channel = cleanList(body.channels);
+      const services = cleanList(body.services);
+      const id = generateUniqueToriLeadId(leads);
+      const lead = {
+        id,
+        kind: 'contact',
+        contact,
+        sourceUrl: cleanText(body.landingPageUrl, 4000) || undefined,
+        createdAt: formatThaiTimestamp(),
+        createdAtMs: nowMs,
+        status: 'รอโทรนัด Audit',
+        name,
+        phone: isPhone ? normalizeDigitsOnlyThaiPhone(contact) : '',
+        lineId: isPhone ? '' : contact,
+        pageUrl: '',
+        email: '',
+        fbp: cleanText(cookies._fbp, 250),
+        fbc: cleanText(cookies._fbc, 500),
+        clientIp,
+        userAgent: cleanText(req.headers['user-agent'], 500),
+        consent: true,
+        utm,
+        answers: {},
+        assessment: {
+          code: id,
+          grade: 'A',
+          gradeLabel: 'ขอนัดคุย',
+          isPriorityAB: true,
+          queueRank: 1,
+          channel,
+          adBudget,
+          services,
+          followUp: 'ลูกค้าขอให้ทีมติดต่อกลับ',
+          allAnswers: []
+        }
+      };
+      leads.unshift(lead);
+      writeLeads(leads);
+      appendLeadToGoogleSheetWithRetry(buildContactSheetRow(lead)).catch(() => {});
+      notifyContact(lead).catch(() => {});
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 500, { ok: false, error: 'บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้งค่ะ' });
+    }
+  }
+
   if (pathname.startsWith('/api/admin/')) {
     const providedPin = String(req.headers['x-admin-pin'] || parsed.searchParams.get('pin') || '').trim();
     if (providedPin !== ADMIN_PIN) {
@@ -1137,7 +1284,7 @@ const server = http.createServer(async (req, res) => {
     <h1>นโยบายความเป็นส่วนตัว</h1>
     <p>ใช้กับเว็บไซต์ check.digisthub.com, score.digisthub.com และบริการของ บริษัท ดิจิสท์ ฮับ จำกัด (แบรนด์ TORI)</p>
     <h2>1. ข้อมูลที่เราเก็บ</h2>
-    <p>หน้าข้อมูลความรู้ (check.digisthub.com) ใช้คุกกี้และ Meta Pixel เพื่อวัดผลการเข้าชมและปรับปรุงโฆษณา ส่วนช่องคำนวณตัวเลขบนหน้าเว็บทำงานในอุปกรณ์ของคุณโดยไม่ส่งและไม่บันทึกข้อมูลเข้าเซิร์ฟเวอร์ เมื่อคุณทำแบบประเมินต่อที่ score.digisthub.com และกดยินยอมส่งข้อมูล ระบบจะเก็บชื่อ เบอร์โทรศัพท์ LINE ID ลิงก์เพจ/ชื่อแบรนด์ และคำตอบของคุณ</p>
+    <p>หน้าข้อมูลความรู้ (check.digisthub.com) ใช้คุกกี้และ Meta Pixel เพื่อวัดผลการเข้าชมและปรับปรุงโฆษณา ส่วนช่องคำนวณตัวเลขบนหน้าเว็บทำงานในอุปกรณ์ของคุณโดยไม่ส่งและไม่บันทึกข้อมูลเข้าเซิร์ฟเวอร์ เมื่อคุณกดส่งแบบฟอร์มให้ทีมติดต่อกลับ ระบบจะเก็บชื่อ LINE ID หรือเบอร์โทรศัพท์ งบโฆษณา ช่องทางขาย และบริการที่คุณสนใจ เมื่อคุณทำแบบประเมินต่อที่ score.digisthub.com และกดยินยอมส่งข้อมูล ระบบจะเก็บชื่อ เบอร์โทรศัพท์ LINE ID ลิงก์เพจ/ชื่อแบรนด์ และคำตอบของคุณ</p>
     <h2>2. วัตถุประสงค์การใช้ข้อมูล</h2>
     <p>เพื่อแสดงผลวิเคราะห์คะแนนระบบแอด ประเมินจุดที่ควรแก้ไข และให้ทีมที่ปรึกษาของบริษัทติดต่อให้คำแนะนำตามความยินยอมของคุณ เราไม่ขาย ไม่ให้เช่า และไม่เปิดเผยข้อมูลส่วนบุคคลของคุณให้บุคคลภายนอกเพื่อการโฆษณาของธุรกิจอื่น</p>
     <h2>3. การเก็บรักษาและสิทธิ์ตามกฎหมาย PDPA</h2>
@@ -1191,10 +1338,14 @@ const server = http.createServer(async (req, res) => {
   const isCheckSubdomain = hostHeader.startsWith('check.');
   const isSalespagePreviewPath = pathname === '/salespage' || pathname === '/salespage/';
 
-  if (isSalespagePreviewPath || (isCheckSubdomain && (pathname === '/' || pathname === ''))) {
-    const distSalespage = path.join(DIST_DIR, 'salespage.html');
-    if (fs.existsSync(distSalespage)) {
-      return serveStaticFile(res, distSalespage);
+  // check.digisthub.com shows the landing page; /landing previews it on any host.
+  // The December 2026 salespage it replaced stays reachable at /salespage.
+  const isLandingPath =
+    pathname === '/landing' || pathname === '/landing/' || (isCheckSubdomain && (pathname === '/' || pathname === ''));
+  if (isSalespagePreviewPath || isLandingPath) {
+    const distPage = path.join(DIST_DIR, isLandingPath ? 'landing.html' : 'salespage.html');
+    if (fs.existsSync(distPage)) {
+      return serveStaticFile(res, distPage);
     }
   }
 
@@ -1210,9 +1361,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (isCheckSubdomain) {
-    const distSalespage = path.join(DIST_DIR, 'salespage.html');
-    if (fs.existsSync(distSalespage)) {
-      return serveStaticFile(res, distSalespage);
+    const distLanding = path.join(DIST_DIR, 'landing.html');
+    if (fs.existsSync(distLanding)) {
+      return serveStaticFile(res, distLanding);
     }
   }
 

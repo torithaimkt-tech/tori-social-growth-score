@@ -1,0 +1,20 @@
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #FBFAF6; }
+a { color: #0B1F3F; }
+a:hover { color: #B34700; }
+:focus-visible { outline: 3px solid #FF7A1A; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.lp-cookie {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
+  max-width: 640px; margin: 0 auto; box-sizing: border-box; padding: 10px 10px 10px 16px;
+  display: flex; align-items: center; gap: 12px;
+  background: #FFFFFF; border: 1px solid #B9C4D2; border-radius: 14px;
+  font-family: 'Sarabun', sans-serif; font-size: 15px; line-height: 1.5; color: #14233B;
+  box-shadow: 0 6px 20px rgba(11, 31, 63, .18);
+}
+.lp-cookie span { flex: 1; }
+.lp-cookie button {
+  flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px;
+  background: #0B1F3F; color: #FFFFFF; font: 600 16px 'Sarabun', sans-serif; cursor: pointer;
+}

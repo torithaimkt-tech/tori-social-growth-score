@@ -2008,7 +2008,7 @@ function AdminDashboard({ onExit }) {
                     </td>
                     <td>
                       <span className={`grade-pill grade-${g}`}>
-                        {gl.startsWith('เกรด') ? gl : `เกรด ${gl}`}
+                        {lead.kind === 'contact' || gl.startsWith('เกรด') ? gl : `เกรด ${gl}`}
                       </span>
                       <b style={{ display: 'block', color: 'var(--tori-navy)', marginTop: 4 }}>{a.code}</b>
                       {a.leakEstimate && (
@@ -2056,40 +2056,49 @@ function AdminDashboard({ onExit }) {
                       </div>
                     </td>
                     <td style={{ minWidth: 300 }}>
-                      <b>
-                        รวม {a.total}/100
-                        {a.potentialScore ? ` (ขึ้นเป็น ${a.potentialScore} ได้)` : ''}
-                      </b>
-                      <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{facetText}</div>
-                      {a.twoLowestFacets && (
-                        <div style={{ fontSize: 12.5, color: '#D92D20', fontWeight: 600, marginTop: 3 }}>
-                          2 ด้านต่ำสุด: {a.twoLowestFacets}
-                        </div>
-                      )}
-                      <div className="call-opener">
-                        <b>คิวโทร:</b> {a.followUp}
-                        <br />
-                        <b>โน้ตเปิดสายโทร:</b>{' '}
-                        {a.callNoteReason
-                          ? `“เห็น${a.callNoteReason}${a.painPoints ? ` และตอนนี้หนักใจเรื่อง${a.painPoints}` : ''}ค่ะ”`
-                          : `“ด้าน${a.lowestFacetName || 'การวัดผล'}ได้ ${a.lowestFacetScore ?? a.total}/100”`}
-                      </div>
-                      <button
-                        type="button"
-                        className="link-btn"
-                        style={{ marginTop: 6, fontSize: 12.5, color: 'var(--tori-azure)' }}
-                        onClick={() => setOpenLeadId(isExpanded ? null : lead.id)}
-                      >
-                        {isExpanded ? 'ซ่อนคำตอบทั้งหมด ▲' : `ดูคำตอบครบทุกข้อ (${a.allAnswers?.length || 0} ข้อ) ▼`}
-                      </button>
-                      {isExpanded && Array.isArray(a.allAnswers) && (
-                        <div className="answers-drawer">
-                          {a.allAnswers.map((item) => (
-                            <div key={item.id}>
-                              <b>{item.code || `ข้อ ${item.no}`}:</b> {item.answer}
+                      {lead.kind === 'contact' ? (
+                        <>
+                          <b>{a.followUp}</b>
+                          <div>บริการที่สนใจ: {a.services || 'อยากให้ทีมแนะนำ'}</div>
+                        </>
+                      ) : (
+                        <>
+                          <b>
+                            รวม {a.total}/100
+                            {a.potentialScore ? ` (ขึ้นเป็น ${a.potentialScore} ได้)` : ''}
+                          </b>
+                          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{facetText}</div>
+                          {a.twoLowestFacets && (
+                            <div style={{ fontSize: 12.5, color: '#D92D20', fontWeight: 600, marginTop: 3 }}>
+                              2 ด้านต่ำสุด: {a.twoLowestFacets}
                             </div>
-                          ))}
-                        </div>
+                          )}
+                          <div className="call-opener">
+                            <b>คิวโทร:</b> {a.followUp}
+                            <br />
+                            <b>โน้ตเปิดสายโทร:</b>{' '}
+                            {a.callNoteReason
+                              ? `“เห็น${a.callNoteReason}${a.painPoints ? ` และตอนนี้หนักใจเรื่อง${a.painPoints}` : ''}ค่ะ”`
+                              : `“ด้าน${a.lowestFacetName || 'การวัดผล'}ได้ ${a.lowestFacetScore ?? a.total}/100”`}
+                          </div>
+                          <button
+                            type="button"
+                            className="link-btn"
+                            style={{ marginTop: 6, fontSize: 12.5, color: 'var(--tori-azure)' }}
+                            onClick={() => setOpenLeadId(isExpanded ? null : lead.id)}
+                          >
+                            {isExpanded ? 'ซ่อนคำตอบทั้งหมด ▲' : `ดูคำตอบครบทุกข้อ (${a.allAnswers?.length || 0} ข้อ) ▼`}
+                          </button>
+                          {isExpanded && Array.isArray(a.allAnswers) && (
+                            <div className="answers-drawer">
+                              {a.allAnswers.map((item) => (
+                                <div key={item.id}>
+                                  <b>{item.code || `ข้อ ${item.no}`}:</b> {item.answer}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </>
                       )}
                     </td>
                     <td>
