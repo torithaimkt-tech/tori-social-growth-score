@@ -31,9 +31,9 @@ export function createAdReport({ dataDir, readLeads, fetchImpl = fetch, now = ()
   function read() {
     try {
       const d = JSON.parse(fs.readFileSync(file, 'utf8'));
-      return { web: {}, google: {}, line: {}, ...d };
+      return { web: {}, google: {}, terms: {}, line: {}, ...d };
     } catch {
-      return { web: {}, google: {}, line: {} };
+      return { web: {}, google: {}, terms: {}, line: {} };
     }
   }
   function write(d) {
@@ -80,7 +80,18 @@ export function createAdReport({ dataDir, readLeads, fetchImpl = fetch, now = ()
     if (/^\d{4}-\d{2}-\d{2}$/.test(body?.from) && /^\d{4}-\d{2}-\d{2}$/.test(body?.to) && body.from <= body.to && Date.parse(body.to) - Date.parse(body.from) <= 62 * DAY) {
       for (const day of daysBetween(body.from, body.to)) d.google[day] = days[day] || [];
     }
+    // Search terms: the script says which days it covers, so a day with no clicks is stored as empty.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(body?.termsFrom) && body.termsFrom <= body.to && Date.parse(body.to) - Date.parse(body.termsFrom) <= 31 * DAY) {
+      const byDay = {};
+      for (const r of (Array.isArray(body.terms) ? body.terms : []).slice(0, 5000)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r?.date) || !r.term) continue;
+        (byDay[r.date] ??= []).push({ term: String(r.term).slice(0, 100), campaign: String(r.campaign || '').slice(0, 120), spend: Number(r.cost) || 0, clicks: Number(r.clicks) || 0, conversions: Number(r.conversions) || 0 });
+      }
+      d.terms ??= {};
+      for (const day of daysBetween(body.termsFrom, body.to)) d.terms[day] = (byDay[day] || []).sort((a, b) => b.spend - a.spend).slice(0, 100);
+    }
     for (const k of Object.keys(d.google)) if (k < addDays(thaiDay(now()), -400)) delete d.google[k];
+    for (const k of Object.keys(d.terms || {})) if (k < addDays(thaiDay(now()), -60)) delete d.terms[k];
     d.googleAt = now();
     write(d);
     return true;
@@ -159,6 +170,18 @@ export function createAdReport({ dataDir, readLeads, fetchImpl = fetch, now = ()
     return { ...out, total, days: counted.length };
   }
 
+  // Terms for one day, merged across campaigns (same words in two campaigns count once).
+  function termsFor(d, day) {
+    const list = d.terms?.[day];
+    if (!list) return null;
+    const by = {};
+    for (const x of list) {
+      const t = (by[x.term] ??= { term: x.term, spend: 0, clicks: 0, conversions: 0 });
+      t.spend += x.spend; t.clicks += x.clicks; t.conversions += x.conversions;
+    }
+    return Object.values(by).sort((a, b) => b.spend - a.spend || b.clicks - a.clicks);
+  }
+
   async function collect(day = addDays(thaiDay(now()), -1)) {
     const week = [addDays(day, -7), addDays(day, -1)];
     const month = [day.slice(0, 8) + '01', day];
@@ -168,7 +191,7 @@ export function createAdReport({ dataDir, readLeads, fetchImpl = fetch, now = ()
     const g = { day: googleRange(d, day, day), week: googleRange(d, ...week), month: googleRange(d, ...month) };
     const google = !env('REPORT_GOOGLE_KEY') ? { state: 'off' } : g.day ? { state: 'ok', ...g } : { state: 'error' };
     return {
-      day, month: { from: month[0], to: day }, fb, google,
+      day, month: { from: month[0], to: day }, fb, google, terms: termsFor(d, day),
       web: { day: webRange(d, leads, day, day), week: webRange(d, leads, ...week), month: webRange(d, leads, ...month) }
     };
   }
@@ -281,6 +304,10 @@ const placeRows = (r, range) => PLACES.map(([label, id, src, color]) => {
   return row([label, baht(x[range].spend), num(x[range].clicks), num(r.web[range][src].form)], { first: { color, weight: 'bold' } });
 });
 
+// Words that usually mean the click is not a buyer (students, job seekers, freebies). Only a flag for a person to look at.
+const RISKY_TERM = /ตัวอย่าง|4p|swot|ข้อสอบ|รายงาน|วิทยานิพนธ์|pdf|ppt|สไลด์|ความหมาย|คืออะไร|เขียนแผน|template|เทมเพลต|สมัครงาน|หางาน|รับงาน|เงินเดือน|ฝึกงาน|เรียน|คอร์ส|สอน|อบรม|ติวเตอร์|วิธี|ทำเอง|ฟรี|ฟรีแลนซ์|หาลูกค้า|ร้านอาหาร|ขายของ|ป้ายโฆษณา|โฆษณาป้าย/i;
+export const isRiskyTerm = (s) => RISKY_TERM.test(String(s || ''));
+
 export function buildReportMessage(r) {
   const web = r.web.day;
   const avg = (k) => (r.web.week.days >= 3 ? r.web.week.total[k] / r.web.week.days : null);
@@ -327,6 +354,19 @@ export function buildReportMessage(r) {
       ], { backgroundColor: C.soft, cornerRadius: 'md', paddingAll: '10px', margin: i ? 'sm' : 'none' }))
     : [t('ยังไม่มีแคมเปญที่ใช้เงินในวันนี้', { color: C.sub, wrap: true })]);
 
+  const terms = (r.terms || []).slice(0, 8);
+  const flagged = terms.filter((x) => isRiskyTerm(x.term)).length;
+  const termsBubble = terms.length ? bubble('คำค้นที่คนพิมพ์แล้วคลิก', thaiDate(r.day), [
+    t(flagged ? `มี ${flagged} คำที่น่าสงสัย (⚠) ถ้าเห็นด้วย สั่งว่า "exclude คำนั้น"` : 'ยังไม่เจอคำที่น่าสงสัย', { size: 'xs', color: flagged ? C.bad : C.sub, wrap: true }),
+    ...terms.map((x, i) => {
+      const bad = isRiskyTerm(x.term);
+      return box('horizontal', [
+        t((bad ? '⚠ ' : '') + x.term, { size: 'sm', weight: bad ? 'bold' : 'regular', color: bad ? C.bad : C.navy, wrap: true, maxLines: 2, flex: 6 }),
+        t(`${baht(x.spend)} · ${num(x.clicks)} คลิก`, { size: 'xxs', color: C.sub, align: 'end', flex: 4, gravity: 'center' })
+      ], { backgroundColor: C.soft, cornerRadius: 'md', paddingAll: '10px', margin: i ? 'sm' : 'md' });
+    })
+  ]) : null;
+
   const mSpend = total(r, 'month', 'spend');
   const m = r.web.month.total;
   const month = bubble('สะสมเดือนนี้', `${Number(r.month.from.slice(8))}–${thaiDate(r.month.to)}`, [
@@ -340,6 +380,6 @@ export function buildReportMessage(r) {
   return {
     type: 'flex',
     altText: `รายงานแอด TORI ${thaiDate(r.day)}: ค่าแอด ${money(spend)} · ส่งฟอร์ม ${num(web.total.form)} คน`,
-    contents: { type: 'carousel', contents: [summary, journey, campaigns, month] }
+    contents: { type: 'carousel', contents: [summary, journey, campaigns, ...(termsBubble ? [termsBubble] : []), month] }
   };
 }
