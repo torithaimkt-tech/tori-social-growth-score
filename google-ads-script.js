@@ -8,7 +8,7 @@ function main() {
   var from = day(31), to = day(1), rows = [];
   var it = AdsApp.search(
     "SELECT segments.date, campaign.name, metrics.cost_micros, metrics.clicks, metrics.impressions " +
-    "FROM campaign WHERE metrics.impressions > 0 AND segments.date BETWEEN '" + from + "' AND '" + to + "'");
+    "FROM campaign WHERE campaign.name LIKE 'TORI_%' AND metrics.impressions > 0 AND segments.date BETWEEN '" + from + "' AND '" + to + "'");
   while (it.hasNext()) {
     var r = it.next();
     rows.push({ date: r.segments.date, campaign: r.campaign.name, cost: Number(r.metrics.costMicros) / 1e6, clicks: Number(r.metrics.clicks), impressions: Number(r.metrics.impressions) });
