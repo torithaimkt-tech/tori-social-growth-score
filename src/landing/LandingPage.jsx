@@ -798,7 +798,7 @@ export default class LandingPage extends React.Component {
             </ul>
           </div>
         </section>
-        <section style={{ background: "#FFFFFF", padding: "72px 0" }}>
+        <section id="brands" style={{ background: "#FFFFFF", padding: "72px 0" }}>
           <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "32px", alignItems: "center" }}>
             <h2 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(28px,4.2vw,42px)", lineHeight: "1.35", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>
               {"แบรนด์ที่เราดูแล"}
@@ -1288,7 +1288,7 @@ export default class LandingPage extends React.Component {
             </div>
           </div>
         </section>
-        <section style={{ background: "#FBFAF6", padding: "72px 0" }}>
+        <section id="faq" style={{ background: "#FBFAF6", padding: "72px 0" }}>
           <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: "32px", alignItems: "center" }}>
             <h2 style={{ fontFamily: "'Prompt',sans-serif", margin: "0", fontSize: "clamp(28px,4.2vw,42px)", lineHeight: "1.35", fontWeight: "700", color: "#14233B", textAlign: "center", textWrap: "balance" }}>
               {"คำถามที่พบบ่อย"}
