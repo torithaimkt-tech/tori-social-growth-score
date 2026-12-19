@@ -65,3 +65,17 @@ a:hover { color: #B34700; }
 /* reduced motion: a small lift instead of the hop */
 @media (prefers-reduced-motion: reduce) { .t-box.on { animation-name: t-step-soft; } }
 @keyframes t-step-soft { 20%, 80% { transform: translateY(-4px); } }
+
+/* Mobile only: the LINE button stays at the bottom of the screen */
+.lp-sticky-line { display: none; }
+@media (max-width: 700px) {
+  .lp-sticky-line {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-height: 56px; border-radius: 14px; background: #06C755; color: #0B1F3F;
+    font: 700 19px 'Prompt', sans-serif; text-decoration: none;
+    box-shadow: 0 6px 20px rgba(11, 31, 63, .3);
+  }
+  body { padding-bottom: 84px; }
+  .lp-cookie { bottom: 80px; }
+}

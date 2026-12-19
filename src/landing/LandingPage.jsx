@@ -132,7 +132,7 @@ export default class LandingPage extends React.Component {
                 <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                   {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
                   <span style={{ fontSize: "15px", fontWeight: "500" }}>
-                    {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                    {"แบบประเมิน ไม่ถึง 5 นาที"}
                   </span>
                 </a>
               </div>
@@ -405,7 +405,7 @@ export default class LandingPage extends React.Component {
                 <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "transparent", color: "#FFFFFF", border: "2px solid #8FA6C8", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                   {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
                   <span style={{ fontSize: "15px", fontWeight: "500" }}>
-                    {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                    {"แบบประเมิน ไม่ถึง 5 นาที"}
                   </span>
                 </a>
               </div>
@@ -1210,10 +1210,13 @@ export default class LandingPage extends React.Component {
                   <a href="#contact" style={{ fontFamily: "'Prompt',sans-serif", background: "#FF7A1A", color: "#0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                     {"นัดคุยกับทีม"}
                   </a>
+                  <a href="https://line.me/R/ti/p/@torimkt" target="_blank" rel="noopener" onClick={v.lineTap} style={{ fontFamily: "'Prompt',sans-serif", background: "#06C755", color: "#0B1F3F", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "12px 28px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
+                    {"ทัก LINE"}
+                  </a>
                   <a href={v.quiz} style={{ fontFamily: "'Prompt',sans-serif", background: "#FFFFFF", color: "#0B1F3F", border: "2px solid #0B1F3F", boxSizing: "border-box", display: "inline-flex", flexDirection: "column", lineHeight: "1.45", alignItems: "center", justifyContent: "center", minHeight: "56px", padding: "8px 14px", borderRadius: "12px", fontSize: "19px", fontWeight: "700", textDecoration: "none", textAlign: "center", flex: "1 1 260px", maxWidth: "360px" }}>
                     {"เช็กว่าโฆษณาคุณรั่วตรงไหน"}
                     <span style={{ fontSize: "15px", fontWeight: "500" }}>
-                      {"แบบประเมิน ไม่ถึง 5 นาที ไม่มีค่าใช้จ่าย"}
+                      {"แบบประเมิน ไม่ถึง 5 นาที"}
                     </span>
                   </a>
                 </div>
@@ -1449,6 +1452,9 @@ export default class LandingPage extends React.Component {
             </div>
           </div>
         </section>
+        <a className="lp-sticky-line" href="https://line.me/R/ti/p/@torimkt" target="_blank" rel="noopener" onClick={v.lineTap}>
+          {"ทัก LINE คุยกับทีม"}
+        </a>
         <footer style={{ background: "#081730", padding: "24px 20px", textAlign: "center", fontSize: "16px", lineHeight: "1.6", color: "#C9D6EA" }}>
           {"บริษัท ดิจิสท์ ฮับ จำกัด · "}
           <a href="/privacy" target="_blank" rel="noopener" style={{ color: "#FFFFFF" }}>
