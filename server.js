@@ -12,6 +12,7 @@ import {
   formatPickedFullLabel
 } from './src/quizData.js';
 import { buildReportMessage, createAdReport } from './adReport.js';
+import { createVisitLog } from './visitLog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -142,6 +143,7 @@ function writeLeads(leads) {
 }
 
 const adReport = createAdReport({ dataDir: DATA_DIR, readLeads });
+const visitLog = createVisitLog({ dataDir: DATA_DIR });
 
 function parseRawBody(req, maxBytes = 300_000) {
   return new Promise((resolve, reject) => {
@@ -777,6 +779,12 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true });
   }
 
+  // Anonymous per-visitor detail for the landing page: device, time on page, scroll depth, buttons pressed
+  if (pathname === '/api/visit-detail' && req.method === 'POST') {
+    try { visitLog.record(await parseJsonBody(req, 8_000), req.headers['user-agent']); } catch { /* ignore malformed pings */ }
+    return sendJson(res, 200, { ok: true });
+  }
+
   // Google Ads script posts yesterday's spend here (google-ads-script.js)
   if (pathname === '/api/report/google' && req.method === 'POST') {
     const ok = adReport.saveGoogle(String(req.headers['x-report-key'] || ''), await parseJsonBody(req, 2_000_000).catch(() => ({})));
@@ -1113,6 +1121,11 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/admin/leads' && req.method === 'GET') {
       return sendJson(res, 200, { ok: true, leads: readLeads() });
+    }
+
+    if (pathname === '/api/admin/visits' && req.method === 'GET') {
+      const askedDay = parsed.searchParams.get('day');
+      return sendJson(res, 200, { ok: true, visits: visitLog.list(/^\d{4}-\d{2}-\d{2}$/.test(askedDay || '') ? askedDay : undefined) });
     }
 
     if (pathname === '/api/admin/funnel-stats' && req.method === 'GET') {
