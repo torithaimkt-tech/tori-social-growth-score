@@ -1455,6 +1455,10 @@ export default class LandingPage extends React.Component {
         <a className="lp-sticky-line" href="https://line.me/R/ti/p/@torimkt" target="_blank" rel="noopener" onClick={v.lineTap}>
           {"ทัก LINE คุยกับทีม"}
         </a>
+        <a className="lp-float-line" href="https://line.me/R/ti/p/@torimkt" target="_blank" rel="noopener" onClick={v.lineTap} aria-label="ทัก LINE คุยกับทีม">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1F3F" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z" /></svg>
+          <span>{"ทัก LINE"}</span>
+        </a>
         <footer style={{ background: "#081730", padding: "24px 20px", textAlign: "center", fontSize: "16px", lineHeight: "1.6", color: "#C9D6EA" }}>
           {"บริษัท ดิจิสท์ ฮับ จำกัด · "}
           <a href="/privacy" target="_blank" rel="noopener" style={{ color: "#FFFFFF" }}>

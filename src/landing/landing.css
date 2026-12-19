@@ -79,3 +79,16 @@ a:hover { color: #B34700; }
   body { padding-bottom: 84px; }
   .lp-cookie { bottom: 80px; }
 }
+
+/* Desktop only: round chat button at the bottom right */
+.lp-float-line { display: none; }
+@media (min-width: 701px) {
+  .lp-float-line {
+    position: fixed; right: 24px; bottom: 24px; z-index: 30;
+    display: flex; align-items: center; gap: 8px; box-sizing: border-box;
+    height: 60px; padding: 0 22px 0 16px; border-radius: 30px; background: #06C755; color: #0B1F3F;
+    font: 700 18px 'Prompt', sans-serif; text-decoration: none;
+    box-shadow: 0 6px 20px rgba(11, 31, 63, .3);
+  }
+  .lp-cookie { right: 190px; }
+}
