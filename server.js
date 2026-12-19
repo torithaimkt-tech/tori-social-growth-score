@@ -1121,7 +1121,8 @@ const server = http.createServer(async (req, res) => {
 
     // Shows the card that would be sent, without sending it
     if (pathname === '/api/admin/report-preview' && req.method === 'GET') {
-      const report = await adReport.collect();
+      const askedDay = parsed.searchParams.get('day');
+      const report = await adReport.collect(/^\d{4}-\d{2}-\d{2}$/.test(askedDay || '') ? askedDay : undefined);
       return sendJson(res, 200, { ok: true, report, message: buildReportMessage(report) });
     }
 
